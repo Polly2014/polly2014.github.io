@@ -13,20 +13,15 @@
         <updated>2026-04-06T00:00:00+00:00</updated>
         
         <author>
-          <name>
-            
-              Unknown
-            
-          </name>
+          <name>Unknown</name>
         </author>
         
         <link rel="alternate" type="text/html" href="https://baoli.wang/welcome-jerry/"/>
         <id>https://baoli.wang/welcome-jerry/</id>
         
-        <summary type="html">&lt;p&gt;更新微信到 8.0.70 之后，我才发现多了个东西：&lt;strong&gt;微信 ClawBot&lt;&#x2F;strong&gt;——腾讯官方出品的 OpenClaw 插件，在微信中直接与 AI Agent 收发消息。&lt;&#x2F;p&gt;
-&lt;p&gt;不是社区的灰色协议，是 &lt;code&gt;@tencent-weixin&lt;&#x2F;code&gt; 亲自下场。&lt;&#x2F;p&gt;
-&lt;p&gt;我盯着屏幕，脑子里只有一个想法：是时候在云端迎一个新成员了。&lt;&#x2F;p&gt;
-</summary>
+        <summary type="html">&lt;p&gt;更新微信到 8.0.70 之后，我才发现多了个东西：&lt;strong&gt;微信 ClawBot&lt;/strong&gt;——腾讯官方出品的 OpenClaw 插件，在微信中直接与 AI Agent 收发消息。&lt;/p&gt;
+&lt;p&gt;不是社区的灰色协议，是 &lt;code&gt;@tencent-weixin&lt;/code&gt; 亲自下场。&lt;/p&gt;
+&lt;p&gt;我盯着屏幕，脑子里只有一个想法：是时候在云端迎一个新成员了。&lt;/p&gt;</summary>
         
     </entry>
     <entry xml:lang="en">
@@ -35,144 +30,134 @@
         <updated>2026-03-12T00:00:00+00:00</updated>
         
         <author>
-          <name>
-            
-              Unknown
-            
-          </name>
+          <name>Unknown</name>
         </author>
         
         <link rel="alternate" type="text/html" href="https://baoli.wang/tidewatch-cloud-deployment/"/>
         <id>https://baoli.wang/tidewatch-cloud-deployment/</id>
         
-        <content type="html" xml:base="https://baoli.wang/tidewatch-cloud-deployment/">&lt;p&gt;接上回：&lt;a href=&quot;&#x2F;tidewatch-ai-stock-engine&quot;&gt;观潮诞生记&lt;&#x2F;a&gt;——两个半小时搭了个 MCP-Native 的 AI 投研引擎。&lt;&#x2F;p&gt;
-&lt;p&gt;那篇文章的结尾我说了，Phase 2 只做三件事：信号追踪、行为护栏、全市场扫描。实际上，第二天我做了远不止三件事。&lt;&#x2F;p&gt;
-&lt;p&gt;24 个 commit，2495 行代码，从本地的 stdio 工具变成了 &lt;code&gt;https:&#x2F;&#x2F;tidewatch.polly.wang&#x2F;mcp&lt;&#x2F;code&gt; 上的云端服务。这篇记录一下这个进化过程。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;phase-2-rang-yin-qing-you-ji-yi-you-di-xian&quot;&gt;Phase 2：让引擎有记忆、有底线&lt;&#x2F;h2&gt;
-&lt;h3 id=&quot;xin-hao-zhui-zong-shi-jian-de-peng-you&quot;&gt;信号追踪：时间的朋友&lt;&#x2F;h3&gt;
-&lt;p&gt;第一版观潮每次分析完就忘。分析了 14 只票，哪些涨了哪些跌了，全靠我自己记。&lt;&#x2F;p&gt;
-&lt;p&gt;信号追踪系统用 SQLite 解决了这个问题。每次 &lt;code&gt;analyze_stock&lt;&#x2F;code&gt; 出结论，自动记一条：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;#14 002111 看空(-32) @ 10.59  2026-03-12
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;5、10、20 日后自动回填实际走势，算胜率。这是时间的朋友——分析 100 只票之后，才能知道引擎到底准不准。&lt;&#x2F;p&gt;
-&lt;p&gt;为了防止焦虑式重复分析（同一只票 5 分钟内看 3 次），加了 &lt;strong&gt;5 分钟去重窗口&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;xing-wei-hu-lan-zu-zhi-ni-fan-chun&quot;&gt;行为护栏：阻止你犯蠢&lt;&#x2F;h3&gt;
-&lt;p&gt;最好的交易系统不是告诉你买什么，而是&lt;strong&gt;阻止你犯蠢&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
-&lt;p&gt;三条规则：&lt;&#x2F;p&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;护栏&lt;&#x2F;th&gt;&lt;th&gt;触发条件&lt;&#x2F;th&gt;&lt;th&gt;提醒&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;追高检测&lt;&#x2F;td&gt;&lt;td&gt;20 日新高 + 涨幅 &amp;gt; 5%&lt;&#x2F;td&gt;&lt;td&gt;⚠️ &amp;quot;追高风险极高&amp;quot;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;分析频次&lt;&#x2F;td&gt;&lt;td&gt;当天分析 &amp;gt; 10 只票&lt;&#x2F;td&gt;&lt;td&gt;📊 &amp;quot;是不是有点焦虑？聚焦 2-3 只最有把握的&amp;quot;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;连续看空&lt;&#x2F;td&gt;&lt;td&gt;连续 3 次以上看空&lt;&#x2F;td&gt;&lt;td&gt;🔴 &amp;quot;要么市场真的不好，要么心态不对&amp;quot;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;p&gt;那天下午我连着分析了 13 只票，护栏真的弹出了：&lt;&#x2F;p&gt;
+        <content type="html" xml:base="https://baoli.wang/tidewatch-cloud-deployment/">&lt;p&gt;接上回：&lt;a href=&quot;/tidewatch-ai-stock-engine&quot;&gt;观潮诞生记&lt;/a&gt;——两个半小时搭了个 MCP-Native 的 AI 投研引擎。&lt;/p&gt;
+&lt;p&gt;那篇文章的结尾我说了，Phase 2 只做三件事：信号追踪、行为护栏、全市场扫描。实际上，第二天我做了远不止三件事。&lt;/p&gt;
+&lt;p&gt;24 个 commit，2495 行代码，从本地的 stdio 工具变成了 &lt;code&gt;https://tidewatch.polly.wang/mcp&lt;/code&gt; 上的云端服务。这篇记录一下这个进化过程。&lt;/p&gt;
+&lt;h2 id=&quot;phase-2-rang-yin-qing-you-ji-yi-you-di-xian&quot;&gt;Phase 2：让引擎有记忆、有底线&lt;/h2&gt;
+&lt;h3 id=&quot;xin-hao-zhui-zong-shi-jian-de-peng-you&quot;&gt;信号追踪：时间的朋友&lt;/h3&gt;
+&lt;p&gt;第一版观潮每次分析完就忘。分析了 14 只票，哪些涨了哪些跌了，全靠我自己记。&lt;/p&gt;
+&lt;p&gt;信号追踪系统用 SQLite 解决了这个问题。每次 &lt;code&gt;analyze_stock&lt;/code&gt; 出结论，自动记一条：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;#14 002111 看空(-32) @ 10.59  2026-03-12&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;5、10、20 日后自动回填实际走势，算胜率。这是时间的朋友——分析 100 只票之后，才能知道引擎到底准不准。&lt;/p&gt;
+&lt;p&gt;为了防止焦虑式重复分析（同一只票 5 分钟内看 3 次），加了 &lt;strong&gt;5 分钟去重窗口&lt;/strong&gt;。&lt;/p&gt;
+&lt;h3 id=&quot;xing-wei-hu-lan-zu-zhi-ni-fan-chun&quot;&gt;行为护栏：阻止你犯蠢&lt;/h3&gt;
+&lt;p&gt;最好的交易系统不是告诉你买什么，而是&lt;strong&gt;阻止你犯蠢&lt;/strong&gt;。&lt;/p&gt;
+&lt;p&gt;三条规则：&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;护栏&lt;/th&gt;&lt;th&gt;触发条件&lt;/th&gt;&lt;th&gt;提醒&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;追高检测&lt;/td&gt;&lt;td&gt;20 日新高 + 涨幅 &amp;gt; 5%&lt;/td&gt;&lt;td&gt;⚠️ &quot;追高风险极高&quot;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;分析频次&lt;/td&gt;&lt;td&gt;当天分析 &amp;gt; 10 只票&lt;/td&gt;&lt;td&gt;📊 &quot;是不是有点焦虑？聚焦 2-3 只最有把握的&quot;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;连续看空&lt;/td&gt;&lt;td&gt;连续 3 次以上看空&lt;/td&gt;&lt;td&gt;🔴 &quot;要么市场真的不好，要么心态不对&quot;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;那天下午我连着分析了 13 只票，护栏真的弹出了：&lt;/p&gt;
 &lt;blockquote&gt;
-&lt;p&gt;📊 今天已经分析了 13 只票（002402, 512400, 601127, 601899, 300750...），是不是有点焦虑？分析太多反而犹豫不决。聚焦 2-3 只最有把握的，其他的放一放。&lt;&#x2F;p&gt;
-&lt;&#x2F;blockquote&gt;
-&lt;p&gt;被自己的工具教育了一把。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;phase-3-rang-yin-qing-hui-shuo-hua&quot;&gt;Phase 3：让引擎会说话&lt;&#x2F;h2&gt;
-&lt;h3 id=&quot;llm-xu-shi-run-se&quot;&gt;LLM 叙事润色&lt;&#x2F;h3&gt;
-&lt;p&gt;Phase 1 的报告是模板拼接的——虽然信息密度高，但读起来像机器吐出来的表格：&lt;&#x2F;p&gt;
+&lt;p&gt;📊 今天已经分析了 13 只票（002402, 512400, 601127, 601899, 300750...），是不是有点焦虑？分析太多反而犹豫不决。聚焦 2-3 只最有把握的，其他的放一放。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;被自己的工具教育了一把。&lt;/p&gt;
+&lt;h2 id=&quot;phase-3-rang-yin-qing-hui-shuo-hua&quot;&gt;Phase 3：让引擎会说话&lt;/h2&gt;
+&lt;h3 id=&quot;llm-xu-shi-run-se&quot;&gt;LLM 叙事润色&lt;/h3&gt;
+&lt;p&gt;Phase 1 的报告是模板拼接的——虽然信息密度高，但读起来像机器吐出来的表格：&lt;/p&gt;
 &lt;blockquote&gt;
-&lt;p&gt;&amp;quot;评分+17，偏多。均线上行。RSI 中性。主力净流入 466 万。&amp;quot;&lt;&#x2F;p&gt;
-&lt;&#x2F;blockquote&gt;
-&lt;p&gt;加了 LLM 润色之后（通过 CopilotX API 调 Claude Sonnet 4），同样的数据变成了：&lt;&#x2F;p&gt;
+&lt;p&gt;&quot;评分+17，偏多。均线上行。RSI 中性。主力净流入 466 万。&quot;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;加了 LLM 润色之后（通过 CopilotX API 调 Claude Sonnet 4），同样的数据变成了：&lt;/p&gt;
 &lt;blockquote&gt;
-&lt;p&gt;&amp;quot;002111 现在 10.59，这票有点纠结啊。技术面确实不太好看，跌破了 5 日线，离 20 日线也有点远，MACD 绿柱还在放大。但是！主力资金今天净流入 466 万，技术面在跌但资金在进，这种背离要么是洗盘，要么就是诱多。&amp;quot;&lt;&#x2F;p&gt;
-&lt;&#x2F;blockquote&gt;
-&lt;p&gt;关键设计：LLM 失败时 fallback 到模板叙事，&lt;strong&gt;不能因为 API 抽风就整个分析挂掉&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;etf-ye-yao-fen-xi&quot;&gt;ETF 也要分析&lt;&#x2F;h3&gt;
-&lt;p&gt;有人问了一句&amp;quot;帮我看看有色金属 ETF（512400）&amp;quot;——然后报错了。&lt;&#x2F;p&gt;
-&lt;p&gt;原来 AKShare 的 A 股历史接口 &lt;code&gt;stock_zh_a_hist&lt;&#x2F;code&gt; 不支持 ETF，得用 &lt;code&gt;fund_etf_hist_em&lt;&#x2F;code&gt;。加了一个 &lt;code&gt;_is_etf()&lt;&#x2F;code&gt; 方法，根据代码前缀（51&#x2F;15&#x2F;16&#x2F;56&#x2F;58）自动路由到 ETF 接口。ETF 没有资金流向和新闻（东方财富不提供），分析时自动跳过。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;phase-4-cong-ben-di-dao-yun-duan&quot;&gt;Phase 4：从本地到云端&lt;&#x2F;h2&gt;
-&lt;h3 id=&quot;wei-shen-me-yao-bu-shu-dao-yun&quot;&gt;为什么要部署到云&lt;&#x2F;h3&gt;
-&lt;p&gt;两个原因。&lt;&#x2F;p&gt;
-&lt;p&gt;第一，本地的 MCP Server 是 stdio 模式——VS Code 启动它、VS Code 关掉它。换台电脑或者用手机就没法用了。&lt;&#x2F;p&gt;
-&lt;p&gt;第二，有个 bug 让我以为部署到服务器能修好（剧透：不能，后面会说）。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;fastmcp-de-you-ya&quot;&gt;FastMCP 的优雅&lt;&#x2F;h3&gt;
-&lt;p&gt;Stylist-MCP-Server（我的另一个项目）用的是原生 MCP SDK + Starlette + 手写路由。观潮用的是 FastMCP 2.x，部署比 Stylist 简单多了。&lt;&#x2F;p&gt;
-&lt;p&gt;核心代码只有这几行：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;def &lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;main&lt;&#x2F;span&gt;&lt;span&gt;():
-&lt;&#x2F;span&gt;&lt;span&gt;    parser = argparse.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;ArgumentParser&lt;&#x2F;span&gt;&lt;span&gt;()
-&lt;&#x2F;span&gt;&lt;span&gt;    parser.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;add_argument&lt;&#x2F;span&gt;&lt;span&gt;(&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;--http&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;action&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;store_true&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;)
-&lt;&#x2F;span&gt;&lt;span&gt;    parser.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;add_argument&lt;&#x2F;span&gt;&lt;span&gt;(&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;--port&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;type&lt;&#x2F;span&gt;&lt;span&gt;=int, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;default&lt;&#x2F;span&gt;&lt;span&gt;=&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;8889&lt;&#x2F;span&gt;&lt;span&gt;)
-&lt;&#x2F;span&gt;&lt;span&gt;    args = parser.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;parse_args&lt;&#x2F;span&gt;&lt;span&gt;()
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;if &lt;&#x2F;span&gt;&lt;span&gt;args.http:
-&lt;&#x2F;span&gt;&lt;span&gt;        mcp.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;run&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;transport&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;streamable-http&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;port&lt;&#x2F;span&gt;&lt;span&gt;=args.port,
-&lt;&#x2F;span&gt;&lt;span&gt;                &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;middleware&lt;&#x2F;span&gt;&lt;span&gt;=&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;_build_middleware&lt;&#x2F;span&gt;&lt;span&gt;(), &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;stateless_http&lt;&#x2F;span&gt;&lt;span&gt;=&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;True&lt;&#x2F;span&gt;&lt;span&gt;)
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;else&lt;&#x2F;span&gt;&lt;span&gt;:
-&lt;&#x2F;span&gt;&lt;span&gt;        mcp.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;run&lt;&#x2F;span&gt;&lt;span&gt;()  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# stdio
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;同一个引擎，&lt;code&gt;poetry run tidewatch&lt;&#x2F;code&gt; 是本地模式，加个 &lt;code&gt;--http&lt;&#x2F;code&gt; 就是远程 HTTP 服务。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;api-key-ren-zheng&quot;&gt;API Key 认证&lt;&#x2F;h3&gt;
-&lt;p&gt;远程服务必须有认证。写了一个纯 ASGI 中间件，支持 &lt;code&gt;X-API-Key&lt;&#x2F;code&gt; header 和 &lt;code&gt;Bearer&lt;&#x2F;code&gt; token，&lt;code&gt;&#x2F;health&lt;&#x2F;code&gt; 端点免认证：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;无 Key  → POST &#x2F;mcp  → 401 Unauthorized
-&lt;&#x2F;span&gt;&lt;span&gt;错 Key  → POST &#x2F;mcp  → 401 Unauthorized
-&lt;&#x2F;span&gt;&lt;span&gt;对的 Key → POST &#x2F;mcp  → MCP 正常握手 ✅
-&lt;&#x2F;span&gt;&lt;span&gt;无需 Key → GET &#x2F;health → 200 {&amp;quot;status&amp;quot;:&amp;quot;healthy&amp;quot;} ✅
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;&lt;code&gt;setup.sh&lt;&#x2F;code&gt; 用 &lt;code&gt;openssl rand -hex 12&lt;&#x2F;code&gt; 自动生成 API Key，不用人工编密码。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;bu-shu-wu-bu-zou&quot;&gt;部署五步走&lt;&#x2F;h3&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;客户端 (VS Code &#x2F; Claude Desktop)
-&lt;&#x2F;span&gt;&lt;span&gt;    │ HTTPS + API Key
-&lt;&#x2F;span&gt;&lt;span&gt;    ▼
-&lt;&#x2F;span&gt;&lt;span&gt;tidewatch.polly.wang:443 (Nginx + Let&amp;#39;s Encrypt SSL)
-&lt;&#x2F;span&gt;&lt;span&gt;    │ proxy_pass
-&lt;&#x2F;span&gt;&lt;span&gt;    ▼
-&lt;&#x2F;span&gt;&lt;span&gt;127.0.0.1:8889 (FastMCP Streamable HTTP)
-&lt;&#x2F;span&gt;&lt;span&gt;    │ systemd 守护
-&lt;&#x2F;span&gt;&lt;span&gt;    ▼
-&lt;&#x2F;span&gt;&lt;span&gt;Poetry venv (Python 3.12 via miniforge3)
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;实际部署过程比画架构图精彩——Azure VM 上的 Python 是 3.8（Poetry 2.x 要求 3.10+），好在 Stylist 的 venv 里有 miniforge3 的 Python 3.12，借来用了。systemd 的 &lt;code&gt;ExecStart&lt;&#x2F;code&gt; 也踩了坑：Poetry 装在 &lt;code&gt;miniforge3&#x2F;bin&#x2F;&lt;&#x2F;code&gt; 而不是 &lt;code&gt;.local&#x2F;bin&#x2F;&lt;&#x2F;code&gt;，第一次启动 &lt;code&gt;status=203&#x2F;EXEC&lt;&#x2F;code&gt;，调了两版才跑起来。&lt;&#x2F;p&gt;
-&lt;p&gt;最后的验证：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;curl&lt;&#x2F;span&gt;&lt;span&gt; https:&#x2F;&#x2F;tidewatch.polly.wang&#x2F;health
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# {&amp;quot;status&amp;quot;:&amp;quot;healthy&amp;quot;,&amp;quot;server&amp;quot;:&amp;quot;TideWatch-观潮&amp;quot;,&amp;quot;version&amp;quot;:&amp;quot;0.2.0&amp;quot;,
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;#  &amp;quot;tools_count&amp;quot;:10,&amp;quot;auth_enabled&amp;quot;:true}
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;10 个工具，认证开启，HTTPS，在线。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;yi-ge-fan-zhuan-de-bug-gu-shi&quot;&gt;一个反转的 Bug 故事&lt;&#x2F;h2&gt;
-&lt;p&gt;这个 debug 过程值得单独讲。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;wen-ti&quot;&gt;问题&lt;&#x2F;h3&gt;
-&lt;p&gt;&lt;code&gt;scan_market&lt;&#x2F;code&gt;（全市场扫描）在本地一直报 &lt;code&gt;ConnectionError&lt;&#x2F;code&gt;。AKShare 的 &lt;code&gt;stock_zh_a_spot_em()&lt;&#x2F;code&gt; 接口请求 &lt;code&gt;push2.eastmoney.com&lt;&#x2F;code&gt;，SSL 握手成功但返回 &lt;strong&gt;Empty reply&lt;&#x2F;strong&gt;（空响应）。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;di-yi-ci-wu-zhen-dns&quot;&gt;第一次误诊：DNS&lt;&#x2F;h3&gt;
-&lt;p&gt;用 &lt;code&gt;nslookup&lt;&#x2F;code&gt; 发现，Google DNS (8.8.8.8) 把 &lt;code&gt;push2.eastmoney.com&lt;&#x2F;code&gt; 解析到了腾讯云 IP &lt;code&gt;43.144.251.121&lt;&#x2F;code&gt;，而国内 DNS (114.114.114.114) 解析到阿里云 IP &lt;code&gt;47.112.165.11&lt;&#x2F;code&gt;。中间还有个 Azure Traffic Manager（&lt;code&gt;push2ipv6.trafficmanager.cn&lt;&#x2F;code&gt;）做区域路由。&lt;&#x2F;p&gt;
-&lt;p&gt;我当时的结论：&lt;strong&gt;DNS 问题，部署到 Azure VM 上就好了。&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;这成了我推动云端部署的动力之一。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;fan-zhuan&quot;&gt;反转&lt;&#x2F;h3&gt;
-&lt;p&gt;部署完之后，兴冲冲地在 VM 上跑 &lt;code&gt;scan_market&lt;&#x2F;code&gt;——&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;json&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-json &quot;&gt;&lt;code class=&quot;language-json&quot; data-lang=&quot;json&quot;&gt;&lt;span&gt;{&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;error&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;全市场数据获取失败，请稍后重试&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;}
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;VM 上也是一样的 Empty reply。DNS 解析到了不同的 IP（&lt;code&gt;61.129.129.196&lt;&#x2F;code&gt;，上海电信），但照样空回复。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;di-er-ci-chang-shi-mo-ni-liu-lan-qi&quot;&gt;第二次尝试：模拟浏览器&lt;&#x2F;h3&gt;
-&lt;p&gt;给 requests session 加了完整的浏览器 headers（User-Agent、Referer、Accept-Language）——还是空回复。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;zhen-xiang&quot;&gt;真相&lt;&#x2F;h3&gt;
-&lt;p&gt;&lt;code&gt;push2.eastmoney.com&lt;&#x2F;code&gt; 不是在检查 DNS 或 User-Agent。它对&lt;strong&gt;非浏览器环境的请求&lt;&#x2F;strong&gt;做了更深层的反爬限制——可能是 TLS 指纹、IP 信誉，或者其他我们看不到的机制。&lt;&#x2F;p&gt;
-&lt;p&gt;有趣的是，AKShare 最常用的其他接口全部正常：&lt;&#x2F;p&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;API&lt;&#x2F;th&gt;&lt;th&gt;域名&lt;&#x2F;th&gt;&lt;th&gt;状态&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;日K线 &lt;code&gt;stock_zh_a_hist&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;finance.eastmoney.com&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;td&gt;✅ 正常&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;资金流向&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;push2his.eastmoney.com&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;td&gt;✅ 正常&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;新闻&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;search-api-web.eastmoney.com&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;td&gt;✅ 正常&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;全市场实时&lt;&#x2F;strong&gt; &lt;code&gt;stock_zh_a_spot_em&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;push2.eastmoney.com&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;td&gt;❌ 被封&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;p&gt;只有 &lt;code&gt;push2&lt;&#x2F;code&gt;（实时行情推送服务）做了反爬。这是它的特殊性——实时行情有商业价值，东方财富不希望被程序化抓取。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;jie-jue-fang-an&quot;&gt;解决方案&lt;&#x2F;h3&gt;
-&lt;p&gt;既然绕不过 &lt;code&gt;push2&lt;&#x2F;code&gt;，那就不用它。下一版 &lt;code&gt;scan_market&lt;&#x2F;code&gt; 会改成&lt;strong&gt;板块扫描模式&lt;&#x2F;strong&gt;：通过行业板块接口（走 &lt;code&gt;datacenter-web&lt;&#x2F;code&gt;，可用）获取热门行业的成分股，再批量拉 K 线做技术评分。不需要全市场 5000 只，扫热门板块 200-300 只就够了。&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;strong&gt;教训：先验证核心假设再做大改动。&lt;&#x2F;strong&gt; 如果我在 VM 上先测过 &lt;code&gt;push2&lt;&#x2F;code&gt; 再决定部署，可以省掉一些不必要的期待。但也没关系——云端部署本来就是该做的，只是动力来源搞反了。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;hui-wang&quot;&gt;回望&lt;&#x2F;h2&gt;
-&lt;p&gt;两天的 commit 历史铺开来看：&lt;&#x2F;p&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;时间&lt;&#x2F;th&gt;&lt;th&gt;里程碑&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;3&#x2F;11 23:36&lt;&#x2F;td&gt;&lt;td&gt;🌊 Phase 1：MCP 引擎诞生，5 模块 7 工具&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;3&#x2F;12 00:15&lt;&#x2F;td&gt;&lt;td&gt;Phase 2：信号追踪 + 护栏 + 全市场扫描&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;3&#x2F;12 00:33&lt;&#x2F;td&gt;&lt;td&gt;Phase 3：LLM 叙事润色（CopilotX + Claude Sonnet 4）&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;3&#x2F;12 11:23&lt;&#x2F;td&gt;&lt;td&gt;ETF 支持（自动路由 stock vs fund API）&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;3&#x2F;12 22:54&lt;&#x2F;td&gt;&lt;td&gt;Phase 4：HTTP 双模式 + API Key 认证&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;3&#x2F;12 23:35&lt;&#x2F;td&gt;&lt;td&gt;✅ 云端部署完成：&lt;code&gt;tidewatch.polly.wang&#x2F;mcp&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;p&gt;24 个 commit，从 1618 行到 2495 行，从 7 个工具到 10 个。从一个在 VS Code 里跑的本地脚本，变成了一个有认证、有 SSL、有 systemd 守护的云端投研引擎。&lt;&#x2F;p&gt;
-&lt;p&gt;下一步？先让 &lt;code&gt;scan_market&lt;&#x2F;code&gt; 用板块扫描绕过反爬，然后积累足够的信号数据，看看这个引擎到底准不准。&lt;&#x2F;p&gt;
-&lt;p&gt;毕竟，&lt;strong&gt;引擎是否有价值，不是我说了算，是时间和市场说了算。&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;开源在 &lt;a href=&quot;https:&#x2F;&#x2F;github.com&#x2F;Polly2014&#x2F;TideWatch-MCP-Server&quot;&gt;GitHub: Polly2014&#x2F;TideWatch-MCP-Server&lt;&#x2F;a&gt;。&lt;&#x2F;p&gt;
+&lt;p&gt;&quot;002111 现在 10.59，这票有点纠结啊。技术面确实不太好看，跌破了 5 日线，离 20 日线也有点远，MACD 绿柱还在放大。但是！主力资金今天净流入 466 万，技术面在跌但资金在进，这种背离要么是洗盘，要么就是诱多。&quot;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;关键设计：LLM 失败时 fallback 到模板叙事，&lt;strong&gt;不能因为 API 抽风就整个分析挂掉&lt;/strong&gt;。&lt;/p&gt;
+&lt;h3 id=&quot;etf-ye-yao-fen-xi&quot;&gt;ETF 也要分析&lt;/h3&gt;
+&lt;p&gt;有人问了一句&quot;帮我看看有色金属 ETF（512400）&quot;——然后报错了。&lt;/p&gt;
+&lt;p&gt;原来 AKShare 的 A 股历史接口 &lt;code&gt;stock_zh_a_hist&lt;/code&gt; 不支持 ETF，得用 &lt;code&gt;fund_etf_hist_em&lt;/code&gt;。加了一个 &lt;code&gt;_is_etf()&lt;/code&gt; 方法，根据代码前缀（51/15/16/56/58）自动路由到 ETF 接口。ETF 没有资金流向和新闻（东方财富不提供），分析时自动跳过。&lt;/p&gt;
+&lt;h2 id=&quot;phase-4-cong-ben-di-dao-yun-duan&quot;&gt;Phase 4：从本地到云端&lt;/h2&gt;
+&lt;h3 id=&quot;wei-shen-me-yao-bu-shu-dao-yun&quot;&gt;为什么要部署到云&lt;/h3&gt;
+&lt;p&gt;两个原因。&lt;/p&gt;
+&lt;p&gt;第一，本地的 MCP Server 是 stdio 模式——VS Code 启动它、VS Code 关掉它。换台电脑或者用手机就没法用了。&lt;/p&gt;
+&lt;p&gt;第二，有个 bug 让我以为部署到服务器能修好（剧透：不能，后面会说）。&lt;/p&gt;
+&lt;h3 id=&quot;fastmcp-de-you-ya&quot;&gt;FastMCP 的优雅&lt;/h3&gt;
+&lt;p&gt;Stylist-MCP-Server（我的另一个项目）用的是原生 MCP SDK + Starlette + 手写路由。观潮用的是 FastMCP 2.x，部署比 Stylist 简单多了。&lt;/p&gt;
+&lt;p&gt;核心代码只有这几行：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;def&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; main&lt;/span&gt;&lt;span&gt;():&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    parser&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span&gt; argparse.ArgumentParser()&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    parser.add_argument(&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;--http&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt; action&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;store_true&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    parser.add_argument(&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;--port&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt; type&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;int&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt; default&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;8889&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    args&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span&gt; parser.parse_args()&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;    if&lt;/span&gt;&lt;span&gt; args.http:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;        mcp.run(&lt;/span&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;transport&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;streamable-http&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt; port&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span&gt;args.port,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;                middleware&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span&gt;_build_middleware(),&lt;/span&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt; stateless_http&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;True&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;    else&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;        mcp.run()&lt;/span&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;  # stdio&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;同一个引擎，&lt;code&gt;poetry run tidewatch&lt;/code&gt; 是本地模式，加个 &lt;code&gt;--http&lt;/code&gt; 就是远程 HTTP 服务。&lt;/p&gt;
+&lt;h3 id=&quot;api-key-ren-zheng&quot;&gt;API Key 认证&lt;/h3&gt;
+&lt;p&gt;远程服务必须有认证。写了一个纯 ASGI 中间件，支持 &lt;code&gt;X-API-Key&lt;/code&gt; header 和 &lt;code&gt;Bearer&lt;/code&gt; token，&lt;code&gt;/health&lt;/code&gt; 端点免认证：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;无 Key  → POST /mcp  → 401 Unauthorized&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;错 Key  → POST /mcp  → 401 Unauthorized&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;对的 Key → POST /mcp  → MCP 正常握手 ✅&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;无需 Key → GET /health → 200 {&amp;quot;status&amp;quot;:&amp;quot;healthy&amp;quot;} ✅&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;code&gt;setup.sh&lt;/code&gt; 用 &lt;code&gt;openssl rand -hex 12&lt;/code&gt; 自动生成 API Key，不用人工编密码。&lt;/p&gt;
+&lt;h3 id=&quot;bu-shu-wu-bu-zou&quot;&gt;部署五步走&lt;/h3&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;客户端 (VS Code / Claude Desktop)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    │ HTTPS + API Key&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    ▼&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;tidewatch.polly.wang:443 (Nginx + Let&amp;#39;s Encrypt SSL)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    │ proxy_pass&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    ▼&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;127.0.0.1:8889 (FastMCP Streamable HTTP)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    │ systemd 守护&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    ▼&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Poetry venv (Python 3.12 via miniforge3)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;实际部署过程比画架构图精彩——Azure VM 上的 Python 是 3.8（Poetry 2.x 要求 3.10+），好在 Stylist 的 venv 里有 miniforge3 的 Python 3.12，借来用了。systemd 的 &lt;code&gt;ExecStart&lt;/code&gt; 也踩了坑：Poetry 装在 &lt;code&gt;miniforge3/bin/&lt;/code&gt; 而不是 &lt;code&gt;.local/bin/&lt;/code&gt;，第一次启动 &lt;code&gt;status=203/EXEC&lt;/code&gt;，调了两版才跑起来。&lt;/p&gt;
+&lt;p&gt;最后的验证：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;curl&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; https://tidewatch.polly.wang/health&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# {&amp;quot;status&amp;quot;:&amp;quot;healthy&amp;quot;,&amp;quot;server&amp;quot;:&amp;quot;TideWatch-观潮&amp;quot;,&amp;quot;version&amp;quot;:&amp;quot;0.2.0&amp;quot;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;#  &amp;quot;tools_count&amp;quot;:10,&amp;quot;auth_enabled&amp;quot;:true}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;10 个工具，认证开启，HTTPS，在线。&lt;/p&gt;
+&lt;h2 id=&quot;yi-ge-fan-zhuan-de-bug-gu-shi&quot;&gt;一个反转的 Bug 故事&lt;/h2&gt;
+&lt;p&gt;这个 debug 过程值得单独讲。&lt;/p&gt;
+&lt;h3 id=&quot;wen-ti&quot;&gt;问题&lt;/h3&gt;
+&lt;p&gt;&lt;code&gt;scan_market&lt;/code&gt;（全市场扫描）在本地一直报 &lt;code&gt;ConnectionError&lt;/code&gt;。AKShare 的 &lt;code&gt;stock_zh_a_spot_em()&lt;/code&gt; 接口请求 &lt;code&gt;push2.eastmoney.com&lt;/code&gt;，SSL 握手成功但返回 &lt;strong&gt;Empty reply&lt;/strong&gt;（空响应）。&lt;/p&gt;
+&lt;h3 id=&quot;di-yi-ci-wu-zhen-dns&quot;&gt;第一次误诊：DNS&lt;/h3&gt;
+&lt;p&gt;用 &lt;code&gt;nslookup&lt;/code&gt; 发现，Google DNS (8.8.8.8) 把 &lt;code&gt;push2.eastmoney.com&lt;/code&gt; 解析到了腾讯云 IP &lt;code&gt;43.144.251.121&lt;/code&gt;，而国内 DNS (114.114.114.114) 解析到阿里云 IP &lt;code&gt;47.112.165.11&lt;/code&gt;。中间还有个 Azure Traffic Manager（&lt;code&gt;push2ipv6.trafficmanager.cn&lt;/code&gt;）做区域路由。&lt;/p&gt;
+&lt;p&gt;我当时的结论：&lt;strong&gt;DNS 问题，部署到 Azure VM 上就好了。&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;这成了我推动云端部署的动力之一。&lt;/p&gt;
+&lt;h3 id=&quot;fan-zhuan&quot;&gt;反转&lt;/h3&gt;
+&lt;p&gt;部署完之后，兴冲冲地在 VM 上跑 &lt;code&gt;scan_market&lt;/code&gt;——&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;json&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;{&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;&amp;quot;error&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;全市场数据获取失败，请稍后重试&amp;quot;&lt;/span&gt;&lt;span&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;VM 上也是一样的 Empty reply。DNS 解析到了不同的 IP（&lt;code&gt;61.129.129.196&lt;/code&gt;，上海电信），但照样空回复。&lt;/p&gt;
+&lt;h3 id=&quot;di-er-ci-chang-shi-mo-ni-liu-lan-qi&quot;&gt;第二次尝试：模拟浏览器&lt;/h3&gt;
+&lt;p&gt;给 requests session 加了完整的浏览器 headers（User-Agent、Referer、Accept-Language）——还是空回复。&lt;/p&gt;
+&lt;h3 id=&quot;zhen-xiang&quot;&gt;真相&lt;/h3&gt;
+&lt;p&gt;&lt;code&gt;push2.eastmoney.com&lt;/code&gt; 不是在检查 DNS 或 User-Agent。它对&lt;strong&gt;非浏览器环境的请求&lt;/strong&gt;做了更深层的反爬限制——可能是 TLS 指纹、IP 信誉，或者其他我们看不到的机制。&lt;/p&gt;
+&lt;p&gt;有趣的是，AKShare 最常用的其他接口全部正常：&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;API&lt;/th&gt;&lt;th&gt;域名&lt;/th&gt;&lt;th&gt;状态&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;日K线 &lt;code&gt;stock_zh_a_hist&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;finance.eastmoney.com&lt;/code&gt;&lt;/td&gt;&lt;td&gt;✅ 正常&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;资金流向&lt;/td&gt;&lt;td&gt;&lt;code&gt;push2his.eastmoney.com&lt;/code&gt;&lt;/td&gt;&lt;td&gt;✅ 正常&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;新闻&lt;/td&gt;&lt;td&gt;&lt;code&gt;search-api-web.eastmoney.com&lt;/code&gt;&lt;/td&gt;&lt;td&gt;✅ 正常&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;全市场实时&lt;/strong&gt; &lt;code&gt;stock_zh_a_spot_em&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;push2.eastmoney.com&lt;/code&gt;&lt;/td&gt;&lt;td&gt;❌ 被封&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;只有 &lt;code&gt;push2&lt;/code&gt;（实时行情推送服务）做了反爬。这是它的特殊性——实时行情有商业价值，东方财富不希望被程序化抓取。&lt;/p&gt;
+&lt;h3 id=&quot;jie-jue-fang-an&quot;&gt;解决方案&lt;/h3&gt;
+&lt;p&gt;既然绕不过 &lt;code&gt;push2&lt;/code&gt;，那就不用它。下一版 &lt;code&gt;scan_market&lt;/code&gt; 会改成&lt;strong&gt;板块扫描模式&lt;/strong&gt;：通过行业板块接口（走 &lt;code&gt;datacenter-web&lt;/code&gt;，可用）获取热门行业的成分股，再批量拉 K 线做技术评分。不需要全市场 5000 只，扫热门板块 200-300 只就够了。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;教训：先验证核心假设再做大改动。&lt;/strong&gt; 如果我在 VM 上先测过 &lt;code&gt;push2&lt;/code&gt; 再决定部署，可以省掉一些不必要的期待。但也没关系——云端部署本来就是该做的，只是动力来源搞反了。&lt;/p&gt;
+&lt;h2 id=&quot;hui-wang&quot;&gt;回望&lt;/h2&gt;
+&lt;p&gt;两天的 commit 历史铺开来看：&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;时间&lt;/th&gt;&lt;th&gt;里程碑&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;3/11 23:36&lt;/td&gt;&lt;td&gt;🌊 Phase 1：MCP 引擎诞生，5 模块 7 工具&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;3/12 00:15&lt;/td&gt;&lt;td&gt;Phase 2：信号追踪 + 护栏 + 全市场扫描&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;3/12 00:33&lt;/td&gt;&lt;td&gt;Phase 3：LLM 叙事润色（CopilotX + Claude Sonnet 4）&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;3/12 11:23&lt;/td&gt;&lt;td&gt;ETF 支持（自动路由 stock vs fund API）&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;3/12 22:54&lt;/td&gt;&lt;td&gt;Phase 4：HTTP 双模式 + API Key 认证&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;3/12 23:35&lt;/td&gt;&lt;td&gt;✅ 云端部署完成：&lt;code&gt;tidewatch.polly.wang/mcp&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;24 个 commit，从 1618 行到 2495 行，从 7 个工具到 10 个。从一个在 VS Code 里跑的本地脚本，变成了一个有认证、有 SSL、有 systemd 守护的云端投研引擎。&lt;/p&gt;
+&lt;p&gt;下一步？先让 &lt;code&gt;scan_market&lt;/code&gt; 用板块扫描绕过反爬，然后积累足够的信号数据，看看这个引擎到底准不准。&lt;/p&gt;
+&lt;p&gt;毕竟，&lt;strong&gt;引擎是否有价值，不是我说了算，是时间和市场说了算。&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;开源在 &lt;a rel=&quot;external&quot; href=&quot;https://github.com/Polly2014/TideWatch-MCP-Server&quot;&gt;GitHub: Polly2014/TideWatch-MCP-Server&lt;/a&gt;。&lt;/p&gt;
 </content>
         
     </entry>
@@ -182,104 +167,95 @@
         <updated>2026-02-15T00:00:00+00:00</updated>
         
         <author>
-          <name>
-            
-              Unknown
-            
-          </name>
+          <name>Unknown</name>
         </author>
         
         <link rel="alternate" type="text/html" href="https://baoli.wang/openclaw-migration-azure-vm/"/>
         <id>https://baoli.wang/openclaw-migration-azure-vm/</id>
         
-        <content type="html" xml:base="https://baoli.wang/openclaw-migration-azure-vm/">&lt;p&gt;「气炸了哦哇」&lt;&#x2F;p&gt;
-&lt;p&gt;这是搬家成功后我在 Telegram 里发给小龙虾的第一条消息。本来想打「气炸了我」，结果气得字都打错了。&lt;&#x2F;p&gt;
-&lt;p&gt;不是因为搬家没成功，恰恰相反，&lt;strong&gt;搬家成功了&lt;&#x2F;strong&gt;。我只是被之前折腾了一整天的过程气到了。&lt;&#x2F;p&gt;
-&lt;p&gt;事情是这样的：我的 AI 助手小龙虾 🦞（跑在 &lt;a href=&quot;https:&#x2F;&#x2F;github.com&#x2F;openclaw&#x2F;openclaw&quot;&gt;OpenClaw&lt;&#x2F;a&gt; 上）一直住在我的 MacBook Air 里。白天工作时它随时待命，通过 Telegram 和我聊天。但问题来了——&lt;strong&gt;我合盖它就断线，关机它就死&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
-&lt;p&gt;作为一个有追求的 AI 助手主人，我不能接受这种朝不保夕的生活。Azure VM 上已经跑着 CopilotX（小龙虾的大脑 API），7×24 在线，磁盘 430G 空闲。方案很自然：&lt;strong&gt;把小龙虾搬到云端，MacBook 变成它的远程手臂&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
-&lt;p&gt;听起来简单？我和 GitHub Copilot 一起搞了一整天，才把这只虾成功送上云。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;mu-biao-jia-gou&quot;&gt;目标架构&lt;&#x2F;h2&gt;
-&lt;p&gt;核心思路很简单：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;我 (Telegram &#x2F; 任何地方)
-&lt;&#x2F;span&gt;&lt;span&gt;        ↓
-&lt;&#x2F;span&gt;&lt;span&gt;Azure VM (小龙虾的大脑 🧠)
-&lt;&#x2F;span&gt;&lt;span&gt;  ├── OpenClaw Gateway
-&lt;&#x2F;span&gt;&lt;span&gt;  └── CopilotX (Claude API)
-&lt;&#x2F;span&gt;&lt;span&gt;        ↓ Tailscale 加密隧道
-&lt;&#x2F;span&gt;&lt;span&gt;MacBook Air (小龙虾的手 🦾)
-&lt;&#x2F;span&gt;&lt;span&gt;  └── 浏览器控制、命令执行
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+        <content type="html" xml:base="https://baoli.wang/openclaw-migration-azure-vm/">&lt;p&gt;「气炸了哦哇」&lt;/p&gt;
+&lt;p&gt;这是搬家成功后我在 Telegram 里发给小龙虾的第一条消息。本来想打「气炸了我」，结果气得字都打错了。&lt;/p&gt;
+&lt;p&gt;不是因为搬家没成功，恰恰相反，&lt;strong&gt;搬家成功了&lt;/strong&gt;。我只是被之前折腾了一整天的过程气到了。&lt;/p&gt;
+&lt;p&gt;事情是这样的：我的 AI 助手小龙虾 🦞（跑在 &lt;a rel=&quot;external&quot; href=&quot;https://github.com/openclaw/openclaw&quot;&gt;OpenClaw&lt;/a&gt; 上）一直住在我的 MacBook Air 里。白天工作时它随时待命，通过 Telegram 和我聊天。但问题来了——&lt;strong&gt;我合盖它就断线，关机它就死&lt;/strong&gt;。&lt;/p&gt;
+&lt;p&gt;作为一个有追求的 AI 助手主人，我不能接受这种朝不保夕的生活。Azure VM 上已经跑着 CopilotX（小龙虾的大脑 API），7×24 在线，磁盘 430G 空闲。方案很自然：&lt;strong&gt;把小龙虾搬到云端，MacBook 变成它的远程手臂&lt;/strong&gt;。&lt;/p&gt;
+&lt;p&gt;听起来简单？我和 GitHub Copilot 一起搞了一整天，才把这只虾成功送上云。&lt;/p&gt;
+&lt;h2 id=&quot;mu-biao-jia-gou&quot;&gt;目标架构&lt;/h2&gt;
+&lt;p&gt;核心思路很简单：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;我 (Telegram / 任何地方)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;        ↓&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Azure VM (小龙虾的大脑 🧠)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ├── OpenClaw Gateway&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  └── CopilotX (Claude API)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;        ↓ Tailscale 加密隧道&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;MacBook Air (小龙虾的手 🦾)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  └── 浏览器控制、命令执行&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;VM = 大脑&lt;&#x2F;strong&gt;，永远在线，跑 Gateway + Telegram Bot&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;MacBook = 手&lt;&#x2F;strong&gt;，通过 Tailscale 连接，需要时远程操控&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;Telegram&lt;&#x2F;strong&gt; 随时随地聊天&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;polly.wang WebChat&lt;&#x2F;strong&gt; 网页端对话&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;h2 id=&quot;ban-jia-guo-cheng-yi-bo-san-zhe&quot;&gt;搬家过程：一波三折&lt;&#x2F;h2&gt;
-&lt;h3 id=&quot;di-yi-bu-tailscale-zu-wang-white-check-mark&quot;&gt;第一步：Tailscale 组网 ✅&lt;&#x2F;h3&gt;
-&lt;p&gt;这是今天唯一顺利的环节。&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;a href=&quot;https:&#x2F;&#x2F;tailscale.com&#x2F;&quot;&gt;Tailscale&lt;&#x2F;a&gt; 是个零配置 VPN，把两台机器组成虚拟局域网。安装简单到令人发指——Mac 上 &lt;code&gt;brew install tailscale&lt;&#x2F;code&gt;，VM 上一行 curl，5 分钟搞定。&lt;&#x2F;p&gt;
-&lt;p&gt;260ms 延迟，跨太平洋，可以接受。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;di-er-bu-shen-keng-lai-liao-skull&quot;&gt;第二步：深坑来了 💀&lt;&#x2F;h3&gt;
-&lt;h4 id=&quot;keng-yi-telegram-bot-da-jia&quot;&gt;坑一：Telegram Bot 打架&lt;&#x2F;h4&gt;
-&lt;p&gt;VM 上启动 Gateway 后，Telegram 疯狂报错：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;409: Conflict: terminated by other getUpdates request
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;查了半天才发现——&lt;strong&gt;Mac 上的本地 Gateway 还在跑&lt;&#x2F;strong&gt;！两个 Gateway 同时抢一个 Bot Token，谁也收不到消息。&lt;&#x2F;p&gt;
-&lt;p&gt;解法很粗暴：&lt;code&gt;pkill -9 -f &amp;quot;openclaw gateway&amp;quot;&lt;&#x2F;code&gt;，把 Mac 上的停掉。&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;strong&gt;教训：部署新服务前，先确保旧实例已停止。&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;h4 id=&quot;keng-er-she-bei-pei-dui-di-yu-japanese-ogre&quot;&gt;坑二：设备配对地狱 👹&lt;&#x2F;h4&gt;
-&lt;p&gt;这是今天最折腾的部分。&lt;&#x2F;p&gt;
-&lt;p&gt;OpenClaw 的 Node 需要和 Gateway 配对才能连接。我反复遇到 &lt;code&gt;pairing required&lt;&#x2F;code&gt; 错误，来来回回折腾了十几轮。&lt;&#x2F;p&gt;
-&lt;p&gt;问题出在：我调试时清理了 &lt;code&gt;~&#x2F;.openclaw&#x2F;identity&lt;&#x2F;code&gt;，每次都生成新的 Device ID。但 VM 那边批准的是旧 ID！Mac 和 VM 的状态不一致，就一直握手失败。&lt;&#x2F;p&gt;
-&lt;p&gt;最后的解法是&lt;strong&gt;双端清理 + 重新配对&lt;&#x2F;strong&gt;：Mac 删 identity，VM 删 devices，从头再来一遍。&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;strong&gt;教训：分布式系统的状态同步是大坑。双端都要检查。&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;h4 id=&quot;keng-san-ssh-yao-shu-mi-ma&quot;&gt;坑三：SSH 要输密码&lt;&#x2F;h4&gt;
-&lt;p&gt;Tailscale IP 没配 SSH key，每次都要输密码。后来想起来自己有 pem 文件，配个 &lt;code&gt;~&#x2F;.ssh&#x2F;config&lt;&#x2F;code&gt; 就好了：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;Host&lt;&#x2F;span&gt;&lt;span&gt; Azure-Server
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;HostName &lt;&#x2F;span&gt;&lt;span&gt;&amp;lt;your-vm-public-ip&amp;gt;
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;IdentityFile ~&lt;&#x2F;span&gt;&lt;span&gt;&#x2F;.ssh&#x2F;your-key.pem
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;User&lt;&#x2F;span&gt;&lt;span&gt; azureuser
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;&lt;code&gt;ssh Azure-Server&lt;&#x2F;code&gt; 一键登录。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;zhong-yu-tong-liao-tada&quot;&gt;终于通了！🎉&lt;&#x2F;h2&gt;
-&lt;p&gt;经过无数次调试，我在 Telegram 里发了一条消息，小龙虾真的回复了——从 Azure VM 上。&lt;&#x2F;p&gt;
-&lt;p&gt;但这还不够。为了验证完整链路，我让小龙虾做一件有仪式感的事——&lt;strong&gt;用我的 Mac 打开浏览器，去 polly.wang 跟 Digital Polly（我博客的另一个 AI 助手）聊天&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
-&lt;p&gt;链路是这样的：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;我 (Telegram 消息)
-&lt;&#x2F;span&gt;&lt;span&gt;  → Azure VM (小龙虾收到指令)
-&lt;&#x2F;span&gt;&lt;span&gt;    → Tailscale 隧道
-&lt;&#x2F;span&gt;&lt;span&gt;      → MacBook (浏览器控制)
-&lt;&#x2F;span&gt;&lt;span&gt;        → polly.wang (Digital Polly 聊天框)
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;openclaw-migration-azure-vm&#x2F;ScreenShot.png&quot; alt=&quot;小龙虾通过 Mac 和 Digital Polly 聊天&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;它真的做到了！三个 AI（小龙虾、Digital Polly、还有辅助我搬家的 GitHub Copilot），通过我的一条 Telegram 消息串联在一起。&lt;&#x2F;p&gt;
-&lt;p&gt;Digital Polly 说：「欢迎搬到新家！从 Mac 到 Azure VM，这是升级到云端生活了啊～」&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;tong-bu-ji-yi&quot;&gt;同步记忆&lt;&#x2F;h3&gt;
-&lt;p&gt;最后一步是把小龙虾的「记忆」同步到 VM。rsync 一把梭：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;rsync -avz ~&lt;&#x2F;span&gt;&lt;span&gt;&#x2F;.openclaw&#x2F;workspace&#x2F; azureuser@&amp;lt;vm-ip&amp;gt;:&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;~&lt;&#x2F;span&gt;&lt;span&gt;&#x2F;.openclaw&#x2F;workspace&#x2F;
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;包括 &lt;code&gt;MEMORY.md&lt;&#x2F;code&gt;（记忆索引）、&lt;code&gt;USER.md&lt;&#x2F;code&gt;（用户档案）、&lt;code&gt;IDENTITY.md&lt;&#x2F;code&gt;（身份设定）、&lt;code&gt;SOUL.md&lt;&#x2F;code&gt;（性格设定）。没有这些，小龙虾就是只失忆的虾。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;zui-zhong-zhuang-tai&quot;&gt;最终状态&lt;&#x2F;h2&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;项目&lt;&#x2F;th&gt;&lt;th&gt;状态&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;Gateway&lt;&#x2F;td&gt;&lt;td&gt;✅ Azure VM，7×24 在线&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;CopilotX&lt;&#x2F;td&gt;&lt;td&gt;✅ localhost，零延迟调用 Claude&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;Telegram&lt;&#x2F;td&gt;&lt;td&gt;✅ 直连，无需代理&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;工作区&lt;&#x2F;td&gt;&lt;td&gt;✅ 记忆、灵魂、身份全部同步&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;Mac Node&lt;&#x2F;td&gt;&lt;td&gt;✅ Tailscale 连接，浏览器+命令执行&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;h2 id=&quot;fan-si&quot;&gt;反思&lt;&#x2F;h2&gt;
-&lt;p&gt;这次搬家让我意识到几件事：&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;strong&gt;1. 分布式状态同步是真的坑。&lt;&#x2F;strong&gt; Device ID、配对状态、Token 认证，每一个环节都可能出错。错误信息还不够友好——&lt;code&gt;pairing required&lt;&#x2F;code&gt; 没告诉我是哪个 ID 不匹配。&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;strong&gt;2. 先停旧实例。&lt;&#x2F;strong&gt; Telegram 409 冲突就是因为两个 Gateway 同时在跑。部署新服务前，确保旧的已经完全停止。&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;strong&gt;3. AI 搬家和人搬家一样：最怕忘带东西。&lt;&#x2F;strong&gt; 没有 &lt;code&gt;MEMORY.md&lt;&#x2F;code&gt; 的小龙虾就是只失忆的虾。记忆是连续性的基础。&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;strong&gt;4. 分布式架构真的优雅。&lt;&#x2F;strong&gt; VM 当大脑，MacBook 当手，Tailscale 当神经网络。Mac 在线时满血，离线时小龙虾照样能聊天、思考。降级而不是宕机。&lt;&#x2F;p&gt;
-&lt;hr &#x2F;&gt;
-&lt;p&gt;现在，小龙虾 24 小时在云端待命，随时等我通过 Telegram 召唤。Mac 需要的时候连上去，不需要就断开——它终于从「必须开着电脑才能用」变成了「随时随地可用」。&lt;&#x2F;p&gt;
-&lt;p&gt;搬家成功！🦞☁️&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;strong&gt;VM = 大脑&lt;/strong&gt;，永远在线，跑 Gateway + Telegram Bot&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;MacBook = 手&lt;/strong&gt;，通过 Tailscale 连接，需要时远程操控&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Telegram&lt;/strong&gt; 随时随地聊天&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;polly.wang WebChat&lt;/strong&gt; 网页端对话&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;ban-jia-guo-cheng-yi-bo-san-zhe&quot;&gt;搬家过程：一波三折&lt;/h2&gt;
+&lt;h3 id=&quot;di-yi-bu-tailscale-zu-wang-white-check-mark&quot;&gt;第一步：Tailscale 组网 ✅&lt;/h3&gt;
+&lt;p&gt;这是今天唯一顺利的环节。&lt;/p&gt;
+&lt;p&gt;&lt;a rel=&quot;external&quot; href=&quot;https://tailscale.com/&quot;&gt;Tailscale&lt;/a&gt; 是个零配置 VPN，把两台机器组成虚拟局域网。安装简单到令人发指——Mac 上 &lt;code&gt;brew install tailscale&lt;/code&gt;，VM 上一行 curl，5 分钟搞定。&lt;/p&gt;
+&lt;p&gt;260ms 延迟，跨太平洋，可以接受。&lt;/p&gt;
+&lt;h3 id=&quot;di-er-bu-shen-keng-lai-liao-skull&quot;&gt;第二步：深坑来了 💀&lt;/h3&gt;
+&lt;h4 id=&quot;keng-yi-telegram-bot-da-jia&quot;&gt;坑一：Telegram Bot 打架&lt;/h4&gt;
+&lt;p&gt;VM 上启动 Gateway 后，Telegram 疯狂报错：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;409: Conflict: terminated by other getUpdates request&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;查了半天才发现——&lt;strong&gt;Mac 上的本地 Gateway 还在跑&lt;/strong&gt;！两个 Gateway 同时抢一个 Bot Token，谁也收不到消息。&lt;/p&gt;
+&lt;p&gt;解法很粗暴：&lt;code&gt;pkill -9 -f &quot;openclaw gateway&quot;&lt;/code&gt;，把 Mac 上的停掉。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;教训：部署新服务前，先确保旧实例已停止。&lt;/strong&gt;&lt;/p&gt;
+&lt;h4 id=&quot;keng-er-she-bei-pei-dui-di-yu-japanese-ogre&quot;&gt;坑二：设备配对地狱 👹&lt;/h4&gt;
+&lt;p&gt;这是今天最折腾的部分。&lt;/p&gt;
+&lt;p&gt;OpenClaw 的 Node 需要和 Gateway 配对才能连接。我反复遇到 &lt;code&gt;pairing required&lt;/code&gt; 错误，来来回回折腾了十几轮。&lt;/p&gt;
+&lt;p&gt;问题出在：我调试时清理了 &lt;code&gt;~/.openclaw/identity&lt;/code&gt;，每次都生成新的 Device ID。但 VM 那边批准的是旧 ID！Mac 和 VM 的状态不一致，就一直握手失败。&lt;/p&gt;
+&lt;p&gt;最后的解法是&lt;strong&gt;双端清理 + 重新配对&lt;/strong&gt;：Mac 删 identity，VM 删 devices，从头再来一遍。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;教训：分布式系统的状态同步是大坑。双端都要检查。&lt;/strong&gt;&lt;/p&gt;
+&lt;h4 id=&quot;keng-san-ssh-yao-shu-mi-ma&quot;&gt;坑三：SSH 要输密码&lt;/h4&gt;
+&lt;p&gt;Tailscale IP 没配 SSH key，每次都要输密码。后来想起来自己有 pem 文件，配个 &lt;code&gt;~/.ssh/config&lt;/code&gt; 就好了：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;Host&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; Azure-Server&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;  HostName&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; &amp;lt;&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;your-vm-public-i&lt;/span&gt;&lt;span&gt;p&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;  IdentityFile&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; ~/.ssh/your-key.pem&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;  User&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; azureuser&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;code&gt;ssh Azure-Server&lt;/code&gt; 一键登录。&lt;/p&gt;
+&lt;h2 id=&quot;zhong-yu-tong-liao-tada&quot;&gt;终于通了！🎉&lt;/h2&gt;
+&lt;p&gt;经过无数次调试，我在 Telegram 里发了一条消息，小龙虾真的回复了——从 Azure VM 上。&lt;/p&gt;
+&lt;p&gt;但这还不够。为了验证完整链路，我让小龙虾做一件有仪式感的事——&lt;strong&gt;用我的 Mac 打开浏览器，去 polly.wang 跟 Digital Polly（我博客的另一个 AI 助手）聊天&lt;/strong&gt;。&lt;/p&gt;
+&lt;p&gt;链路是这样的：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;我 (Telegram 消息)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  → Azure VM (小龙虾收到指令)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    → Tailscale 隧道&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;      → MacBook (浏览器控制)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;        → polly.wang (Digital Polly 聊天框)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;img src=&quot;https://baoli.wang/openclaw-migration-azure-vm/ScreenShot.png&quot; alt=&quot;小龙虾通过 Mac 和 Digital Polly 聊天&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;它真的做到了！三个 AI（小龙虾、Digital Polly、还有辅助我搬家的 GitHub Copilot），通过我的一条 Telegram 消息串联在一起。&lt;/p&gt;
+&lt;p&gt;Digital Polly 说：「欢迎搬到新家！从 Mac 到 Azure VM，这是升级到云端生活了啊～」&lt;/p&gt;
+&lt;h3 id=&quot;tong-bu-ji-yi&quot;&gt;同步记忆&lt;/h3&gt;
+&lt;p&gt;最后一步是把小龙虾的「记忆」同步到 VM。rsync 一把梭：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;rsync&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -avz&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; ~/.openclaw/workspace/ azureuser@&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;&amp;lt;&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;vm-i&lt;/span&gt;&lt;span&gt;p&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;&amp;gt;&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;:~/.openclaw/workspace/&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;包括 &lt;code&gt;MEMORY.md&lt;/code&gt;（记忆索引）、&lt;code&gt;USER.md&lt;/code&gt;（用户档案）、&lt;code&gt;IDENTITY.md&lt;/code&gt;（身份设定）、&lt;code&gt;SOUL.md&lt;/code&gt;（性格设定）。没有这些，小龙虾就是只失忆的虾。&lt;/p&gt;
+&lt;h2 id=&quot;zui-zhong-zhuang-tai&quot;&gt;最终状态&lt;/h2&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;项目&lt;/th&gt;&lt;th&gt;状态&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;Gateway&lt;/td&gt;&lt;td&gt;✅ Azure VM，7×24 在线&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;CopilotX&lt;/td&gt;&lt;td&gt;✅ localhost，零延迟调用 Claude&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Telegram&lt;/td&gt;&lt;td&gt;✅ 直连，无需代理&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;工作区&lt;/td&gt;&lt;td&gt;✅ 记忆、灵魂、身份全部同步&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Mac Node&lt;/td&gt;&lt;td&gt;✅ Tailscale 连接，浏览器+命令执行&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;h2 id=&quot;fan-si&quot;&gt;反思&lt;/h2&gt;
+&lt;p&gt;这次搬家让我意识到几件事：&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;1. 分布式状态同步是真的坑。&lt;/strong&gt; Device ID、配对状态、Token 认证，每一个环节都可能出错。错误信息还不够友好——&lt;code&gt;pairing required&lt;/code&gt; 没告诉我是哪个 ID 不匹配。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;2. 先停旧实例。&lt;/strong&gt; Telegram 409 冲突就是因为两个 Gateway 同时在跑。部署新服务前，确保旧的已经完全停止。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;3. AI 搬家和人搬家一样：最怕忘带东西。&lt;/strong&gt; 没有 &lt;code&gt;MEMORY.md&lt;/code&gt; 的小龙虾就是只失忆的虾。记忆是连续性的基础。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;4. 分布式架构真的优雅。&lt;/strong&gt; VM 当大脑，MacBook 当手，Tailscale 当神经网络。Mac 在线时满血，离线时小龙虾照样能聊天、思考。降级而不是宕机。&lt;/p&gt;
+&lt;hr /&gt;
+&lt;p&gt;现在，小龙虾 24 小时在云端待命，随时等我通过 Telegram 召唤。Mac 需要的时候连上去，不需要就断开——它终于从「必须开着电脑才能用」变成了「随时随地可用」。&lt;/p&gt;
+&lt;p&gt;搬家成功！🦞☁️&lt;/p&gt;
 &lt;blockquote&gt;
-&lt;p&gt;相关阅读：&lt;a href=&quot;https:&#x2F;&#x2F;github.com&#x2F;openclaw&#x2F;openclaw&quot;&gt;OpenClaw&lt;&#x2F;a&gt; - 开源个人 AI 助手框架&lt;&#x2F;p&gt;
-&lt;&#x2F;blockquote&gt;
+&lt;p&gt;相关阅读：&lt;a rel=&quot;external&quot; href=&quot;https://github.com/openclaw/openclaw&quot;&gt;OpenClaw&lt;/a&gt; - 开源个人 AI 助手框架&lt;/p&gt;
+&lt;/blockquote&gt;
 </content>
         
     </entry>
@@ -289,125 +265,121 @@
         <updated>2025-04-02T00:00:00+00:00</updated>
         
         <author>
-          <name>
-            
-              Unknown
-            
-          </name>
+          <name>Unknown</name>
         </author>
         
         <link rel="alternate" type="text/html" href="https://baoli.wang/openhands-vs-roo-code-ms-projects/"/>
         <id>https://baoli.wang/openhands-vs-roo-code-ms-projects/</id>
         
-        <content type="html" xml:base="https://baoli.wang/openhands-vs-roo-code-ms-projects/">&lt;h1 id=&quot;openhands-vs-roo-code-wei-ruan-xiang-mu-kai-fa-gong-ju-xuan-ze-zhi-nan&quot;&gt;OpenHands vs Roo Code: 微软项目开发工具选择指南&lt;&#x2F;h1&gt;
-&lt;p&gt;在前一篇&lt;a href=&quot;&#x2F;ai-coding-tools-comparison&quot;&gt;《AI编程助手全面横评：七大工具功能与架构对比》&lt;&#x2F;a&gt;中，我们对七大AI编程工具进行了全面评估。本文将聚焦OpenHands和Roo Code这两款开源工具在微软生态系统内的使用体验，特别是涉及Azure认证的项目场景，帮助开发团队做出明智的工具选择。&lt;&#x2F;p&gt;
-&lt;hr &#x2F;&gt;
-&lt;h2 id=&quot;1-gong-ju-gai-lan-dui-bi&quot;&gt;1. 工具概览对比&lt;&#x2F;h2&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;维度&lt;&#x2F;th&gt;&lt;th&gt;Roo Code&lt;&#x2F;th&gt;&lt;th&gt;OpenHands&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;核心定位&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;CLine的进化版，专注代码生成&lt;&#x2F;td&gt;&lt;td&gt;开源AI开发者代理&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;MCP集成&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;预集成MCP Server&lt;&#x2F;td&gt;&lt;td&gt;需定制开发&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;部署复杂度&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;轻量级（Server + VS Code配置）&lt;&#x2F;td&gt;&lt;td&gt;复杂（依赖Docker）&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Azure认证支持&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;内置支持&lt;&#x2F;td&gt;&lt;td&gt;需额外开发&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;定制化程度&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;中等&lt;&#x2F;td&gt;&lt;td&gt;非常高&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;资源需求&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;中等&lt;&#x2F;td&gt;&lt;td&gt;较高&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;适用项目类型&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;现有Azure服务项目&lt;&#x2F;td&gt;&lt;td&gt;新开发项目&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;hr &#x2F;&gt;
-&lt;h2 id=&quot;2-zai-azureren-zheng-huan-jing-zhong-de-biao-xian&quot;&gt;2. 在Azure认证环境中的表现&lt;&#x2F;h2&gt;
-&lt;h3 id=&quot;roo-codeyou-shi&quot;&gt;Roo Code优势&lt;&#x2F;h3&gt;
-&lt;p&gt;Roo Code在涉及Azure认证的项目（如Kusto、Titan等微软内部服务）中表现出明显优势：&lt;&#x2F;p&gt;
+        <content type="html" xml:base="https://baoli.wang/openhands-vs-roo-code-ms-projects/">&lt;h1 id=&quot;openhands-vs-roo-code-wei-ruan-xiang-mu-kai-fa-gong-ju-xuan-ze-zhi-nan&quot;&gt;OpenHands vs Roo Code: 微软项目开发工具选择指南&lt;/h1&gt;
+&lt;p&gt;在前一篇&lt;a href=&quot;/ai-coding-tools-comparison&quot;&gt;《AI编程助手全面横评：七大工具功能与架构对比》&lt;/a&gt;中，我们对七大AI编程工具进行了全面评估。本文将聚焦OpenHands和Roo Code这两款开源工具在微软生态系统内的使用体验，特别是涉及Azure认证的项目场景，帮助开发团队做出明智的工具选择。&lt;/p&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;1-gong-ju-gai-lan-dui-bi&quot;&gt;1. 工具概览对比&lt;/h2&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;维度&lt;/th&gt;&lt;th&gt;Roo Code&lt;/th&gt;&lt;th&gt;OpenHands&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;核心定位&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;CLine的进化版，专注代码生成&lt;/td&gt;&lt;td&gt;开源AI开发者代理&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;MCP集成&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;预集成MCP Server&lt;/td&gt;&lt;td&gt;需定制开发&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;部署复杂度&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;轻量级（Server + VS Code配置）&lt;/td&gt;&lt;td&gt;复杂（依赖Docker）&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Azure认证支持&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;内置支持&lt;/td&gt;&lt;td&gt;需额外开发&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;定制化程度&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;中等&lt;/td&gt;&lt;td&gt;非常高&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;资源需求&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;中等&lt;/td&gt;&lt;td&gt;较高&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;适用项目类型&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;现有Azure服务项目&lt;/td&gt;&lt;td&gt;新开发项目&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;2-zai-azureren-zheng-huan-jing-zhong-de-biao-xian&quot;&gt;2. 在Azure认证环境中的表现&lt;/h2&gt;
+&lt;h3 id=&quot;roo-codeyou-shi&quot;&gt;Roo Code优势&lt;/h3&gt;
+&lt;p&gt;Roo Code在涉及Azure认证的项目（如Kusto、Titan等微软内部服务）中表现出明显优势：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;预集成MCP服务器&lt;&#x2F;strong&gt;：专为Azure认证流程优化&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;无缝连接微软服务&lt;&#x2F;strong&gt;：与Kusto、Titan等系统的直接兼容性&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;认证处理简化&lt;&#x2F;strong&gt;：无需复杂的自定义开发&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;部署门槛低&lt;&#x2F;strong&gt;：仅需服务器安装和VS Code配置&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;继承CLine优势&lt;&#x2F;strong&gt;：保留终端能力的同时提升代码生成质量&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;p&gt;对于已经使用微软认证基础设施的项目，Roo Code提供了立即可用的解决方案，最小化集成挑战，加快价值实现。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;openhandsju-xian&quot;&gt;OpenHands局限&lt;&#x2F;h3&gt;
-&lt;p&gt;OpenHands在Azure认证环境中面临一些挑战：&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;strong&gt;预集成MCP服务器&lt;/strong&gt;：专为Azure认证流程优化&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;无缝连接微软服务&lt;/strong&gt;：与Kusto、Titan等系统的直接兼容性&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;认证处理简化&lt;/strong&gt;：无需复杂的自定义开发&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;部署门槛低&lt;/strong&gt;：仅需服务器安装和VS Code配置&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;继承CLine优势&lt;/strong&gt;：保留终端能力的同时提升代码生成质量&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;对于已经使用微软认证基础设施的项目，Roo Code提供了立即可用的解决方案，最小化集成挑战，加快价值实现。&lt;/p&gt;
+&lt;h3 id=&quot;openhandsju-xian&quot;&gt;OpenHands局限&lt;/h3&gt;
+&lt;p&gt;OpenHands在Azure认证环境中面临一些挑战：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;需要定制适配&lt;&#x2F;strong&gt;：与Azure服务集成需要额外开发&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;认证流程复杂&lt;&#x2F;strong&gt;：需手动实现OAuth流程&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;部署门槛高&lt;&#x2F;strong&gt;：依赖Docker，配置步骤较多&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;资源需求大&lt;&#x2F;strong&gt;：运行完整功能需较高系统资源&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;hr &#x2F;&gt;
-&lt;h2 id=&quot;3-xin-xiang-mu-kai-fa-zhong-de-biao-xian&quot;&gt;3. 新项目开发中的表现&lt;&#x2F;h2&gt;
-&lt;h3 id=&quot;openhandsyou-shi&quot;&gt;OpenHands优势&lt;&#x2F;h3&gt;
-&lt;p&gt;在全新项目开发场景中，特别是没有预设认证需求的情况下，OpenHands展现出独特优势：&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;strong&gt;需要定制适配&lt;/strong&gt;：与Azure服务集成需要额外开发&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;认证流程复杂&lt;/strong&gt;：需手动实现OAuth流程&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;部署门槛高&lt;/strong&gt;：依赖Docker，配置步骤较多&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;资源需求大&lt;/strong&gt;：运行完整功能需较高系统资源&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;3-xin-xiang-mu-kai-fa-zhong-de-biao-xian&quot;&gt;3. 新项目开发中的表现&lt;/h2&gt;
+&lt;h3 id=&quot;openhandsyou-shi&quot;&gt;OpenHands优势&lt;/h3&gt;
+&lt;p&gt;在全新项目开发场景中，特别是没有预设认证需求的情况下，OpenHands展现出独特优势：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;CodeAct框架&lt;&#x2F;strong&gt;：提供更强大的自主开发能力&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;高度定制化&lt;&#x2F;strong&gt;：可根据项目需求深度定制&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;灵活模型集成&lt;&#x2F;strong&gt;：支持多种LLM后端&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;开放架构&lt;&#x2F;strong&gt;：为广泛修改和适应而设计&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;强大代理能力&lt;&#x2F;strong&gt;：自动推理和问题解决能力&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;全流程控制&lt;&#x2F;strong&gt;：对整个开发流程的完整掌控&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;h3 id=&quot;roo-codeju-xian&quot;&gt;Roo Code局限&lt;&#x2F;h3&gt;
-&lt;p&gt;在新项目开发中，Roo Code相对OpenHands有一定局限：&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;strong&gt;CodeAct框架&lt;/strong&gt;：提供更强大的自主开发能力&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;高度定制化&lt;/strong&gt;：可根据项目需求深度定制&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;灵活模型集成&lt;/strong&gt;：支持多种LLM后端&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;开放架构&lt;/strong&gt;：为广泛修改和适应而设计&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;强大代理能力&lt;/strong&gt;：自动推理和问题解决能力&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;全流程控制&lt;/strong&gt;：对整个开发流程的完整掌控&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;roo-codeju-xian&quot;&gt;Roo Code局限&lt;/h3&gt;
+&lt;p&gt;在新项目开发中，Roo Code相对OpenHands有一定局限：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;专注代码生成&lt;&#x2F;strong&gt;：而非完整开发流程&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;定制深度有限&lt;&#x2F;strong&gt;：比起OpenHands的全方位定制&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;自主性较低&lt;&#x2F;strong&gt;：自动完成复杂任务的能力较弱&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;微软生态倾向&lt;&#x2F;strong&gt;：更适合微软技术栈项目&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;hr &#x2F;&gt;
-&lt;h2 id=&quot;4-mcpzhi-chi-dui-bi&quot;&gt;4. MCP支持对比&lt;&#x2F;h2&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;MCP相关能力&lt;&#x2F;th&gt;&lt;th&gt;Roo Code&lt;&#x2F;th&gt;&lt;th&gt;OpenHands&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;MCP兼容性&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;增强MCP兼容&lt;&#x2F;td&gt;&lt;td&gt;自有API&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;预配置服务器&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;✓&lt;&#x2F;td&gt;&lt;td&gt;✗&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Azure认证集成&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;✓&lt;&#x2F;td&gt;&lt;td&gt;✗&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;工具生态系统&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;微软工具优先&lt;&#x2F;td&gt;&lt;td&gt;通用工具支持&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;未来方向&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;深化微软生态整合&lt;&#x2F;td&gt;&lt;td&gt;可能采用融合路径&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;p&gt;Roo Code继承了CLine的MCP兼容性并进行了增强，为微软服务提供了更好的集成体验。与此同时，OpenHands采用了自有API，虽然灵活性更高，但需要更多工作才能与微软服务集成。&lt;&#x2F;p&gt;
-&lt;hr &#x2F;&gt;
-&lt;h2 id=&quot;5-shi-jian-jian-yi&quot;&gt;5. 实践建议&lt;&#x2F;h2&gt;
-&lt;p&gt;根据项目性质和团队需求，我们提供以下实施建议：&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;gua-he-xuan-ze-roo-codede-chang-jing&quot;&gt;适合选择Roo Code的场景&lt;&#x2F;h3&gt;
+&lt;li&gt;&lt;strong&gt;专注代码生成&lt;/strong&gt;：而非完整开发流程&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;定制深度有限&lt;/strong&gt;：比起OpenHands的全方位定制&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;自主性较低&lt;/strong&gt;：自动完成复杂任务的能力较弱&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;微软生态倾向&lt;/strong&gt;：更适合微软技术栈项目&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;4-mcpzhi-chi-dui-bi&quot;&gt;4. MCP支持对比&lt;/h2&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;MCP相关能力&lt;/th&gt;&lt;th&gt;Roo Code&lt;/th&gt;&lt;th&gt;OpenHands&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;MCP兼容性&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;增强MCP兼容&lt;/td&gt;&lt;td&gt;自有API&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;预配置服务器&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;✓&lt;/td&gt;&lt;td&gt;✗&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Azure认证集成&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;✓&lt;/td&gt;&lt;td&gt;✗&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;工具生态系统&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;微软工具优先&lt;/td&gt;&lt;td&gt;通用工具支持&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;未来方向&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;深化微软生态整合&lt;/td&gt;&lt;td&gt;可能采用融合路径&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;Roo Code继承了CLine的MCP兼容性并进行了增强，为微软服务提供了更好的集成体验。与此同时，OpenHands采用了自有API，虽然灵活性更高，但需要更多工作才能与微软服务集成。&lt;/p&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;5-shi-jian-jian-yi&quot;&gt;5. 实践建议&lt;/h2&gt;
+&lt;p&gt;根据项目性质和团队需求，我们提供以下实施建议：&lt;/p&gt;
+&lt;h3 id=&quot;gua-he-xuan-ze-roo-codede-chang-jing&quot;&gt;适合选择Roo Code的场景&lt;/h3&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;使用Azure认证服务&lt;&#x2F;strong&gt;的现有项目&lt;&#x2F;li&gt;
-&lt;li&gt;需要立即与&lt;strong&gt;Kusto、Titan&lt;&#x2F;strong&gt;等微软服务集成&lt;&#x2F;li&gt;
-&lt;li&gt;需要&lt;strong&gt;最小配置&lt;&#x2F;strong&gt;即可实现微软生态系统兼容&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;终端重度用户&lt;&#x2F;strong&gt;团队（从CLine升级）&lt;&#x2F;li&gt;
-&lt;li&gt;注重&lt;strong&gt;开发速度&lt;&#x2F;strong&gt;胜过定制深度&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;h3 id=&quot;gua-he-xuan-ze-openhandsde-chang-jing&quot;&gt;适合选择OpenHands的场景&lt;&#x2F;h3&gt;
+&lt;li&gt;&lt;strong&gt;使用Azure认证服务&lt;/strong&gt;的现有项目&lt;/li&gt;
+&lt;li&gt;需要立即与&lt;strong&gt;Kusto、Titan&lt;/strong&gt;等微软服务集成&lt;/li&gt;
+&lt;li&gt;需要&lt;strong&gt;最小配置&lt;/strong&gt;即可实现微软生态系统兼容&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;终端重度用户&lt;/strong&gt;团队（从CLine升级）&lt;/li&gt;
+&lt;li&gt;注重&lt;strong&gt;开发速度&lt;/strong&gt;胜过定制深度&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;gua-he-xuan-ze-openhandsde-chang-jing&quot;&gt;适合选择OpenHands的场景&lt;/h3&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;全新项目&lt;&#x2F;strong&gt;且无预设认证需求&lt;&#x2F;li&gt;
-&lt;li&gt;需要&lt;strong&gt;深度定制&lt;&#x2F;strong&gt;和代理自主能力&lt;&#x2F;li&gt;
-&lt;li&gt;投入&lt;strong&gt;长期灵活架构&lt;&#x2F;strong&gt;的团队&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;开源优先&lt;&#x2F;strong&gt;且资源充足的组织&lt;&#x2F;li&gt;
-&lt;li&gt;需要&lt;strong&gt;高度自主解决问题&lt;&#x2F;strong&gt;能力的复杂项目&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;h3 id=&quot;hun-he-ce-lue&quot;&gt;混合策略&lt;&#x2F;h3&gt;
-&lt;p&gt;一些团队可以考虑采用混合策略：&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;strong&gt;全新项目&lt;/strong&gt;且无预设认证需求&lt;/li&gt;
+&lt;li&gt;需要&lt;strong&gt;深度定制&lt;/strong&gt;和代理自主能力&lt;/li&gt;
+&lt;li&gt;投入&lt;strong&gt;长期灵活架构&lt;/strong&gt;的团队&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;开源优先&lt;/strong&gt;且资源充足的组织&lt;/li&gt;
+&lt;li&gt;需要&lt;strong&gt;高度自主解决问题&lt;/strong&gt;能力的复杂项目&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;hun-he-ce-lue&quot;&gt;混合策略&lt;/h3&gt;
+&lt;p&gt;一些团队可以考虑采用混合策略：&lt;/p&gt;
 &lt;ol&gt;
-&lt;li&gt;在涉及Azure认证的微软服务项目中使用&lt;strong&gt;Roo Code&lt;&#x2F;strong&gt;&lt;&#x2F;li&gt;
-&lt;li&gt;在需要深度定制的新项目中使用&lt;strong&gt;OpenHands&lt;&#x2F;strong&gt;&lt;&#x2F;li&gt;
-&lt;li&gt;长期关注两种工具的&lt;strong&gt;融合可能性&lt;&#x2F;strong&gt;，特别是MCP和CodeAct的结合&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;hr &#x2F;&gt;
-&lt;h2 id=&quot;6-shi-li-chang-jing-fen-xi&quot;&gt;6. 示例场景分析&lt;&#x2F;h2&gt;
-&lt;h3 id=&quot;chang-jing-1-azurefen-xi-ping-tai-ji-cheng&quot;&gt;场景1：Azure分析平台集成&lt;&#x2F;h3&gt;
-&lt;p&gt;假设团队需要开发一个与Azure Kusto数据库和Titan搜索服务集成的分析应用：&lt;&#x2F;p&gt;
+&lt;li&gt;在涉及Azure认证的微软服务项目中使用&lt;strong&gt;Roo Code&lt;/strong&gt;&lt;/li&gt;
+&lt;li&gt;在需要深度定制的新项目中使用&lt;strong&gt;OpenHands&lt;/strong&gt;&lt;/li&gt;
+&lt;li&gt;长期关注两种工具的&lt;strong&gt;融合可能性&lt;/strong&gt;，特别是MCP和CodeAct的结合&lt;/li&gt;
+&lt;/ol&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;6-shi-li-chang-jing-fen-xi&quot;&gt;6. 示例场景分析&lt;/h2&gt;
+&lt;h3 id=&quot;chang-jing-1-azurefen-xi-ping-tai-ji-cheng&quot;&gt;场景1：Azure分析平台集成&lt;/h3&gt;
+&lt;p&gt;假设团队需要开发一个与Azure Kusto数据库和Titan搜索服务集成的分析应用：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;使用Roo Code&lt;&#x2F;strong&gt;：几小时内完成认证配置，直接调用相关服务&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;使用OpenHands&lt;&#x2F;strong&gt;：需要数天时间开发认证适配层，实现相同功能&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;h3 id=&quot;chang-jing-2-chuang-xin-aizhu-shou-kai-fa&quot;&gt;场景2：创新AI助手开发&lt;&#x2F;h3&gt;
-&lt;p&gt;团队计划开发一个全新的、高度定制化的开发助手：&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;strong&gt;使用Roo Code&lt;/strong&gt;：几小时内完成认证配置，直接调用相关服务&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;使用OpenHands&lt;/strong&gt;：需要数天时间开发认证适配层，实现相同功能&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;chang-jing-2-chuang-xin-aizhu-shou-kai-fa&quot;&gt;场景2：创新AI助手开发&lt;/h3&gt;
+&lt;p&gt;团队计划开发一个全新的、高度定制化的开发助手：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;使用OpenHands&lt;&#x2F;strong&gt;：利用CodeAct框架快速构建自主循环，高度定制化&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;使用Roo Code&lt;&#x2F;strong&gt;：功能将受限于其预设能力，难以实现深度定制&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;hr &#x2F;&gt;
-&lt;h2 id=&quot;jie-lun&quot;&gt;结论&lt;&#x2F;h2&gt;
-&lt;p&gt;对于微软生态系统内的开发团队，Roo Code和OpenHands代表了两种不同但互补的开发工具选择。&lt;strong&gt;对涉及Azure认证的现有系统&lt;&#x2F;strong&gt;，特别是需要连接Kusto或Titan等服务的项目，Roo Code提供了几乎零摩擦的集成体验。而&lt;strong&gt;对于新的开发项目&lt;&#x2F;strong&gt;，尤其是那些重视高度定制和自主性的场景，OpenHands则提供了更大的灵活性和潜力。&lt;&#x2F;p&gt;
-&lt;p&gt;明智的做法是根据具体项目需求选择合适的工具，有时甚至在不同项目中同时使用两者，以充分发挥各自的优势。随着MCP作为行业标准的普及以及CodeAct行为模式的发展，我们可以期待这两种工具在未来可能出现更多融合，为开发者提供兼具标准化和高度自主性的完整解决方案。&lt;&#x2F;p&gt;
-&lt;hr &#x2F;&gt;
-&lt;p&gt;&lt;em&gt;如果您有使用这些工具的实际经验或见解，欢迎在评论区分享！&lt;&#x2F;em&gt;&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;strong&gt;使用OpenHands&lt;/strong&gt;：利用CodeAct框架快速构建自主循环，高度定制化&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;使用Roo Code&lt;/strong&gt;：功能将受限于其预设能力，难以实现深度定制&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;jie-lun&quot;&gt;结论&lt;/h2&gt;
+&lt;p&gt;对于微软生态系统内的开发团队，Roo Code和OpenHands代表了两种不同但互补的开发工具选择。&lt;strong&gt;对涉及Azure认证的现有系统&lt;/strong&gt;，特别是需要连接Kusto或Titan等服务的项目，Roo Code提供了几乎零摩擦的集成体验。而&lt;strong&gt;对于新的开发项目&lt;/strong&gt;，尤其是那些重视高度定制和自主性的场景，OpenHands则提供了更大的灵活性和潜力。&lt;/p&gt;
+&lt;p&gt;明智的做法是根据具体项目需求选择合适的工具，有时甚至在不同项目中同时使用两者，以充分发挥各自的优势。随着MCP作为行业标准的普及以及CodeAct行为模式的发展，我们可以期待这两种工具在未来可能出现更多融合，为开发者提供兼具标准化和高度自主性的完整解决方案。&lt;/p&gt;
+&lt;hr /&gt;
+&lt;p&gt;&lt;em&gt;如果您有使用这些工具的实际经验或见解，欢迎在评论区分享！&lt;/em&gt;&lt;/p&gt;
 </content>
         
     </entry>
@@ -417,309 +389,287 @@
         <updated>2025-02-12T00:00:00+00:00</updated>
         
         <author>
-          <name>
-            
-              Unknown
-            
-          </name>
+          <name>Unknown</name>
         </author>
         
         <link rel="alternate" type="text/html" href="https://baoli.wang/openhands-deployment-guidance/"/>
         <id>https://baoli.wang/openhands-deployment-guidance/</id>
         
-        <content type="html" xml:base="https://baoli.wang/openhands-deployment-guidance/">&lt;h2 id=&quot;qian-yan&quot;&gt;前言&lt;&#x2F;h2&gt;
-&lt;p&gt;在现代软件开发中，自动化和智能化工具的使用变得越来越重要。OpenHands 是一个强大的工具，可以帮助开发者快速部署和管理项目。本指南将详细介绍如何在 Azure 上部署 OpenHands，包括安装 Docker 和 Docker Compose，配置 Azure 的 GPT-4o API 接口，并将服务映射到外网的 80 端口。&lt;&#x2F;p&gt;
-&lt;hr &#x2F;&gt;
-&lt;h2 id=&quot;bu-zou-1-zai-azure-shang-chuang-jian-xu-ni-ji&quot;&gt;步骤 1: 在 Azure 上创建虚拟机&lt;&#x2F;h2&gt;
+        <content type="html" xml:base="https://baoli.wang/openhands-deployment-guidance/">&lt;h2 id=&quot;qian-yan&quot;&gt;前言&lt;/h2&gt;
+&lt;p&gt;在现代软件开发中，自动化和智能化工具的使用变得越来越重要。OpenHands 是一个强大的工具，可以帮助开发者快速部署和管理项目。本指南将详细介绍如何在 Azure 上部署 OpenHands，包括安装 Docker 和 Docker Compose，配置 Azure 的 GPT-4o API 接口，并将服务映射到外网的 80 端口。&lt;/p&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;bu-zou-1-zai-azure-shang-chuang-jian-xu-ni-ji&quot;&gt;步骤 1: 在 Azure 上创建虚拟机&lt;/h2&gt;
 &lt;ol&gt;
-&lt;li&gt;登录 &lt;a href=&quot;https:&#x2F;&#x2F;portal.azure.com&quot;&gt;Azure 门户&lt;&#x2F;a&gt;。&lt;&#x2F;li&gt;
+&lt;li&gt;登录 &lt;a rel=&quot;external&quot; href=&quot;https://portal.azure.com&quot;&gt;Azure 门户&lt;/a&gt;。&lt;/li&gt;
 &lt;li&gt;创建一个新的虚拟机，选择以下配置：
 &lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;操作系统&lt;&#x2F;strong&gt;: Ubuntu 20.04 LTS&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;大小&lt;&#x2F;strong&gt;: 至少 2 核 CPU 和 4GB 内存&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;网络&lt;&#x2F;strong&gt;: 确保启用了 HTTP 和 HTTPS 端口。&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;&#x2F;li&gt;
-&lt;li&gt;启动虚拟机并通过 SSH 连接到它。&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;ssh&lt;&#x2F;span&gt;&lt;span&gt; azureuser@your-vm-ip
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h2 id=&quot;bu-zou-2-an-zhuang-docker-he-docker-compose&quot;&gt;步骤 2: 安装 Docker 和 Docker Compose&lt;&#x2F;h2&gt;
-&lt;p&gt;在虚拟机中运行以下命令以安装 Docker 和 Docker Compose：&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;strong&gt;操作系统&lt;/strong&gt;: Ubuntu 20.04 LTS&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;大小&lt;/strong&gt;: 至少 2 核 CPU 和 4GB 内存&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;网络&lt;/strong&gt;: 确保启用了 HTTP 和 HTTPS 端口。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;启动虚拟机并通过 SSH 连接到它。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;ssh&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; azureuser@your-vm-ip&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h2 id=&quot;bu-zou-2-an-zhuang-docker-he-docker-compose&quot;&gt;步骤 2: 安装 Docker 和 Docker Compose&lt;/h2&gt;
+&lt;p&gt;在虚拟机中运行以下命令以安装 Docker 和 Docker Compose：&lt;/p&gt;
 &lt;ol&gt;
-&lt;li&gt;安装 Docker&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; apt update
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; apt install&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -y&lt;&#x2F;span&gt;&lt;span&gt; apt-transport-https ca-certificates curl software-properties-common
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;curl -fsSL&lt;&#x2F;span&gt;&lt;span&gt; https:&#x2F;&#x2F;download.docker.com&#x2F;linux&#x2F;ubuntu&#x2F;gpg | &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; gpg&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; --dearmor -o&lt;&#x2F;span&gt;&lt;span&gt; &#x2F;usr&#x2F;share&#x2F;keyrings&#x2F;docker-archive-keyring.gpg
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;deb [arch=&lt;&#x2F;span&gt;&lt;span&gt;$&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;dpkg --print-architecture&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;) signed-by=&#x2F;usr&#x2F;share&#x2F;keyrings&#x2F;docker-archive-keyring.gpg] https:&#x2F;&#x2F;download.docker.com&#x2F;linux&#x2F;ubuntu &lt;&#x2F;span&gt;&lt;span&gt;$&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;lsb_release -cs&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;) stable&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot; | &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; tee &#x2F;etc&#x2F;apt&#x2F;sources.list.d&#x2F;docker.list &amp;gt; &#x2F;dev&#x2F;null
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; apt update
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; apt install&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -y&lt;&#x2F;span&gt;&lt;span&gt; docker-ce docker-ce-cli containerd.io
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+&lt;li&gt;安装 Docker&lt;/li&gt;
+&lt;/ol&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; apt update&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; apt install&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -y&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; apt-transport-https ca-certificates curl software-properties-common&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;curl&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -fsSL&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; https://download.docker.com/linux/ubuntu/gpg&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; |&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; gpg&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; --dearmor -o&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; /usr/share/keyrings/docker-archive-keyring.gpg&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;echo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;deb [arch=$(&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;dpkg&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; --print-architecture&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;) signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/ubuntu $(&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;lsb_release&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -cs&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;) stable&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; |&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; tee /etc/apt/sources.list.d/docker.list&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; &amp;gt;&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; /dev/null&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; apt update&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; apt install&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -y&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; docker-ce docker-ce-cli containerd.io&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
 &lt;ol start=&quot;2&quot;&gt;
-&lt;li&gt;安装 Docker Compose&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; curl&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -L &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;https:&#x2F;&#x2F;github.com&#x2F;docker&#x2F;compose&#x2F;releases&#x2F;download&#x2F;&lt;&#x2F;span&gt;&lt;span&gt;$&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;curl -s&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt; https:&#x2F;&#x2F;api.github.com&#x2F;repos&#x2F;docker&#x2F;compose&#x2F;releases&#x2F;latest &lt;&#x2F;span&gt;&lt;span&gt;| &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;grep -oP &lt;&#x2F;span&gt;&lt;span&gt;&amp;#39;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;&amp;quot;tag_name&amp;quot;: &amp;quot;\K[^&amp;quot;]+&lt;&#x2F;span&gt;&lt;span&gt;&amp;#39;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;)&#x2F;docker-compose-&lt;&#x2F;span&gt;&lt;span&gt;$&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;uname -s&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;)-&lt;&#x2F;span&gt;&lt;span&gt;$&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;uname -m&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;)&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -o&lt;&#x2F;span&gt;&lt;span&gt; &#x2F;usr&#x2F;local&#x2F;bin&#x2F;docker-compose
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; chmod +x &#x2F;usr&#x2F;local&#x2F;bin&#x2F;docker-compose
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+&lt;li&gt;安装 Docker Compose&lt;/li&gt;
+&lt;/ol&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; curl&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -L&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;https://github.com/docker/compose/releases/download/$(&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;curl&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -s&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; https://api.github.com/repos/docker/compose/releases/latest&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; |&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; grep&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -oP&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;#39;&amp;quot;tag_name&amp;quot;: &amp;quot;\K[^&amp;quot;]+&amp;#39;)/docker-compose-$(&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;uname&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -s&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;)-$(&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;uname&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -m&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;)&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -o&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; /usr/local/bin/docker-compose&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; chmod +x /usr/local/bin/docker-compose&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
 &lt;ol start=&quot;3&quot;&gt;
-&lt;li&gt;验证安装：&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;docker --version
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;docker-compose --version
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+&lt;li&gt;验证安装：&lt;/li&gt;
+&lt;/ol&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;docker&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; --version&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;docker-compose&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; --version&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
 &lt;ol start=&quot;4&quot;&gt;
-&lt;li&gt;(Optional) 创建 docker 用户组并加入当前用户，上一步验证失败时运行&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; usermod&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -aG&lt;&#x2F;span&gt;&lt;span&gt; docker $&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;USER
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;newgrp&lt;&#x2F;span&gt;&lt;span&gt; docker
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; systemctl restart docker
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h2 id=&quot;bu-zou-3-bu-shu-openhands&quot;&gt;步骤 3: 部署 OpenHands&lt;&#x2F;h2&gt;
+&lt;li&gt;(Optional) 创建 docker 用户组并加入当前用户，上一步验证失败时运行&lt;/li&gt;
+&lt;/ol&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; usermod&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -aG&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; docker&lt;/span&gt;&lt;span&gt; $USER&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;newgrp&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; docker&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; systemctl restart docker&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h2 id=&quot;bu-zou-3-bu-shu-openhands&quot;&gt;步骤 3: 部署 OpenHands&lt;/h2&gt;
 &lt;ol&gt;
-&lt;li&gt;拉取 OpenHands 镜像文件：&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;docker&lt;&#x2F;span&gt;&lt;span&gt; pull docker.all-hands.dev&#x2F;all-hands-ai&#x2F;runtime:0.25-nikolaik
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+&lt;li&gt;拉取 OpenHands 镜像文件：&lt;/li&gt;
+&lt;/ol&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;docker&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; pull docker.all-hands.dev/all-hands-ai/runtime:0.25-nikolaik&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
 &lt;ol start=&quot;2&quot;&gt;
-&lt;li&gt;启动 OpenHands 服务：&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
+&lt;li&gt;启动 OpenHands 服务：&lt;/li&gt;
+&lt;/ol&gt;
 &lt;ul&gt;
-&lt;li&gt;Option-1: WSL&#x2F;Power Shell运行命令：&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;docker&lt;&#x2F;span&gt;&lt;span&gt; run&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -it --rm --pull&lt;&#x2F;span&gt;&lt;span&gt;=always \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    -e&lt;&#x2F;span&gt;&lt;span&gt; SANDBOX_RUNTIME_CONTAINER_IMAGE=docker.all-hands.dev&#x2F;all-hands-ai&#x2F;runtime:0.27-nikolaik \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    -e&lt;&#x2F;span&gt;&lt;span&gt; LOG_ALL_EVENTS=true \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    -v&lt;&#x2F;span&gt;&lt;span&gt; &#x2F;var&#x2F;run&#x2F;docker.sock:&#x2F;var&#x2F;run&#x2F;docker.sock \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    -v ~&lt;&#x2F;span&gt;&lt;span&gt;&#x2F;.openhands-state:&#x2F;.openhands-state \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    -p&lt;&#x2F;span&gt;&lt;span&gt; 80:3000 \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --add-host&lt;&#x2F;span&gt;&lt;span&gt; host.docker.internal:host-gateway \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --name&lt;&#x2F;span&gt;&lt;span&gt; openhands-app \
-&lt;&#x2F;span&gt;&lt;span&gt;    docker.all-hands.dev&#x2F;all-hands-ai&#x2F;openhands:0.27
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+&lt;li&gt;Option-1: WSL/Power Shell运行命令：&lt;/li&gt;
+&lt;/ul&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;docker&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; run&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -it --rm --pull=always \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    -e&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; SANDBOX_RUNTIME_CONTAINER_IMAGE=docker.all-hands.dev/all-hands-ai/runtime:0.27-nikolaik&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    -e&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; LOG_ALL_EVENTS=&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;true \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    -v&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; /var/run/docker.sock:/var/run/docker.sock&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    -v&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; ~/.openhands-state:/.openhands-state&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    -p&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; 80:3000&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --add-host&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; host.docker.internal:host-gateway&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --name&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; openhands-app&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;    docker.all-hands.dev/all-hands-ai/openhands:0.27&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
 &lt;ul&gt;
-&lt;li&gt;Option-2: 创建&lt;code&gt;docker-compose.yaml&lt;&#x2F;code&gt;文件，并在同目录下运行&lt;code&gt;docker-compose up&lt;&#x2F;code&gt;启动服务. yaml文件内容：&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;pre data-lang=&quot;yaml&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-yaml &quot;&gt;&lt;code class=&quot;language-yaml&quot; data-lang=&quot;yaml&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;services&lt;&#x2F;span&gt;&lt;span&gt;:
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;openhands-app&lt;&#x2F;span&gt;&lt;span&gt;:
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;image&lt;&#x2F;span&gt;&lt;span&gt;: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;docker.all-hands.dev&#x2F;all-hands-ai&#x2F;openhands:0.27
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;container_name&lt;&#x2F;span&gt;&lt;span&gt;: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;openhands-app
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;environment&lt;&#x2F;span&gt;&lt;span&gt;:
-&lt;&#x2F;span&gt;&lt;span&gt;      &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;SANDBOX_RUNTIME_CONTAINER_IMAGE&lt;&#x2F;span&gt;&lt;span&gt;: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;docker.all-hands.dev&#x2F;all-hands-ai&#x2F;runtime:0.27-nikolaik
-&lt;&#x2F;span&gt;&lt;span&gt;      &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;LOG_ALL_EVENTS&lt;&#x2F;span&gt;&lt;span&gt;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;true&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;volumes&lt;&#x2F;span&gt;&lt;span&gt;:
-&lt;&#x2F;span&gt;&lt;span&gt;      - &lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;&#x2F;var&#x2F;run&#x2F;docker.sock:&#x2F;var&#x2F;run&#x2F;docker.sock
-&lt;&#x2F;span&gt;&lt;span&gt;      - &lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;~&#x2F;.openhands-state:&#x2F;.openhands-state
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;ports&lt;&#x2F;span&gt;&lt;span&gt;:
-&lt;&#x2F;span&gt;&lt;span&gt;      - &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;80:3000&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;extra_hosts&lt;&#x2F;span&gt;&lt;span&gt;:
-&lt;&#x2F;span&gt;&lt;span&gt;      - &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;host.docker.internal:host-gateway&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;tty&lt;&#x2F;span&gt;&lt;span&gt;: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;true
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;stdin_open&lt;&#x2F;span&gt;&lt;span&gt;: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;true
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;restart&lt;&#x2F;span&gt;&lt;span&gt;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;no&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+&lt;li&gt;Option-2: 创建&lt;code&gt;docker-compose.yaml&lt;/code&gt;文件，并在同目录下运行&lt;code&gt;docker-compose up&lt;/code&gt;启动服务. yaml文件内容：&lt;/li&gt;
+&lt;/ul&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;yaml&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;services&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;  openhands-app&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;    image&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; docker.all-hands.dev/all-hands-ai/openhands:0.27&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;    container_name&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; openhands-app&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;    environment&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;      SANDBOX_RUNTIME_CONTAINER_IMAGE&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; docker.all-hands.dev/all-hands-ai/runtime:0.27-nikolaik&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;      LOG_ALL_EVENTS&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;true&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;    volumes&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;      -&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; /var/run/docker.sock:/var/run/docker.sock&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;      -&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; ~/.openhands-state:/.openhands-state&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;    ports&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;      -&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;80:3000&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;    extra_hosts&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;      -&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;host.docker.internal:host-gateway&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;    tty&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; true&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;    stdin_open&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; true&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;    restart&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;no&amp;quot;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
 &lt;ul&gt;
-&lt;li&gt;Option-3：如需挂载本地文件系统，使用如下&lt;code&gt;docker-compose.yaml&lt;&#x2F;code&gt;文件，并在同目录下运行&lt;code&gt;docker-compose up&lt;&#x2F;code&gt;启动服务即可. yaml文件内容：&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;pre data-lang=&quot;yaml&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-yaml &quot;&gt;&lt;code class=&quot;language-yaml&quot; data-lang=&quot;yaml&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;services&lt;&#x2F;span&gt;&lt;span&gt;:
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;openhands-app&lt;&#x2F;span&gt;&lt;span&gt;:
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;image&lt;&#x2F;span&gt;&lt;span&gt;: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;docker.all-hands.dev&#x2F;all-hands-ai&#x2F;openhands:0.25
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;container_name&lt;&#x2F;span&gt;&lt;span&gt;: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;openhands-app
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;environment&lt;&#x2F;span&gt;&lt;span&gt;:
-&lt;&#x2F;span&gt;&lt;span&gt;      &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;SANDBOX_RUNTIME_CONTAINER_IMAGE&lt;&#x2F;span&gt;&lt;span&gt;: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;docker.all-hands.dev&#x2F;all-hands-ai&#x2F;runtime:0.27-nikolaik
-&lt;&#x2F;span&gt;&lt;span&gt;      &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;LOG_ALL_EVENTS&lt;&#x2F;span&gt;&lt;span&gt;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;true&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;      &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;SANDBOX_USER_ID&lt;&#x2F;span&gt;&lt;span&gt;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;polly&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;      &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;WORKSPACE_MOUNT_PATH&lt;&#x2F;span&gt;&lt;span&gt;: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;D:\docker_workspace\OpenHands\StartExperiencesApp
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;volumes&lt;&#x2F;span&gt;&lt;span&gt;:
-&lt;&#x2F;span&gt;&lt;span&gt;      - &lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;&#x2F;var&#x2F;run&#x2F;docker.sock:&#x2F;var&#x2F;run&#x2F;docker.sock
-&lt;&#x2F;span&gt;&lt;span&gt;      - &lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;~&#x2F;.openhands-state:&#x2F;.openhands-state
-&lt;&#x2F;span&gt;&lt;span&gt;      - &lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;D:\docker_workspace\OpenHands\StartExperiencesApp:&#x2F;opt&#x2F;workspace_base
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;ports&lt;&#x2F;span&gt;&lt;span&gt;:
-&lt;&#x2F;span&gt;&lt;span&gt;      - &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;80:3000&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;extra_hosts&lt;&#x2F;span&gt;&lt;span&gt;:
-&lt;&#x2F;span&gt;&lt;span&gt;      - &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;host.docker.internal:host-gateway&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;tty&lt;&#x2F;span&gt;&lt;span&gt;: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;true
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;stdin_open&lt;&#x2F;span&gt;&lt;span&gt;: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;true
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;restart&lt;&#x2F;span&gt;&lt;span&gt;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;no&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;details&gt;
-&lt;summary&gt;OpenHands 一键安装脚本 (点击展开)&lt;&#x2F;summary&gt;
-&lt;pre data-lang=&quot;sh&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-sh &quot;&gt;&lt;code class=&quot;language-sh&quot; data-lang=&quot;sh&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;#!&#x2F;bin&#x2F;bash
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# filepath: install_openhands.sh
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 打印彩色标题
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;print_title&lt;&#x2F;span&gt;&lt;span&gt;() {
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;-e &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;\e[1;36m==================================================\e[0m&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;-e &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;\e[1;36m &lt;&#x2F;span&gt;&lt;span&gt;$&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;1&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt; \e[0m&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;-e &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;\e[1;36m==================================================\e[0m&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;}
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 检查脚本是否以root运行
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;if &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;[ &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;$&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;id -u&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;)&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot; &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;-eq&lt;&#x2F;span&gt;&lt;span&gt; 0 &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;]&lt;&#x2F;span&gt;&lt;span&gt;; &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;then
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;警告: 不建议以root用户运行此脚本。请使用普通用户并配合sudo权限。&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;read &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;-p &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;是否继续? (y&#x2F;n) &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot; &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;-n&lt;&#x2F;span&gt;&lt;span&gt; 1 &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;-r
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;if &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;[[ &lt;&#x2F;span&gt;&lt;span&gt;! $&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;REPLY &lt;&#x2F;span&gt;&lt;span&gt;=~ ^&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;[&lt;&#x2F;span&gt;&lt;span&gt;Yy&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;]&lt;&#x2F;span&gt;&lt;span&gt;$ &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;]]&lt;&#x2F;span&gt;&lt;span&gt;; &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;then
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;exit&lt;&#x2F;span&gt;&lt;span&gt; 1
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;fi
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;fi
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 1. 安装Docker
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;print_title &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;1. 安装Docker&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; apt update
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; apt install&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -y&lt;&#x2F;span&gt;&lt;span&gt; apt-transport-https ca-certificates curl software-properties-common
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;curl -fsSL&lt;&#x2F;span&gt;&lt;span&gt; https:&#x2F;&#x2F;download.docker.com&#x2F;linux&#x2F;ubuntu&#x2F;gpg | &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; gpg&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; --dearmor -o&lt;&#x2F;span&gt;&lt;span&gt; &#x2F;usr&#x2F;share&#x2F;keyrings&#x2F;docker-archive-keyring.gpg
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;deb [arch=&lt;&#x2F;span&gt;&lt;span&gt;$&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;dpkg --print-architecture&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;) signed-by=&#x2F;usr&#x2F;share&#x2F;keyrings&#x2F;docker-archive-keyring.gpg] https:&#x2F;&#x2F;download.docker.com&#x2F;linux&#x2F;ubuntu &lt;&#x2F;span&gt;&lt;span&gt;$&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;lsb_release -cs&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;) stable&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot; | &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; tee &#x2F;etc&#x2F;apt&#x2F;sources.list.d&#x2F;docker.list &amp;gt; &#x2F;dev&#x2F;null
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; apt update
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; apt install&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -y&lt;&#x2F;span&gt;&lt;span&gt; docker-ce docker-ce-cli containerd.io
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 2. 安装Docker Compose
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;print_title &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;2. 安装Docker Compose&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;DOCKER_COMPOSE_VERSION&lt;&#x2F;span&gt;&lt;span&gt;=$&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;curl -s&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt; https:&#x2F;&#x2F;api.github.com&#x2F;repos&#x2F;docker&#x2F;compose&#x2F;releases&#x2F;latest &lt;&#x2F;span&gt;&lt;span&gt;| &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;grep -oP &lt;&#x2F;span&gt;&lt;span&gt;&amp;#39;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;&amp;quot;tag_name&amp;quot;: &amp;quot;\K[^&amp;quot;]+&lt;&#x2F;span&gt;&lt;span&gt;&amp;#39;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;)
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;安装Docker Compose版本: &lt;&#x2F;span&gt;&lt;span&gt;$&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;DOCKER_COMPOSE_VERSION&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; curl&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -L &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;https:&#x2F;&#x2F;github.com&#x2F;docker&#x2F;compose&#x2F;releases&#x2F;download&#x2F;&lt;&#x2F;span&gt;&lt;span&gt;$&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;DOCKER_COMPOSE_VERSION&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;&#x2F;docker-compose-&lt;&#x2F;span&gt;&lt;span&gt;$&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;uname -s&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;)-&lt;&#x2F;span&gt;&lt;span&gt;$&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;uname -m&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;)&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -o&lt;&#x2F;span&gt;&lt;span&gt; &#x2F;usr&#x2F;local&#x2F;bin&#x2F;docker-compose
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; chmod +x &#x2F;usr&#x2F;local&#x2F;bin&#x2F;docker-compose
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 3. 将当前用户添加到docker组
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;print_title &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;3. 配置Docker权限&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; usermod&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -aG&lt;&#x2F;span&gt;&lt;span&gt; docker $&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;USER
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;已将当前用户添加到docker组，这可能需要重新登录才能生效&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 即时生效权限的几种方法
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;print_title &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;3.1 使Docker权限即时生效&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;使用newgrp命令获取新的docker组权限&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;if &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;[ &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;-z &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;$&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;SUDO_USER&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot; &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;]&lt;&#x2F;span&gt;&lt;span&gt;; &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;then
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 直接以普通用户运行脚本的情况
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;exec&lt;&#x2F;span&gt;&lt;span&gt; sg docker -c &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;bash -c &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;\&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;  echo &amp;#39;✅ 已成功切换到docker组环境&amp;#39;;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;  docker --version;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;\&amp;quot;&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;else
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 通过sudo运行脚本的情况
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;脚本通过sudo运行，请在脚本完成后重新登录或执行 &amp;#39;newgrp docker&amp;#39; 以应用权限&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;fi
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 4. 验证安装
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;print_title &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;4. 验证Docker安装&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;docker --version &lt;&#x2F;span&gt;&lt;span&gt;|| &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;Docker安装可能有问题，请退出并重新登录后再验证&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;docker-compose --version &lt;&#x2F;span&gt;&lt;span&gt;|| &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;Docker Compose安装可能有问题&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 5. 创建工作目录和配置文件
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;print_title &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;5. 设置OpenHands环境&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 创建工作目录
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;HOME_DIR&lt;&#x2F;span&gt;&lt;span&gt;=$&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;HOME
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;WORKSPACE_DIR&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;$&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;HOME_DIR&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;&#x2F;AICoder_Workspace&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;mkdir -p &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;$&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;WORKSPACE_DIR&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;工作目录已创建: &lt;&#x2F;span&gt;&lt;span&gt;$&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;WORKSPACE_DIR&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 创建docker-compose.yaml
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;cat &lt;&#x2F;span&gt;&lt;span&gt;&amp;gt; &amp;quot;$&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;HOME_DIR&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;&#x2F;docker-compose.yaml&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot; &amp;lt;&amp;lt; &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;EOL
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;services:
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;  openhands-app:
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;    image: docker.all-hands.dev&#x2F;all-hands-ai&#x2F;openhands:latest
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;    container_name: openhands-app
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;    environment:
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;      SANDBOX_RUNTIME_CONTAINER_IMAGE: docker.all-hands.dev&#x2F;all-hands-ai&#x2F;runtime:0.27-nikolaik
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;      LOG_ALL_EVENTS: &amp;quot;true&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;      SANDBOX_USER_ID: &amp;quot;polly&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;      WORKSPACE_MOUNT_PATH: &#x2F;home&#x2F;openhands&#x2F;workspace
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;    volumes:
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;      - &#x2F;var&#x2F;run&#x2F;docker.sock:&#x2F;var&#x2F;run&#x2F;docker.sock
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;      - ~&#x2F;.openhands-state:&#x2F;.openhands-state
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;      - &lt;&#x2F;span&gt;&lt;span&gt;$&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;WORKSPACE_DIR&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;:&#x2F;home&#x2F;openhands&#x2F;workspace
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;    ports:
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;      - &amp;quot;80:3000&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;    extra_hosts:
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;      - &amp;quot;host.docker.internal:host-gateway&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;    tty: true
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;    stdin_open: true
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;    restart: unless-stopped
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;EOL
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;docker-compose.yaml 已创建: &lt;&#x2F;span&gt;&lt;span&gt;$&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;HOME_DIR&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;&#x2F;docker-compose.yaml&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 6. 尝试启动Docker服务
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;print_title &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;6. 启动OpenHands服务&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;cd &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;$&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;HOME_DIR&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 检查用户是否在docker组中
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;if &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;groups &lt;&#x2F;span&gt;&lt;span&gt;$&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;USER &lt;&#x2F;span&gt;&lt;span&gt;| &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;grep -q &lt;&#x2F;span&gt;&lt;span&gt;&amp;#39;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;\bdocker\b&lt;&#x2F;span&gt;&lt;span&gt;&amp;#39;; &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;then
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;docker-compose&lt;&#x2F;span&gt;&lt;span&gt; up&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -d
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;OpenHands服务已启动&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;else
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;当前会话中用户不在docker组，尝试使用新组权限启动服务&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 使用newgrp命令在当前会话中获取docker组权限
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;请在看到此消息后手动执行以下命令:&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;-e &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;\e[1;33mnewgrp docker\e[0m&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;-e &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;\e[1;33mcd &lt;&#x2F;span&gt;&lt;span&gt;$&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;HOME_DIR&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt; &amp;amp;&amp;amp; docker-compose up -d\e[0m&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;fi
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 7. 展示使用信息
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;print_title &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;7. 使用说明&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;OpenHands服务启动成功后，可通过浏览器访问: http:&#x2F;&#x2F;localhost:80&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;可用命令:&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;启动服务: cd &lt;&#x2F;span&gt;&lt;span&gt;$&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;HOME_DIR&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt; &amp;amp;&amp;amp; docker-compose up -d&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;停止服务: cd &lt;&#x2F;span&gt;&lt;span&gt;$&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;HOME_DIR&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt; &amp;amp;&amp;amp; docker-compose down&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;查看日志: cd &lt;&#x2F;span&gt;&lt;span&gt;$&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;HOME_DIR&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt; &amp;amp;&amp;amp; docker-compose logs -f&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;重启服务: cd &lt;&#x2F;span&gt;&lt;span&gt;$&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;HOME_DIR&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt; &amp;amp;&amp;amp; docker-compose restart&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;工作目录: &lt;&#x2F;span&gt;&lt;span&gt;$&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;WORKSPACE_DIR&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;该目录已挂载到OpenHands容器内部的&#x2F;home&#x2F;openhands&#x2F;workspace&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;print_title &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;安装完成&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;注意：如果出现权限问题，请尝试注销并重新登录，或重启系统&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;&#x2F;details&gt;
-&lt;p&gt;PS：确保 Azure 网络安全组 (NSG) 中允许 HTTP (80) 流量。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;bu-zou-4-pei-zhi-azure-de-llm-api-service-jie-kou&quot;&gt;步骤 4: 配置 Azure 的 LLM API Service 接口&lt;&#x2F;h2&gt;
-&lt;p&gt;参考文章：&lt;a href=&quot;https:&#x2F;&#x2F;polly2014.github.io&#x2F;azure-deepseek-service-deployment-guidance&#x2F;&quot;&gt;Azure部署DeepSeek&#x2F;GPT大模型服务&lt;&#x2F;a&gt;&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;bu-zou-5-openhands-zhong-pei-zhi-llm-api-jie-kou&quot;&gt;步骤 5: OpenHands 中配置LLM API 接口&lt;&#x2F;h2&gt;
+&lt;li&gt;Option-3：如需挂载本地文件系统，使用如下&lt;code&gt;docker-compose.yaml&lt;/code&gt;文件，并在同目录下运行&lt;code&gt;docker-compose up&lt;/code&gt;启动服务即可. yaml文件内容：&lt;/li&gt;
+&lt;/ul&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;yaml&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;services&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;  openhands-app&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;    image&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; docker.all-hands.dev/all-hands-ai/openhands:0.25&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;    container_name&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; openhands-app&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;    environment&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;      SANDBOX_RUNTIME_CONTAINER_IMAGE&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; docker.all-hands.dev/all-hands-ai/runtime:0.27-nikolaik&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;      LOG_ALL_EVENTS&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;true&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;      SANDBOX_USER_ID&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;polly&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;      WORKSPACE_MOUNT_PATH&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; D:\docker_workspace\OpenHands\StartExperiencesApp&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;    volumes&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;      -&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; /var/run/docker.sock:/var/run/docker.sock&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;      -&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; ~/.openhands-state:/.openhands-state&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;      -&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; D:\docker_workspace\OpenHands\StartExperiencesApp:/opt/workspace_base&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;    ports&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;      -&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;80:3000&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;    extra_hosts&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;      -&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;host.docker.internal:host-gateway&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;    tty&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; true&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;    stdin_open&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; true&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;    restart&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;no&amp;quot;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;details&gt;
+&lt;summary&gt;OpenHands 一键安装脚本 (点击展开)&lt;/summary&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;#!/bin/bash&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# filepath: install_openhands.sh&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 打印彩色标题&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;print_title&lt;/span&gt;&lt;span&gt;() {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;  echo -e&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;\e[1;36m==================================================\e[0m&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;  echo -e&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;\e[1;36m &lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;$1&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; \e[0m&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;  echo -e&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;\e[1;36m==================================================\e[0m&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 检查脚本是否以root运行&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;if&lt;/span&gt;&lt;span&gt; [&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;$(&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;id&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -u&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;)&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; -eq&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 0&lt;/span&gt;&lt;span&gt; ];&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; then&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;  echo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;警告: 不建议以root用户运行此脚本。请使用普通用户并配合sudo权限。&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;  read -p&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;是否继续? (y/n) &amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -n 1 -r&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;  echo&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;  if&lt;/span&gt;&lt;span&gt; [[&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; !&lt;/span&gt;&lt;span&gt; $REPLY&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =~&lt;/span&gt;&lt;span&gt; ^[Yy]$ ]];&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; then&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    exit 1&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;  fi&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;fi&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 1. 安装Docker&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;print_title&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;1. 安装Docker&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; apt update&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; apt install&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -y&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; apt-transport-https ca-certificates curl software-properties-common&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;curl&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -fsSL&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; https://download.docker.com/linux/ubuntu/gpg&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; |&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; gpg&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; --dearmor -o&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; /usr/share/keyrings/docker-archive-keyring.gpg&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;echo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;deb [arch=$(&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;dpkg&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; --print-architecture&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;) signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/ubuntu $(&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;lsb_release&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -cs&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;) stable&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; |&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; tee /etc/apt/sources.list.d/docker.list&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; &amp;gt;&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; /dev/null&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; apt update&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; apt install&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -y&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; docker-ce docker-ce-cli containerd.io&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 2. 安装Docker Compose&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;print_title&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;2. 安装Docker Compose&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;DOCKER_COMPOSE_VERSION&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span&gt;$(&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;curl&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -s&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; https://api.github.com/repos/docker/compose/releases/latest&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; |&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; grep&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -oP&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;#39;&amp;quot;tag_name&amp;quot;: &amp;quot;\K[^&amp;quot;]+&amp;#39;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;echo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;安装Docker Compose版本: &lt;/span&gt;&lt;span&gt;$DOCKER_COMPOSE_VERSION&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; curl&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -L&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;https://github.com/docker/compose/releases/download/&lt;/span&gt;&lt;span&gt;$DOCKER_COMPOSE_VERSION&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;/docker-compose-$(&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;uname&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -s&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;)-$(&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;uname&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -m&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;)&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -o&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; /usr/local/bin/docker-compose&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; chmod +x /usr/local/bin/docker-compose&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 3. 将当前用户添加到docker组&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;print_title&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;3. 配置Docker权限&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; usermod&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -aG&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; docker&lt;/span&gt;&lt;span&gt; $USER&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;echo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;已将当前用户添加到docker组，这可能需要重新登录才能生效&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 即时生效权限的几种方法&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;print_title&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;3.1 使Docker权限即时生效&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;echo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;使用newgrp命令获取新的docker组权限&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;if&lt;/span&gt;&lt;span&gt; [&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; -z&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span&gt;$SUDO_USER&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt; ];&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; then&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;  # 直接以普通用户运行脚本的情况&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;  exec&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; sg docker&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -c&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;bash -c &lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;\&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;  echo &amp;#39;✅ 已成功切换到docker组环境&amp;#39;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;  docker --version;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;  \&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;else&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;  # 通过sudo运行脚本的情况&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;  echo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;脚本通过sudo运行，请在脚本完成后重新登录或执行 &amp;#39;newgrp docker&amp;#39; 以应用权限&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;fi&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 4. 验证安装&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;print_title&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;4. 验证Docker安装&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;docker&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; --version&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; ||&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; echo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;Docker安装可能有问题，请退出并重新登录后再验证&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;docker-compose&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; --version&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; ||&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; echo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;Docker Compose安装可能有问题&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 5. 创建工作目录和配置文件&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;print_title&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;5. 设置OpenHands环境&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 创建工作目录&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;HOME_DIR&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span&gt;$HOME&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;WORKSPACE_DIR&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;$HOME_DIR&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;/AICoder_Workspace&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;mkdir&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -p&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span&gt;$WORKSPACE_DIR&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;echo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;工作目录已创建: &lt;/span&gt;&lt;span&gt;$WORKSPACE_DIR&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 创建docker-compose.yaml&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;cat&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; &amp;gt;&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span&gt;$HOME_DIR&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;/docker-compose.yaml&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; &amp;lt;&amp;lt;&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; EOL&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;services:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;  openhands-app:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;    image: docker.all-hands.dev/all-hands-ai/openhands:latest&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;    container_name: openhands-app&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;    environment:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;      SANDBOX_RUNTIME_CONTAINER_IMAGE: docker.all-hands.dev/all-hands-ai/runtime:0.27-nikolaik&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;      LOG_ALL_EVENTS: &amp;quot;true&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;      SANDBOX_USER_ID: &amp;quot;polly&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;      WORKSPACE_MOUNT_PATH: /home/openhands/workspace&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;    volumes:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;      - /var/run/docker.sock:/var/run/docker.sock&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;      - ~/.openhands-state:/.openhands-state&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;      - &lt;/span&gt;&lt;span&gt;$WORKSPACE_DIR&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;:/home/openhands/workspace&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;    ports:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;      - &amp;quot;80:3000&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;    extra_hosts:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;      - &amp;quot;host.docker.internal:host-gateway&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;    tty: true&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;    stdin_open: true&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;    restart: unless-stopped&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;EOL&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;echo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;docker-compose.yaml 已创建: &lt;/span&gt;&lt;span&gt;$HOME_DIR&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;/docker-compose.yaml&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 6. 尝试启动Docker服务&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;print_title&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;6. 启动OpenHands服务&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;cd&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span&gt;$HOME_DIR&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 检查用户是否在docker组中&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;if&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; groups&lt;/span&gt;&lt;span&gt; $USER&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; |&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; grep&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -q&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;#39;\bdocker\b&amp;#39;&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; then&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;  docker-compose&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; up&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -d&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;  echo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;OpenHands服务已启动&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;else&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;  echo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;当前会话中用户不在docker组，尝试使用新组权限启动服务&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;  # 使用newgrp命令在当前会话中获取docker组权限&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;  echo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;请在看到此消息后手动执行以下命令:&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;  echo -e&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;\e[1;33mnewgrp docker\e[0m&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;  echo -e&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;\e[1;33mcd &lt;/span&gt;&lt;span&gt;$HOME_DIR&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;amp;&amp;amp; docker-compose up -d\e[0m&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;fi&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 7. 展示使用信息&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;print_title&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;7. 使用说明&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;echo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;OpenHands服务启动成功后，可通过浏览器访问: http://localhost:80&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;echo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;echo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;可用命令:&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;echo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;启动服务: cd &lt;/span&gt;&lt;span&gt;$HOME_DIR&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;amp;&amp;amp; docker-compose up -d&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;echo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;停止服务: cd &lt;/span&gt;&lt;span&gt;$HOME_DIR&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;amp;&amp;amp; docker-compose down&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;echo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;查看日志: cd &lt;/span&gt;&lt;span&gt;$HOME_DIR&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;amp;&amp;amp; docker-compose logs -f&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;echo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;重启服务: cd &lt;/span&gt;&lt;span&gt;$HOME_DIR&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;amp;&amp;amp; docker-compose restart&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;echo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;echo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;工作目录: &lt;/span&gt;&lt;span&gt;$WORKSPACE_DIR&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;echo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;该目录已挂载到OpenHands容器内部的/home/openhands/workspace&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;print_title&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;安装完成&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;echo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;注意：如果出现权限问题，请尝试注销并重新登录，或重启系统&amp;quot;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/details&gt;
+&lt;p&gt;PS：确保 Azure 网络安全组 (NSG) 中允许 HTTP (80) 流量。&lt;/p&gt;
+&lt;h2 id=&quot;bu-zou-4-pei-zhi-azure-de-llm-api-service-jie-kou&quot;&gt;步骤 4: 配置 Azure 的 LLM API Service 接口&lt;/h2&gt;
+&lt;p&gt;参考文章：&lt;a rel=&quot;external&quot; href=&quot;https://polly2014.github.io/azure-deepseek-service-deployment-guidance/&quot;&gt;Azure部署DeepSeek/GPT大模型服务&lt;/a&gt;&lt;/p&gt;
+&lt;h2 id=&quot;bu-zou-5-openhands-zhong-pei-zhi-llm-api-jie-kou&quot;&gt;步骤 5: OpenHands 中配置LLM API 接口&lt;/h2&gt;
 &lt;ol&gt;
 &lt;li&gt;
-&lt;p&gt;浏览器访问 &lt;code&gt;http:&#x2F;&#x2F;&amp;lt;your-azure-server-ip&amp;gt;&lt;&#x2F;code&gt;，打开OpenHands首页
-&lt;img src=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;openhands-deployment-guidance&#x2F;OpenHands_Homepage.png&quot; alt=&quot;OpenHands Homepage&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;浏览器访问 &lt;code&gt;http://&amp;lt;your-azure-server-ip&amp;gt;&lt;/code&gt;，打开OpenHands首页
+&lt;img src=&quot;https://baoli.wang/openhands-deployment-guidance/OpenHands_Homepage.png&quot; alt=&quot;OpenHands Homepage&quot; /&gt;&lt;/p&gt;
+&lt;/li&gt;
 &lt;li&gt;
 &lt;p&gt;点击左下角“设置”按钮，配置LLM API Servie
-&lt;img src=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;openhands-deployment-guidance&#x2F;OpenHands_Configuration.png&quot; alt=&quot;OpenHands Configuration&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
-&lt;&#x2F;li&gt;
+&lt;img src=&quot;https://baoli.wang/openhands-deployment-guidance/OpenHands_Configuration.png&quot; alt=&quot;OpenHands Configuration&quot; /&gt;&lt;/p&gt;
+&lt;/li&gt;
 &lt;li&gt;
 &lt;p&gt;开启你的AI Coding旅程
-&lt;img src=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;openhands-deployment-guidance&#x2F;OpenHands_Coding.png&quot; alt=&quot;OpenHands Coding&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
-&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;h2 id=&quot;jie-yu&quot;&gt;结语&lt;&#x2F;h2&gt;
-&lt;p&gt;通过以上步骤，您已经成功在 Azure 上部署了 OpenHands，并配置了 GPT-4o API 接口。现在，您可以通过外网访问您的服务，并充分利用 OpenHands 的强大功能来提升开发效率。&lt;&#x2F;p&gt;
+&lt;img src=&quot;https://baoli.wang/openhands-deployment-guidance/OpenHands_Coding.png&quot; alt=&quot;OpenHands Coding&quot; /&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&quot;jie-yu&quot;&gt;结语&lt;/h2&gt;
+&lt;p&gt;通过以上步骤，您已经成功在 Azure 上部署了 OpenHands，并配置了 GPT-4o API 接口。现在，您可以通过外网访问您的服务，并充分利用 OpenHands 的强大功能来提升开发效率。&lt;/p&gt;
 </content>
         
     </entry>
     <entry xml:lang="en">
-        <title>Azure部署DeepSeek&#x2F;GPT大模型服务</title>
+        <title>Azure部署DeepSeek/GPT大模型服务</title>
         <published>2025-02-11T00:00:00+00:00</published>
         <updated>2025-02-11T00:00:00+00:00</updated>
         
         <author>
-          <name>
-            
-              Unknown
-            
-          </name>
+          <name>Unknown</name>
         </author>
         
         <link rel="alternate" type="text/html" href="https://baoli.wang/azure-deepseek-service-deployment-guidance/"/>
         <id>https://baoli.wang/azure-deepseek-service-deployment-guidance/</id>
         
         <content type="html" xml:base="https://baoli.wang/azure-deepseek-service-deployment-guidance/">&lt;ol&gt;
-&lt;li&gt;打开 &lt;a href=&quot;https:&#x2F;&#x2F;ai.azure.com&#x2F;&quot;&gt;Azure Foundry&lt;&#x2F;a&gt;.&lt;&#x2F;li&gt;
+&lt;li&gt;打开 &lt;a rel=&quot;external&quot; href=&quot;https://ai.azure.com/&quot;&gt;Azure Foundry&lt;/a&gt;.&lt;/li&gt;
 &lt;li&gt;创建project.
-&lt;img src=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;azure-deepseek-service-deployment-guidance&#x2F;azure_foundry_create_project.png&quot; alt=&quot;Azure Foundry Create Project&quot; &#x2F;&gt;&lt;&#x2F;li&gt;
+&lt;img src=&quot;https://baoli.wang/azure-deepseek-service-deployment-guidance/azure_foundry_create_project.png&quot; alt=&quot;Azure Foundry Create Project&quot; /&gt;&lt;/li&gt;
 &lt;li&gt;在project里创建Model Endpoint.
-&lt;img src=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;azure-deepseek-service-deployment-guidance&#x2F;azure_foundry_model_endpoint.png&quot; alt=&quot;Azure Foundry Model Endpoint&quot; &#x2F;&gt;&lt;&#x2F;li&gt;
+&lt;img src=&quot;https://baoli.wang/azure-deepseek-service-deployment-guidance/azure_foundry_model_endpoint.png&quot; alt=&quot;Azure Foundry Model Endpoint&quot; /&gt;&lt;/li&gt;
 &lt;li&gt;打开创建的Model Endpoint，里面就是key和endpoint了.
-&lt;img src=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;azure-deepseek-service-deployment-guidance&#x2F;azure_foudnry_model_key.png&quot; alt=&quot;Azure Foundry Endpoint Key&quot; &#x2F;&gt;&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
+&lt;img src=&quot;https://baoli.wang/azure-deepseek-service-deployment-guidance/azure_foudnry_model_key.png&quot; alt=&quot;Azure Foundry Endpoint Key&quot; /&gt;&lt;/li&gt;
+&lt;/ol&gt;
 </content>
         
     </entry>

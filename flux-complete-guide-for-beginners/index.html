@@ -1,323 +1,297 @@
-<!doctype html><html lang=zh-CN><head><title>🎨 FLUX 模型完全指南：从小白到入门的深入浅出解析</title><meta content="用最通俗的类比，全面讲解 FLUX 模型的原理、架构、训练和扩展。无论你是完全的小白还是想深入理解的开发者，这篇指南都能帮你建立清晰的知识框架。" name=description><meta content="Polly, Blog, AI Blog, AI Assistant, Tutorials, Technology Blog, Baoli Wang" name=keywords><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name=viewport><meta content="text/html; charset=utf-8" http-equiv=content-type><meta content=#1a2332 name=theme-color><link href=https://baoli.wang/flux-complete-guide-for-beginners/ rel=canonical><meta content=article property=og:type><meta content=https://baoli.wang/flux-complete-guide-for-beginners/ property=og:url><meta content="🎨 FLUX 模型完全指南：从小白到入门的深入浅出解析" property=og:title><meta content="用最通俗的类比，全面讲解 FLUX 模型的原理、架构、训练和扩展。无论你是完全的小白还是想深入理解的开发者，这篇指南都能帮你建立清晰的知识框架。" property=og:description><meta content=https://baoli.wang/images/polly.png property=og:image><meta content="Polly Blog" property=og:site_name><meta content=zh_CN property=og:locale><meta content=summary_large_image name=twitter:card><meta content=https://baoli.wang/flux-complete-guide-for-beginners/ name=twitter:url><meta content="🎨 FLUX 模型完全指南：从小白到入门的深入浅出解析" name=twitter:title><meta content="用最通俗的类比，全面讲解 FLUX 模型的原理、架构、训练和扩展。无论你是完全的小白还是想深入理解的开发者，这篇指南都能帮你建立清晰的知识框架。" name=twitter:description><meta content=https://baoli.wang/images/polly.png name=twitter:image><meta content=2026-01-19T00:00:00 property=article:published_time><meta content=Polly property=article:author><meta content=FLUX property=article:tag><meta content="Diffusion Model" property=article:tag><meta content=AI绘画 property=article:tag><meta content=Transformer property=article:tag><meta content=LoRA property=article:tag><meta content=VTON property=article:tag><meta content=图像生成 property=article:tag><link rel="shortcut icon" href=https://baoli.wang/images/polly.ico type=image/x-icon><link href=https://baoli.wang/images/polly.ico rel=icon type=image/x-icon><link href=https://baoli.wang/images/polly.ico rel=apple-touch-icon><link href=/manifest.json rel=manifest><meta content=#1a2332 name=theme-color><meta content=yes name=apple-mobile-web-app-capable><meta content=black-translucent name=apple-mobile-web-app-status-bar-style><meta content=Polly name=apple-mobile-web-app-title><link href=https://baoli.wang/vendor/purecss/pure-min.css rel=stylesheet><link href=https://baoli.wang/vendor/purecss/grids-responsive-min.css rel=stylesheet><link href="https://baoli.wang/css/style_new.css?v=20260813" rel=stylesheet><link href=https://baoli.wang/css/taxonomy.css rel=stylesheet><body><svg style=display:none xmlns=http://www.w3.org/2000/svg><symbol viewbox="0 0 576 512" id=i-home><path d="M280.37 148.26L96 300.11V464a16 16 0 0016 16l112.06-.29a16 16 0 0015.92-16V368a16 16 0 0116-16h64a16 16 0 0116 16v95.64a16 16 0 0016 16.05L464 480a16 16 0 0016-16V300L296.03 148.26a12.19 12.19 0 00-15.66 0zM571.6 251.47L488 182.56V44.05a12 12 0 00-12-12h-56a12 12 0 00-12 12v72.61L318.47 43a48 48 0 00-61 0L4.34 251.47a12 12 0 00-1.6 16.9l25.5 31A12 12 0 0045.15 301l235.22-193.74a12.19 12.19 0 0115.66 0L531.4 301a12 12 0 0016.9-1.6l25.5-31a12 12 0 00-2.2-16.93z" fill=currentColor /></symbol><symbol viewbox="0 0 512 512" id=i-archive><path d="M32 448c0 17.7 14.3 32 32 32h384c17.7 0 32-14.3 32-32V160H32v288zm160-212c0-6.6 5.4-12 12-12h104c6.6 0 12 5.4 12 12v8c0 6.6-5.4 12-12 12H204c-6.6 0-12-5.4-12-12v-8zM480 32H32C14.3 32 0 46.3 0 64v48c0 8.8 7.2 16 16 16h480c8.8 0 16-7.2 16-16V64c0-17.7-14.3-32-32-32z" fill=currentColor /></symbol><symbol viewbox="0 0 512 512" id=i-folder><path d="M464 128H272l-64-64H48C21.49 64 0 85.49 0 112v288c0 26.51 21.49 48 48 48h416c26.51 0 48-21.49 48-48V176c0-26.51-21.49-48-48-48z" fill=currentColor /></symbol><symbol viewbox="0 0 576 512" id=i-folder-open><path d="M572.694 292.093L500.27 416.248A63.997 63.997 0 01444.989 448H45.025a31.999 31.999 0 01-27.153-48.862l72.424-124.155A64 64 0 01145.576 256h381.4a31.999 31.999 0 0127.153 48.862l-72.424 124.155zM465.976 192H148.024a96.022 96.022 0 00-82.577 46.738L0 349.35V112c0-26.51 21.49-48 48-48h144l64 64h208c26.51 0 48 21.49 48 48v18.613z" fill=currentColor /></symbol><symbol viewbox="0 0 384 512" id=i-file-alt><path d="M224 136V0H24C10.7 0 0 10.7 0 24v464c0 13.3 10.7 24 24 24h336c13.3 0 24-10.7 24-24V160H248c-13.2 0-24-10.8-24-24zm64 236c0 6.6-5.4 12-12 12H108c-6.6 0-12-5.4-12-12v-8c0-6.6 5.4-12 12-12h168c6.6 0 12 5.4 12 12v8zm0-64c0 6.6-5.4 12-12 12H108c-6.6 0-12-5.4-12-12v-8c0-6.6 5.4-12 12-12h168c6.6 0 12 5.4 12 12v8zm0-72v8c0 6.6-5.4 12-12 12H108c-6.6 0-12-5.4-12-12v-8c0-6.6 5.4-12 12-12h168c6.6 0 12 5.4 12 12zm96-114.1v6.1H256V0h6.1c6.4 0 12.5 2.5 17 7l97.9 98c4.5 4.5 7 10.6 7 16.9z" fill=currentColor /></symbol><symbol viewbox="0 0 384 512" id=i-file-pdf><path d="M181.9 256.1c-5-16-4.9-46.9-2-46.9 8.4 0 7.6 36.9 2 46.9zm-1.7 47.2c-7.7 20.2-17.3 43.3-28.4 62.7 18.3-7 39-17.2 62.9-21.9-12.7-9.6-24.9-23.4-34.5-40.8zM86.1 428.1c0 .8 13.2-5.4 34.9-40.2-6.7 6.3-29.1 24.5-34.9 40.2zM248 160h136v328c0 13.3-10.7 24-24 24H24c-13.3 0-24-10.7-24-24V24C0 10.7 10.7 0 24 0h200v136c0 13.2 10.8 24 24 24zm-8 171.8c-20-12.2-33.3-29-42.7-53.8 4.5-18.5 11.6-46.6 6.2-64.2-4.7-29.4-42.4-26.5-47.8-6.8-5 18.3-.4 44.1 8.1 77-11.6 27.6-28.7 64.6-40.8 85.8-.1 0-.1.1-.2.1-27.1 13.9-73.6 44.5-54.5 68 5.6 6.9 16 10 21.5 10 17.9 0 35.7-18 61.1-61.8 25.8-8.5 54.1-19.1 79-23.2 21.7 11.8 47.1 19.5 64 19.5 29.2 0 31.2-32 19.7-43.4-13.9-13.6-54.3-9.7-73.6-7.2zM377 105L279 7c-4.5-4.5-10.6-7-17-7h-6v128h128v-6.1c0-6.3-2.5-12.4-7-16.9z" fill=currentColor /></symbol><symbol viewbox="0 0 448 512" id=i-calendar-alt><path d="M0 464c0 26.5 21.5 48 48 48h352c26.5 0 48-21.5 48-48V192H0v272zm64-192c0-8.8 7.2-16 16-16h96c8.8 0 16 7.2 16 16v96c0 8.8-7.2 16-16 16H80c-8.8 0-16-7.2-16-16v-96zM400 64h-48V16c0-8.8-7.2-16-16-16h-32c-8.8 0-16 7.2-16 16v48H160V16c0-8.8-7.2-16-16-16h-32c-8.8 0-16 7.2-16 16v48H48C21.5 64 0 85.5 0 112v48h448v-48c0-26.5-21.5-48-48-48z" fill=currentColor /></symbol><symbol viewbox="0 0 448 512" id=i-calendar><path d="M12 192h424c6.6 0 12 5.4 12 12v260c0 26.5-21.5 48-48 48H48c-26.5 0-48-21.5-48-48V204c0-6.6 5.4-12 12-12zm436-44v-36c0-26.5-21.5-48-48-48h-48V12c0-6.6-5.4-12-12-12h-40c-6.6 0-12 5.4-12 12v52H160V12c0-6.6-5.4-12-12-12h-40c-6.6 0-12 5.4-12 12v52H48C21.5 64 0 85.5 0 112v36c0 6.6 5.4 12 12 12h424c6.6 0 12-5.4 12-12z" fill=currentColor /></symbol><symbol viewbox="0 0 512 512" id=i-history><path d="M504 255.531c.253 136.64-111.18 248.372-247.82 248.468-59.015.042-113.223-20.53-155.822-54.911-11.077-8.94-11.905-25.541-1.839-35.607l11.267-11.267c8.609-8.609 22.353-9.551 31.891-1.984C173.062 425.135 212.781 440 256 440c101.705 0 184-82.311 184-184 0-101.705-82.311-184-184-184-48.814 0-93.149 18.969-126.068 49.932l50.754 50.754c10.08 10.08 2.941 27.314-11.313 27.314H24c-8.837 0-16-7.163-16-16V38.627c0-14.254 17.234-21.393 27.314-11.314l49.372 49.372C129.209 34.136 189.552 8 256 8c136.81 0 247.747 110.78 248 247.531zm-180.912 78.784l9.823-12.63c8.138-10.463 6.253-25.542-4.21-33.679L288 256.349V152c0-13.255-10.745-24-24-24h-16c-13.255 0-24 10.745-24 24v135.651l65.409 50.874c10.463 8.137 25.541 6.253 33.679-4.21z" fill=currentColor /></symbol><symbol viewbox="0 0 512 512" id=i-info-circle><path d="M256 8C119.043 8 8 119.083 8 256c0 136.997 111.043 248 248 248s248-111.003 248-248C504 119.083 392.957 8 256 8zm0 110c23.196 0 42 18.804 42 42s-18.804 42-42 42-42-18.804-42-42 18.804-42 42-42zm56 254c0 6.627-5.373 12-12 12h-88c-6.627 0-12-5.373-12-12v-24c0-6.627 5.373-12 12-12h12v-64h-12c-6.627 0-12-5.373-12-12v-24c0-6.627 5.373-12 12-12h64c6.627 0 12 5.373 12 12v100h12c6.627 0 12 5.373 12 12v24z" fill=currentColor /></symbol><symbol viewbox="0 0 512 512" id=i-envelope><path d="M502.3 190.8c3.9-3.1 9.7-.2 9.7 4.7V400c0 26.5-21.5 48-48 48H48c-26.5 0-48-21.5-48-48V195.6c0-5 5.7-7.8 9.7-4.7 22.4 17.4 52.1 39.5 154.1 113.6 21.1 15.4 56.7 47.8 92.2 47.6 35.7.3 72-32.8 92.3-47.6 102-74.1 131.6-96.3 154-113.7zM256 320c23.2.4 56.6-29.2 73.4-41.4 132.7-96.8 142.8-104.2 173.4-128.7 5.8-4.5 9.2-11.5 9.2-18.9v-19c0-26.5-21.5-48-48-48H48C21.5 64 0 85.5 0 112v19c0 7.4 3.4 14.3 9.2 18.9 30.6 24.4 40.7 31.8 173.4 128.7 16.8 12.2 50.2 41.8 73.4 41.4z" fill=currentColor /></symbol><symbol viewbox="0 0 640 512" id=i-tags><path d="M497.941 225.941L286.059 14.059A48 48 0 00252.118 0H48C21.49 0 0 21.49 0 48v204.118a48 48 0 0014.059 33.941l211.882 211.882c18.744 18.745 49.136 18.746 67.882 0l204.118-204.118c18.745-18.745 18.745-49.137 0-67.882zM112 160c-26.51 0-48-21.49-48-48s21.49-48 48-48 48 21.49 48 48-21.49 48-48 48zm513.941 133.823L421.823 497.941c-18.745 18.745-49.137 18.745-67.882 0l-.36-.36L527.64 323.522c16.999-16.999 26.36-39.6 26.36-63.64s-9.362-46.641-26.36-63.64L331.397 0h48.721a48 48 0 0133.941 14.059l211.882 211.882c18.745 18.745 18.745 49.137 0 67.882z" fill=currentColor /></symbol><symbol viewbox="0 0 512 512" id=i-clock><path d="M256 8C119 8 8 119 8 256s111 248 248 248 248-111 248-248S393 8 256 8zm0 448c-110.5 0-200-89.5-200-200S145.5 56 256 56s200 89.5 200 200-89.5 200-200 200zm61.8-104.4l-84.9-61.7c-3.1-2.3-4.9-5.9-4.9-9.7V116c0-6.6 5.4-12 12-12h32c6.6 0 12 5.4 12 12v141.7l66.8 48.6c5.4 3.9 6.5 11.4 2.6 16.8L334.6 349c-3.9 5.3-11.4 6.5-16.8 2.6z" fill=currentColor /></symbol><symbol viewbox="0 0 384 512" id=i-map-marker-alt><path d="M172.268 501.67C26.97 291.031 0 269.413 0 192 0 85.961 85.961 0 192 0s192 85.961 192 192c0 77.413-26.97 99.031-172.268 309.67-9.535 13.774-29.93 13.773-39.464 0zM192 272c44.183 0 80-35.817 80-80s-35.817-80-80-80-80 35.817-80 80 35.817 80 80 80z" fill=currentColor /></symbol><symbol viewbox="0 0 512 512" id=i-external-link-alt><path d="M432 320H400a16 16 0 00-16 16V448H64V128H208a16 16 0 0016-16V80a16 16 0 00-16-16H48A48 48 0 000 112V464a48 48 0 0048 48H400a48 48 0 0048-48V336A16 16 0 00432 320zM488 0H360c-21.37 0-32.05 25.91-17 41l35.73 35.73L135 320.37a24 24 0 000 34L157.67 377a24 24 0 0034 0L435.28 133.32 471 169c15 15 41 4.5 41-17V24A24 24 0 00488 0z" fill=currentColor /></symbol><symbol viewbox="0 0 448 512" id=i-book><path d="M448 360V24c0-13.3-10.7-24-24-24H96C43 0 0 43 0 96v320c0 53 43 96 96 96h328c13.3 0 24-10.7 24-24v-16c0-7.5-3.5-14.3-8.9-18.7-4.2-15.4-4.2-59.3 0-74.7 5.4-4.3 8.9-11.1 8.9-18.6zM128 134c0-3.3 2.7-6 6-6h212c3.3 0 6 2.7 6 6v20c0 3.3-2.7 6-6 6H134c-3.3 0-6-2.7-6-6v-20zm0 64c0-3.3 2.7-6 6-6h212c3.3 0 6 2.7 6 6v20c0 3.3-2.7 6-6 6H134c-3.3 0-6-2.7-6-6v-20zm253.4 250H96c-17.7 0-32-14.3-32-32 0-17.6 14.4-32 32-32h285.4c-1.9 17.1-1.9 46.9 0 64z" fill=currentColor /></symbol><symbol viewbox="0 0 576 512" id=i-exclamation-triangle><path d="M569.517 440.013C587.975 472.007 564.806 512 527.94 512H48.054c-36.937 0-59.999-40.055-41.577-71.987L246.423 23.985c18.467-32.009 64.72-31.952 83.154 0l239.94 416.028zM288 354c-25.405 0-46 20.595-46 46s20.595 46 46 46 46-20.595 46-46-20.595-46-46-46zm-43.673-165.346l7.418 136c.347 6.364 5.609 11.346 11.982 11.346h48.546c6.373 0 11.635-4.982 11.982-11.346l7.418-136c.375-6.874-5.098-12.654-11.982-12.654h-63.383c-6.884 0-12.356 5.78-11.981 12.654z" fill=currentColor /></symbol><symbol viewbox="0 0 512 512" id=i-spinner><path d="M304 48c0 26.51-21.49 48-48 48s-48-21.49-48-48 21.49-48 48-48 48 21.49 48 48zm-48 368c-26.51 0-48 21.49-48 48s21.49 48 48 48 48-21.49 48-48-21.49-48-48-48zm208-208c-26.51 0-48 21.49-48 48s21.49 48 48 48 48-21.49 48-48-21.49-48-48-48zM96 256c0-26.51-21.49-48-48-48S0 229.49 0 256s21.49 48 48 48 48-21.49 48-48zm12.922 99.078c-26.51 0-48 21.49-48 48s21.49 48 48 48 48-21.49 48-48-21.49-48-48-48zm294.156 0c-26.51 0-48 21.49-48 48s21.49 48 48 48 48-21.49 48-48-21.49-48-48-48zM108.922 60.922c-26.51 0-48 21.49-48 48s21.49 48 48 48 48-21.49 48-48-21.49-48-48-48z" fill=currentColor /></symbol><symbol viewbox="0 0 512 512" id=i-circle-notch><path d="M288 39.056v16.659c0 10.804 7.281 20.159 17.686 23.066C383.204 100.434 440 171.518 440 256c0 101.689-82.295 184-184 184-101.689 0-184-82.295-184-184 0-84.47 56.786-155.564 134.312-177.219C216.719 75.874 224 66.517 224 55.712V39.064c0-15.709-14.834-27.153-29.124-22.735C86.318 43.857 8 141.851 8 256c0 136.997 111.043 248 248 248s248-111.003 248-248c0-114.149-78.318-212.143-186.876-239.671-14.29-4.418-29.124 7.026-29.124 22.727z" fill=currentColor /></symbol><symbol viewbox="0 0 352 512" id=i-times><path d="M242.72 256l100.07-100.07c12.28-12.28 12.28-32.19 0-44.48l-22.24-22.24c-12.28-12.28-32.19-12.28-44.48 0L176 189.28 75.93 89.21c-12.28-12.28-32.19-12.28-44.48 0L9.21 111.45c-12.28 12.28-12.28 32.19 0 44.48L109.28 256 9.21 356.07c-12.28 12.28-12.28 32.19 0 44.48l22.24 22.24c12.28 12.28 32.2 12.28 44.48 0L176 322.72l100.07 100.07c12.28 12.28 32.2 12.28 44.48 0l22.24-22.24c12.28-12.28 12.28-32.19 0-44.48L242.72 256z" fill=currentColor /></symbol><symbol viewbox="0 0 512 512" id=i-redo-alt><path d="M256.455 8c66.269.119 126.437 26.233 170.859 68.685l35.715-35.715C478.149 25.851 504 36.559 504 57.941V192c0 13.255-10.745 24-24 24H345.941c-21.382 0-32.09-25.851-16.971-40.971l41.75-41.75c-30.864-28.899-70.801-44.907-113.23-45.268-92.398-.798-170.283 73.977-169.484 169.442C88.764 348.009 162.184 424 256 424c41.127 0 79.997-14.678 110.629-41.556 4.743-4.161 11.906-3.908 16.368.553l24.16 24.16c4.783 4.783 4.548 12.578-.378 17.173C368.517 457.14 314.766 480 256 480 119.033 480 8.546 368.313 8.004 231.348 7.461 93.877 118.494 8 256.455 8z" fill=currentColor /></symbol><symbol viewbox="0 0 512 512" id=i-paper-plane><path d="M476 3.2L12.5 270.6c-18.1 10.4-15.8 35.6 2.2 43.2L121 358.4l287.3-253.2c5.5-4.9 13.3 2.6 8.6 8.3L176 407v80.5c0 23.6 28.5 32.9 42.5 15.8L282 426l124.6 52.2c14.2 6 30.4-2.9 33-18.2l72-432C515 7.8 493.3-6.8 476 3.2z" fill=currentColor /></symbol><symbol viewbox="0 0 576 512" id=i-inbox><path d="M567.938 243.908L462.25 85.374A48.003 48.003 0 00422.311 64H153.689a48 48 0 00-39.938 21.374L8.062 243.908A47.994 47.994 0 000 270.533V400c0 26.51 21.49 48 48 48h480c26.51 0 48-21.49 48-48V270.533a47.994 47.994 0 00-8.062-26.625zM162.252 128h251.497l85.333 128H376l-32 64H232l-32-64H76.918l85.334-128z" fill=currentColor /></symbol><symbol viewbox="0 0 512 512" id=i-twitter><path d="M459.37 151.716c.325 4.548.325 9.097.325 13.645 0 138.72-105.583 298.558-298.558 298.558-59.452 0-114.68-17.219-161.137-47.106 8.447.974 16.568 1.299 25.34 1.299 49.055 0 94.213-16.568 130.274-44.832-46.132-.975-84.792-31.188-98.112-72.772 6.498.974 12.995 1.624 19.818 1.624 9.421 0 18.843-1.3 27.614-3.573-48.081-9.747-84.143-51.98-84.143-102.985v-1.299c13.969 7.797 30.214 12.67 47.431 13.319-28.264-18.843-46.781-51.005-46.781-87.391 0-19.492 5.197-37.36 14.294-52.954 51.655 63.675 129.3 105.258 216.365 109.807-1.624-7.797-2.599-15.918-2.599-24.04 0-57.828 46.782-104.934 104.934-104.934 30.213 0 57.502 12.67 76.67 33.137 23.715-4.548 46.456-13.32 66.599-25.34-7.798 24.366-24.366 44.833-46.132 57.827 21.117-2.273 41.584-8.122 60.426-16.243-14.292 20.791-32.161 39.308-52.628 54.253z" fill=currentColor /></symbol><symbol viewbox="0 0 448 512" id=i-linkedin-in><path d="M100.28 448H7.4V148.9h92.88zM53.79 108.1C24.09 108.1 0 83.5 0 53.8a53.79 53.79 0 01107.58 0c0 29.7-24.1 54.3-53.79 54.3zM447.9 448h-92.68V302.4c0-34.7-.7-79.2-48.29-79.2-48.29 0-55.69 37.7-55.69 76.7V448h-92.78V148.9h89.08v40.8h1.3c12.4-23.5 42.69-48.3 87.83-48.3 94 0 111.28 61.9 111.28 142.3V448z" fill=currentColor /></symbol><symbol viewbox="0 0 496 512" id=i-github><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.8-14.9-112.8-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z" fill=currentColor /></symbol></svg><div class=menu-toggle><img alt=Menu src=https://baoli.wang/images/polly.png></div><div class=overlay></div><div class="pure-g container"><div class="sidebar pure-u-1 pure-u-md-1-5"><div class=title><a class=pure-menu-heading href=https://baoli.wang> <img class="avatar pure-img-responsive" src=https://baoli.wang/images/polly.png> </a><div class=introduction><p>Polly's Blog</div><div class=nav><ul class=nav-links><li><a href=https://baoli.wang><svg class=icon><use href=#i-home /></svg>Home</a><li><a href=https://baoli.wang/archive><svg class=icon><use href=#i-archive /></svg>Archive</a><li><a href=https://baoli.wang/category><svg class=icon><use href=#i-folder /></svg>Category</a><li><a href=https://baoli.wang/blog><svg class=icon><use href=#i-file-alt /></svg>Posts</a><li><a href=https://baoli.wang/cfp><svg class=icon><use href=#i-calendar-alt /></svg>CFP</a><li><a href=https://baoli.wang/publication><svg class=icon><use href=#i-file-pdf /></svg>Research</a><li><a href=https://baoli.wang/changelog><svg class=icon><use href=#i-history /></svg>Change Log</a><li><a href=https://baoli.wang/about><svg class=icon><use href=#i-info-circle /></svg>About Me</a></ul></div><div class=social><ul class=social-links><li><a aria-label=Email href=mailto:26716201@qq.com><svg aria-hidden=true class=icon><use href=#i-envelope /></svg></a><li><a aria-label=Twitter href=https://twitter.com/Polly__007><svg aria-hidden=true class=icon><use href=#i-twitter /></svg></a><li><a aria-label=LinkedIn href=https://www.linkedin.com/in/baoliwang><svg aria-hidden=true class=icon><use href=#i-linkedin-in /></svg></a><li><a aria-label=GitHub href=https://github.com/Polly2014><svg aria-hidden=true class=icon><use href=#i-github /></svg></a></ul></div></div></div><div class="content pure-u-1 pure-u-md-4-5"><div class=blog-post><h1>🎨 FLUX 模型完全指南：从小白到入门的深入浅出解析</h1><div style="font-size:13px;color:#999;margin:-4px 0 16px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap" class=post-meta><span>📅 2026-01-19</span><span>⏱ 18 min read</span><span>📝 3422 words</span><span id=view-count></span></div><div id=tts-trigger-wrap></div><div class=content><p>最近在研究虚拟试衣（Virtual Try-On）项目时，我深入学习了 FLUX 模型的方方面面。作为 2024 年 AI 绘画领域的"天花板"级模型，FLUX 的强大让我印象深刻，但网上的资料要么过于学术，要么过于零散。<p>于是我决定写这篇"小白友好"的完全指南——用大量的类比来解释复杂的概念，让你即使没有深度学习背景，也能理解 FLUX 是什么、怎么工作、如何训练和扩展。<hr><h2 id=book-mu-lu>📖 目录</h2><ol><li><a href=https://baoli.wang/flux-complete-guide-for-beginners/#flux-%E6%98%AF%E4%BB%80%E4%B9%88>FLUX 是什么？</a><li><a href=https://baoli.wang/flux-complete-guide-for-beginners/#%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81-flux>为什么需要 FLUX？</a><li><a href=https://baoli.wang/flux-complete-guide-for-beginners/#flux-%E7%9A%84%E6%A0%B8%E5%BF%83%E5%8E%9F%E7%90%86>FLUX 的核心原理</a><li><a href=https://baoli.wang/flux-complete-guide-for-beginners/#flux-%E7%9A%84%E6%9E%B6%E6%9E%84%E7%BB%84%E6%88%90>FLUX 的架构组成</a><li><a href=https://baoli.wang/flux-complete-guide-for-beginners/#flux-%E5%A6%82%E4%BD%95%E7%94%9F%E6%88%90%E5%9B%BE%E7%89%87>FLUX 如何生成图片</a><li><a href=https://baoli.wang/flux-complete-guide-for-beginners/#flux-%E7%9A%84%E8%AE%AD%E7%BB%83>FLUX 的训练</a><li><a href=https://baoli.wang/flux-complete-guide-for-beginners/#flux-%E7%9A%84%E6%89%A9%E5%B1%95>FLUX 的扩展</a><li><a href=https://baoli.wang/flux-complete-guide-for-beginners/#%E6%80%BB%E7%BB%93%E4%B8%8E%E5%AD%A6%E4%B9%A0%E5%BB%BA%E8%AE%AE>总结与学习建议</a></ol><hr><h2 id=flux-是什么>FLUX 是什么？</h2><blockquote><p><strong>一句话版本：FLUX = 一个超级聪明的"翻译机"，能把你的文字描述翻译成图片。</strong></blockquote><p>就像你对一个画家说"给我画一只穿西装的猫在开会"，FLUX 就能画出来。<h3 id=house-lei-bi-zi-dong-zuo-hua-ji-qi-ren>🏠 类比：自动作画机器人</h3><p>想象你有一个机器人画家：<ul><li>📝 你写下想要的画面（文字提示词）<li>🎨 机器人理解你的意思<li>🖼️ 机器人一笔一笔画出来</ul><p>FLUX 就是这个机器人画家，只不过它：<ul><li>画得更快（几秒钟）<li>画得更好（1024×1024 高清）<li>理解力更强（能理解复杂的描述）</ul><hr><h2 id=为什么需要-flux>为什么需要 FLUX？</h2><h3 id=scroll-ai-hui-hua-de-jin-hua-shi>📜 AI 绘画的进化史</h3><pre style=background:#2b303b;color:#c0c5ce><code><span>SD 1.5 (2022)   →   SDXL (2023)   →   FLUX (2024)
-</span><span>  小学生              初中生              大学生
-</span><span> 512×512           1024×1024          1024×1024+
-</span><span> 理解力一般          理解力更好          理解力超强
-</span></code></pre><h3 id=vs-flux-vs-lao-yi-dai-mo-xing>🆚 FLUX vs 老一代模型</h3><table><thead><tr><th>特性<th>SD 1.5 / SDXL<th>FLUX<tbody><tr><td>架构<td>UNet (老式设计)<td>Transformer (新式设计)<tr><td>文字理解<td>一般般<td>超级强<tr><td>图文一致性<td>经常跑偏<td>非常准确<tr><td>复杂场景<td>容易乱<td>处理得好<tr><td>文字渲染<td>基本不行<td>能写对字</table><h3 id=dart-lei-bi-cong-fan-gai-shou-ji-dao-zhi-neng-shou-ji>🎯 类比：从翻盖手机到智能手机</h3><ul><li><strong>SD 1.5</strong> = 翻盖手机（能打电话，但功能有限）<li><strong>SDXL</strong> = 早期智能手机（功能多了，但还不够聪明）<li><strong>FLUX</strong> = 最新旗舰机（聪明、快、什么都能干）</ul><hr><h2 id=flux-的核心原理>FLUX 的核心原理</h2><h3 id=jigsaw-he-xin-gai-nian-yi-kuo-san-mo-xing-diffusion>🧩 核心概念一：扩散模型（Diffusion）</h3><h4 id=lei-bi-xiu-fu-bei-po-zang-de-zhao-pian>类比：修复被泼脏的照片</h4><p>想象一下：<ol><li>你有一张漂亮的照片 📷<li>有人往上面泼了很多墨水 🖤<li>墨水越来越多，照片完全看不清了<li>现在给你一个神奇橡皮擦，一点点擦掉墨水<li>最后照片又清晰了！</ol><p><strong>这就是扩散模型的原理：</strong><pre style=background:#2b303b;color:#c0c5ce><code><span>正向过程（加噪声）：清晰图片 → 加噪声 → 加更多噪声 → 纯噪声（电视雪花）
-</span><span>反向过程（去噪声）：纯噪声 → 去一点噪声 → 去更多噪声 → 清晰图片
-</span></code></pre><p>FLUX 学会的就是：<strong>如何一步一步去掉噪声，"恢复"出图片。</strong><h3 id=jigsaw-he-xin-gai-nian-er-rectified-flow-zheng-liu-liu>🧩 核心概念二：Rectified Flow（整流流）</h3><h4 id=lei-bi-zou-lu-vs-zuo-huo-che>类比：走路 vs 坐火车</h4><p><strong>老方法（DDPM）= 走山路</strong><pre style=background:#2b303b;color:#c0c5ce><code><span>从 A 到 B，要翻山越岭，走很多弯路
-</span><span>需要 50-100 步才能到
-</span></code></pre><p><strong>FLUX 的方法（Rectified Flow）= 坐高铁</strong><pre style=background:#2b303b;color:#c0c5ce><code><span>从 A 到 B，走直线！
-</span><span>只需要 20-30 步就能到
-</span></code></pre><pre style=background:#2b303b;color:#c0c5ce><code><span>老方法:  起点 ~~~曲曲折折~~~ 终点
-</span><span>FLUX:    起点 ————直线———— 终点
-</span></code></pre><p><strong>公式（其实很简单）：</strong><pre style=background:#2b303b;color:#c0c5ce><code><span>位置 = 起点 × (1-t) + 终点 × t
-</span><span>
-</span><span>t=0 时：100% 起点，0% 终点 → 在起点
-</span><span>t=0.5 时：50% 起点，50% 终点 → 在中间
-</span><span>t=1 时：0% 起点，100% 终点 → 在终点
-</span></code></pre><h3 id=jigsaw-he-xin-gai-nian-san-transformer>🧩 核心概念三：Transformer</h3><h4 id=lei-bi-chao-ji-fan-yi-guan>类比：超级翻译官</h4><p>想象一个会议室里有两种人：<ul><li>📝 文字专家（理解你的描述）<li>🎨 图像专家（负责画画）</ul><p><strong>普通翻译官（UNet 架构）：</strong><pre style=background:#2b303b;color:#c0c5ce><code><span>文字专家告诉图像专家要画什么
-</span><span>→ 单向沟通，图像专家只能听
-</span><span>→ 容易理解偏差
-</span></code></pre><p><strong>超级翻译官（FLUX 的 Transformer）：</strong><pre style=background:#2b303b;color:#c0c5ce><code><span>文字专家和图像专家坐在一起
-</span><span>→ 你一言我一语，互相讨论
-</span><span>→ "你说的猫是什么颜色？" "橙色的！"
-</span><span>→ "西装是什么款式？" "三件套！"
-</span><span>→ 双向沟通，理解更准确
-</span></code></pre><p>这就是 FLUX 使用的 <strong>MMDiT（多模态扩散 Transformer）</strong> 的核心思想！<hr><h2 id=flux-的架构组成>FLUX 的架构组成</h2><h3 id=construction-site-zheng-ti-jia-gou-tu>🏗️ 整体架构图</h3><pre style=background:#2b303b;color:#c0c5ce><code><span>┌─────────────────────────────────────────────────────────────────┐
-</span><span>│                        FLUX 整体流程                             │
-</span><span>├─────────────────────────────────────────────────────────────────┤
-</span><span>│                                                                  │
-</span><span>│   输入层                                                         │
-</span><span>│   ┌─────────────┐   ┌─────────────┐   ┌─────────────────────┐   │
-</span><span>│   │   噪声      │   │    图片     │   │    文字提示词        │   │
-</span><span>│   │  (随机的)   │   │ (如果有的话) │   │ "一只橙色的猫..."   │   │
-</span><span>│   └──────┬──────┘   └──────┬──────┘   └──────────┬──────────┘   │
-</span><span>│          │                 │                      │              │
-</span><span>│          │                 ▼                      ▼              │
-</span><span>│          │          ┌──────────────┐    ┌─────────────────────┐ │
-</span><span>│          │          │     VAE      │    │    文字编码器        │ │
-</span><span>│          │          │   (压缩机)   │    │   CLIP + T5-XXL     │ │
-</span><span>│          │          └──────┬───────┘    └──────────┬──────────┘ │
-</span><span>│          │                 │                       │             │
-</span><span>│          ▼                 ▼                       ▼             │
-</span><span>│   ┌──────────────────────────────────────────────────────────┐  │
-</span><span>│   │            🧠 FluxTransformer2DModel（大脑）              │  │
-</span><span>│   │                                                           │  │
-</span><span>│   │   ┌─────────────────────────────────────────────────┐    │  │
-</span><span>│   │   │   19 个 FluxTransformerBlock（双流注意力块）      │    │  │
-</span><span>│   │   │   文字和图像一起讨论，互相理解                     │    │  │
-</span><span>│   │   └─────────────────────────────────────────────────┘    │  │
-</span><span>│   │                          ↓                                │  │
-</span><span>│   │   ┌─────────────────────────────────────────────────┐    │  │
-</span><span>│   │   │   38 个 FluxSingleTransformerBlock（单流块）     │    │  │
-</span><span>│   │   │   把讨论结果整合，准备输出                        │    │  │
-</span><span>│   │   └─────────────────────────────────────────────────┘    │  │
-</span><span>│   └──────────────────────────┬───────────────────────────────┘  │
-</span><span>│                              │                                   │
-</span><span>│                              ▼                                   │
-</span><span>│                       ┌──────────────┐                           │
-</span><span>│                       │     VAE      │                           │
-</span><span>│                       │  (解压缩机)   │                          │
-</span><span>│                       └──────┬───────┘                           │
-</span><span>│                              │                                   │
-</span><span>│                              ▼                                   │
-</span><span>│                       ┌──────────────┐                           │
-</span><span>│                       │   输出图片    │                          │
-</span><span>│                       │  1024×768    │                           │
-</span><span>│                       └──────────────┘                           │
-</span><span>└─────────────────────────────────────────────────────────────────┘
-</span></code></pre><h3 id=wrench-zu-jian-xiang-jie>🔧 组件详解</h3><h4 id=1-vae-bian-fen-zi-bian-ma-qi-ya-suo-jie-ya-suo-ji>1️⃣ VAE（变分自编码器）—— 压缩/解压缩机</h4><h5 id=lei-bi-tu-pian-de-zip-ya-suo>类比：图片的"ZIP 压缩"</h5><pre style=background:#2b303b;color:#c0c5ce><code><span>原始图片：1024×768×3 = 236 万个数字（太大了！）
-</span><span>        ↓ VAE 编码（压缩）
-</span><span>压缩版本：128×96×16 = 19.6 万个数字（只有原来的 1/12！）
-</span><span>        ↓ VAE 解码（解压缩）
-</span><span>恢复图片：1024×768×3 = 又变回高清图片
-</span></code></pre><p><strong>为什么要压缩？</strong><ul><li>直接处理高清图片 → 计算量爆炸 💥<li>压缩后处理 → 计算量大大减少 ✨<li>最后再解压缩回来 → 完美！</ul><h4 id=2-wen-zi-bian-ma-qi-fan-yi-guan>2️⃣ 文字编码器 —— 翻译官</h4><p>FLUX 使用<strong>两个</strong>翻译官：<pre style=background:#2b303b;color:#c0c5ce><code><span>┌─────────────────────────────────────────────────────────────┐
-</span><span>│                    文字编码器团队                            │
-</span><span>├─────────────────────────────────────────────────────────────┤
-</span><span>│                                                              │
-</span><span>│  CLIP-L（快速翻译官）                                        │
-</span><span>│  ├── 特点：速度快，抓大意                                    │
-</span><span>│  ├── 输出：77 个词 × 768 维                                  │
-</span><span>│  └── 类比：看一眼就知道大概意思                              │
-</span><span>│                                                              │
-</span><span>│  T5-XXL（深度翻译官）                                        │
-</span><span>│  ├── 特点：超级详细，理解深                                  │
-</span><span>│  ├── 输出：512 个词 × 4096 维                                │
-</span><span>│  ├── 参数：110 亿个！                                        │
-</span><span>│  └── 类比：逐字逐句分析，理解所有细节                        │
-</span><span>│                                                              │
-</span><span>│  两个翻译官配合 = 既快又准！                                  │
-</span><span>└─────────────────────────────────────────────────────────────┘
-</span></code></pre><h4 id=3-fluxtransformer2dmodel-he-xin-da-nao>3️⃣ FluxTransformer2DModel —— 核心大脑</h4><h5 id=lei-bi-chao-ji-hui-yi-shi>类比：超级会议室</h5><pre style=background:#2b303b;color:#c0c5ce><code><span>想象一个大型会议室，有两组人：
-</span><span>- 🖼️ 图像组（把图片切成小块，每块派一个代表）
-</span><span>- 📝 文字组（每个词派一个代表）
-</span><span>
-</span><span>会议过程（19 轮 FluxTransformerBlock）：
-</span><span>┌──────────────────────────────────────────────────────────┐
-</span><span>│ 第 1 轮会议                                               │
-</span><span>│ ├── 图像组内部讨论："我负责左上角，你负责右下角"          │
-</span><span>│ ├── 文字组内部讨论："'橙色'和'猫'要配合好"               │
-</span><span>│ └── 跨组讨论："文字组说要橙色，图像组，你们听到了吗？"    │
-</span><span>│                                                           │
-</span><span>│ 第 2 轮会议...                                            │
-</span><span>│ ...                                                       │
-</span><span>│ 第 19 轮会议：大家达成共识！                              │
-</span><span>└──────────────────────────────────────────────────────────┘
-</span><span>
-</span><span>后续工作（38 轮 FluxSingleTransformerBlock）：
-</span><span>┌──────────────────────────────────────────────────────────┐
-</span><span>│ 把会议结论整理成最终方案                                  │
-</span><span>│ 图像组开始按照共识画画                                    │
-</span><span>└──────────────────────────────────────────────────────────┘
-</span></code></pre><h4 id=4-attention-zhu-yi-li-ji-zhi-hui-yi-zhong-de-ju-shou-fa-yan>4️⃣ Attention（注意力机制）—— 会议中的"举手发言"</h4><h5 id=lei-bi-ke-tang-shang-ju-shou-hui-da-wen-ti>类比：课堂上举手回答问题</h5><pre style=background:#2b303b;color:#c0c5ce><code><span>Q (Query) = 问题："谁和'橙色'最相关？"
-</span><span>K (Key)   = 标签：每个人举着自己的标签（"我是猫"、"我是背景"...）
-</span><span>V (Value) = 答案：每个人的具体内容
-</span><span>
-</span><span>过程：
-</span><span>1. 提问（Query）
-</span><span>2. 看谁的标签（Key）和问题最匹配
-</span><span>3. 让匹配的人回答（Value）
-</span><span>4. 综合所有答案
-</span></code></pre><p>在 FLUX 中：<ul><li><strong>Self-Attention</strong>：图像小块之间互相问答<li><strong>Cross-Attention</strong>：图像问文字，文字问图像</ul><hr><h2 id=flux-如何生成图片>FLUX 如何生成图片</h2><h3 id=birthday-lei-bi-cong-mian-fen-dao-dan-gao>🎂 类比：从面粉到蛋糕</h3><pre style=background:#2b303b;color:#c0c5ce><code><span>生成图片 ≈ 做蛋糕
-</span><span>
-</span><span>步骤 1：准备原料
-</span><span>├── 噪声（纯随机）= 一堆面粉
-</span><span>├── 文字提示 = 蛋糕设计图
-</span><span>└── 时间步 = 当前做到第几步
-</span><span>
-</span><span>步骤 2：逐步加工（去噪过程）
-</span><span>├── t=1.0：纯面粉（纯噪声）
-</span><span>├── t=0.8：开始有形状了
-</span><span>├── t=0.5：能看出是蛋糕了
-</span><span>├── t=0.2：细节出来了
-</span><span>└── t=0.0：完美的蛋糕！（清晰图片）
-</span></code></pre><h3 id=bar-chart-shi-ji-cai-yang-guo-cheng>📊 实际采样过程</h3><pre class=language-python data-lang=python style=background:#2b303b;color:#c0c5ce><code class=language-python data-lang=python><span style=color:#65737e># 简化版 FLUX 采样代码
-</span><span style=color:#b48ead>def </span><span style=color:#8fa1b3>flux_generate</span><span>(</span><span style=color:#bf616a>prompt</span><span>, </span><span style=color:#bf616a>num_steps</span><span>=</span><span style=color:#d08770>28</span><span>):
-</span><span>    </span><span style=color:#65737e># 1. 编码文字提示
-</span><span>    text_embeds = </span><span style=color:#bf616a>encode_prompt</span><span>(prompt)  </span><span style=color:#65737e># "一只橙色的猫"
-</span><span>    
-</span><span>    </span><span style=color:#65737e># 2. 从纯噪声开始
-</span><span>    x = </span><span style=color:#bf616a>random_noise</span><span>(</span><span style=color:#bf616a>shape</span><span>=(</span><span style=color:#d08770>1</span><span>, </span><span style=color:#d08770>16</span><span>, </span><span style=color:#d08770>128</span><span>, </span><span style=color:#d08770>96</span><span>))  </span><span style=color:#65737e># 随机噪声
-</span><span>    
-</span><span>    </span><span style=color:#65737e># 3. 逐步去噪
-</span><span>    </span><span style=color:#b48ead>for </span><span>i </span><span style=color:#b48ead>in </span><span style=color:#96b5b4>range</span><span>(num_steps):
-</span><span>        t = </span><span style=color:#d08770>1.0 </span><span>- i / num_steps  </span><span style=color:#65737e># 时间从 1 到 0
-</span><span>        
-</span><span>        </span><span style=color:#65737e># 模型预测：当前应该往哪个方向走
-</span><span>        velocity = </span><span style=color:#bf616a>model</span><span>(x, t, text_embeds)
-</span><span>        
-</span><span>        </span><span style=color:#65737e># 往目标方向走一小步
-</span><span>        x = x + velocity * (</span><span style=color:#d08770>1 </span><span>/ num_steps)
-</span><span>    
-</span><span>    </span><span style=color:#65737e># 4. 解码成图片
-</span><span>    image = </span><span style=color:#bf616a>vae_decode</span><span>(x)
-</span><span>    </span><span style=color:#b48ead>return </span><span>image
-</span></code></pre><h3 id=rocket-guidance-scale-yin-dao-qiang-du>🚀 Guidance Scale（引导强度）</h3><h5 id=lei-bi-ting-hua-cheng-du>类比：听话程度</h5><pre style=background:#2b303b;color:#c0c5ce><code><span>guidance_scale = 1.0  → 画家自由发挥，可能跑偏
-</span><span>guidance_scale = 3.5  → 画家大致按你说的画（推荐）
-</span><span>guidance_scale = 7.5  → 画家严格按你说的画
-</span><span>guidance_scale = 15+  → 画家太紧张，画崩了
-</span></code></pre><p><strong>原理（Classifier-Free Guidance）：</strong><pre style=background:#2b303b;color:#c0c5ce><code><span>最终结果 = 无条件结果 + scale × (有条件结果 - 无条件结果)
-</span><span>
-</span><span>翻译：
-</span><span>最终结果 = 画家想画的 + scale × (你想要的 - 画家想画的)
-</span></code></pre><hr><h2 id=flux-的训练>FLUX 的训练</h2><h3 id=mortar-board-xun-lian-jiao-ai-hua-hua>🎓 训练 = 教 AI 画画</h3><h4 id=lei-bi-mei-shu-pei-xun-ban>类比：美术培训班</h4><pre style=background:#2b303b;color:#c0c5ce><code><span>┌─────────────────────────────────────────────────────────────┐
-</span><span>│                     FLUX 训练过程                           │
-</span><span>├─────────────────────────────────────────────────────────────┤
-</span><span>│                                                              │
-</span><span>│  教材准备（数据集）：                                        │
-</span><span>│  ├── 收集大量 图片 + 描述 配对                               │
-</span><span>│  ├── 例如：[猫的图片] + "一只橙色的猫坐在沙发上"             │
-</span><span>│  └── 越多越好，越多样越好                                    │
-</span><span>│                                                              │
-</span><span>│  上课过程（每一步训练）：                                     │
-</span><span>│  ├── 1. 拿一张图片，加上随机噪声（模拟弄脏）                 │
-</span><span>│  ├── 2. 给 AI 看弄脏的图片 + 文字描述                        │
-</span><span>│  ├── 3. 让 AI 猜：要怎么去掉噪声？                           │
-</span><span>│  ├── 4. 对比 AI 的猜测和正确答案                             │
-</span><span>│  └── 5. AI 根据错误调整自己（反向传播）                      │
-</span><span>│                                                              │
-</span><span>│  毕业标准：                                                   │
-</span><span>│  └── AI 能准确预测如何从噪声恢复图片                         │
-</span><span>│                                                              │
-</span><span>└─────────────────────────────────────────────────────────────┘
-</span></code></pre><h3 id=chart-with-downwards-trend-xun-lian-de-he-xin-gong-shi>📉 训练的核心公式</h3><pre style=background:#2b303b;color:#c0c5ce><code><span>损失 = ||预测的速度 - 真实的速度||²
-</span><span>
-</span><span>真实速度 = 噪声 - 原图（方向：从原图到噪声）
-</span><span>预测速度 = AI 猜的方向
-</span><span>
-</span><span>目标：让 AI 猜得越来越准
-</span></code></pre><h3 id=dart-lora-xun-lian-qing-liang-wei-diao>🎯 LoRA 训练（轻量微调）</h3><h4 id=lei-bi-gei-hua-jia-jia-ge-wai-gua-ji-neng>类比：给画家加个"外挂技能"</h4><pre style=background:#2b303b;color:#c0c5ce><code><span>想教 FLUX 画特定风格（比如你自己的脸），有两种方法：
-</span><span>
-</span><span>方法 1：重新培训（Full Fine-tuning）
-</span><span>├── 让画家从头学画你的脸
-</span><span>├── 要学很久
-</span><span>├── 忘记之前学的东西
-</span><span>└── 成本：💰💰💰💰💰
-</span><span>
-</span><span>方法 2：加外挂（LoRA）
-</span><span>├── 画家基本功不变
-</span><span>├── 只学一个"画你的脸"的小技能
-</span><span>├── 只需要学一小会儿
-</span><span>├── 不影响之前学的
-</span><span>└── 成本：💰
-</span><span>
-</span><span>LoRA 就是这个"外挂技能"！
-</span></code></pre><p><strong>LoRA 原理（超简化版）：</strong><pre style=background:#2b303b;color:#c0c5ce><code><span>原始权重 W：画家的基本功（不动）
-</span><span>外挂 ΔW = B × A：新学的技能（很小）
-</span><span>
-</span><span>最终 = W + ΔW
-</span><span>
-</span><span>关键：ΔW 分解成两个小矩阵 B 和 A
-</span><span>原本要学 1000×1000 = 100 万个参数
-</span><span>现在只学 1000×8 + 8×1000 = 1.6 万个参数
-</span></code></pre><h3 id=wrench-lora-xun-lian-shi-zhan-ming-ling>🔧 LoRA 训练实战命令</h3><pre class=language-bash data-lang=bash style=background:#2b303b;color:#c0c5ce><code class=language-bash data-lang=bash><span style=color:#65737e># 使用 kohya-ss/sd-scripts 训练 FLUX LoRA
-</span><span style=color:#bf616a>accelerate</span><span> launch flux_train_network.py \
-</span><span style=color:#bf616a>  --pretrained_model_name_or_path</span><span>="</span><span style=color:#a3be8c>black-forest-labs/FLUX.1-dev</span><span>" \
-</span><span style=color:#bf616a>  --network_module</span><span>=networks.lora_flux \
-</span><span style=color:#bf616a>  --network_dim</span><span>=16 </span><span style=color:#96b5b4>\      </span><span style=color:#65737e># rank，越大学习能力越强
-</span><span>  </span><span style=color:#bf616a>--network_alpha</span><span>=</span><span style=color:#a3be8c>16 </span><span style=color:#96b5b4>\    </span><span style=color:#65737e># 缩放因子
-</span><span>  </span><span style=color:#bf616a>--learning_rate</span><span>=</span><span style=color:#a3be8c>1e-4 </span><span style=color:#96b5b4>\  </span><span style=color:#65737e># 学习率
-</span><span>  </span><span style=color:#bf616a>--optimizer_type</span><span>=</span><span style=color:#a3be8c>AdamW8bit </span><span>\
-</span><span>  </span><span style=color:#bf616a>--mixed_precision</span><span>=</span><span style=color:#a3be8c>bf16 </span><span>\
-</span><span>  </span><span style=color:#bf616a>--cache_latents_to_disk </span><span>\
-</span><span style=color:#bf616a>  --max_train_steps</span><span>=1000
-</span></code></pre><h3 id=bar-chart-lora-can-shu-xuan-ze-zhi-nan>📊 LoRA 参数选择指南</h3><table><thead><tr><th>用途<th>推荐 Rank<th>Alpha<th>说明<tbody><tr><td>风格迁移<td>8-16<td>rank/2 或 rank<td>轻量级<tr><td>角色/人脸<td>32-64<td>rank/2<td>需要更多细节<tr><td>复杂概念<td>64-128<td>rank/2<td>大容量<tr><td>显存受限<td>4-8<td>rank<td>最小化</table><hr><h2 id=flux-的扩展>FLUX 的扩展</h2><h3 id=electric-plug-ke-yi-jie-ru-de-wai-she>🔌 可以接入的"外设"</h3><pre style=background:#2b303b;color:#c0c5ce><code><span>┌─────────────────────────────────────────────────────────────┐
-</span><span>│                    FLUX 扩展生态                            │
-</span><span>├─────────────────────────────────────────────────────────────┤
-</span><span>│                                                              │
-</span><span>│  🎮 ControlNet（姿态/边缘控制）                              │
-</span><span>│  ├── 输入：骨架图、边缘图、深度图...                        │
-</span><span>│  ├── 输出：按照给定结构生成图片                             │
-</span><span>│  └── 类比：给画家一个草图，让他按照草图画                   │
-</span><span>│                                                              │
-</span><span>│  🖼️ IP-Adapter（图像提示）                                  │
-</span><span>│  ├── 输入：参考图片                                         │
-</span><span>│  ├── 输出：风格/内容类似的图片                              │
-</span><span>│  └── 类比：给画家看一张参考图，说"画成这种感觉"            │
-</span><span>│                                                              │
-</span><span>│  👔 Virtual Try-On（虚拟试衣）                               │
-</span><span>│  ├── 输入：人物图 + 衣服图                                  │
-</span><span>│  ├── 输出：穿上衣服的效果图                                 │
-</span><span>│  └── 类比：PS 换装，但是是 AI 自动的                        │
-</span><span>│                                                              │
-</span><span>│  🎭 LoRA（风格/角色）                                        │
-</span><span>│  ├── 输入：特定风格的训练数据                               │
-</span><span>│  ├── 输出：能画该风格的模型                                 │
-</span><span>│  └── 类比：教画家一种新画风                                 │
-</span><span>│                                                              │
-</span><span>│  📐 Inpainting（局部重绘）                                   │
-</span><span>│  ├── 输入：图片 + 遮罩                                      │
-</span><span>│  ├── 输出：遮罩区域重新生成                                 │
-</span><span>│  └── 类比：只擦掉一部分重画                                 │
-</span><span>│                                                              │
-</span><span>└─────────────────────────────────────────────────────────────┘
-</span></code></pre><h3 id=wrench-flux-bian-ti>🔧 FLUX 变体</h3><table><thead><tr><th>变体<th>特点<th>使用场景<tbody><tr><td>FLUX.1-dev<td>需要 guidance，质量高<td>追求质量<tr><td>FLUX.1-schnell<td>4 步出图，超快<td>实时应用<tr><td>FLUX.1-pro<td>商业版，API 调用<td>商业项目</table><h3 id=dart-jco-mvton-jia-gou-shi-li>🎯 JCo-MVTON 架构示例</h3><p>在我最近的虚拟试衣项目中，基于 FLUX 扩展了专门处理人物和衣服的分支：<pre style=background:#2b303b;color:#c0c5ce><code><span>┌─────────────────────────────────────────────────────────────────────┐
-</span><span>│                        JCo-MVTON Architecture                        │
-</span><span>├─────────────────────────────────────────────────────────────────────┤
-</span><span>│                                                                      │
-</span><span>│  输入:                                                               │
-</span><span>│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────────────┐    │
-</span><span>│  │  Noise   │  │  Person  │  │ Garment  │  │   Text Prompt    │    │
-</span><span>│  │ (latent) │  │(1024×768)│  │(1024×1024)│  │ (CLIP + T5-XXL) │    │
-</span><span>│  └────┬─────┘  └────┬─────┘  └────┬─────┘  └────────┬─────────┘    │
-</span><span>│       │             │             │                  │              │
-</span><span>│  ┌────▼─────────────▼─────────────▼──────────────────▼─────┐       │
-</span><span>│  │              FluxTransformer2DModel (MM-DiT)             │       │
-</span><span>│  │  ┌─────────────────────────────────────────────────────┐│       │
-</span><span>│  │  │     19× FluxTransformerBlock (Joint Attention)      ││       │
-</span><span>│  │  │  ┌───────────────────────────────────────────────┐  ││       │
-</span><span>│  │  │  │  Main Attention:  to_q, to_k, to_v            │  ││       │
-</span><span>│  │  │  │  ─────────────────────────────────────────────│  ││       │
-</span><span>│  │  │  │  Extra Branches (虚拟试衣专用):               │  ││       │
-</span><span>│  │  │  │    • extra_to_q[0]: 人物 Query    ◄── LoRA    │  ││       │
-</span><span>│  │  │  │    • extra_to_q[1]: 衣服 Query    ◄── LoRA    │  ││       │
-</span><span>│  │  │  │    • extra_to_k[0]: 人物 Key      ◄── LoRA    │  ││       │
-</span><span>│  │  │  │    • extra_to_k[1]: 衣服 Key      ◄── LoRA    │  ││       │
-</span><span>│  │  │  │    • extra_to_v[0]: 人物 Value    ◄── LoRA    │  ││       │
-</span><span>│  │  │  │    • extra_to_v[1]: 衣服 Value    ◄── LoRA    │  ││       │
-</span><span>│  │  │  └───────────────────────────────────────────────┘  ││       │
-</span><span>│  │  └─────────────────────────────────────────────────────┘│       │
-</span><span>│  └──────────────────────────┬──────────────────────────────┘       │
-</span><span>│                             ▼                                       │
-</span><span>│                       输出: 穿上衣服的人物图                         │
-</span><span>└─────────────────────────────────────────────────────────────────────┘
-</span></code></pre><p><strong>设计思路：</strong><ul><li>主干网络保持 FLUX 原有能力<li>添加额外的 Q/K/V 分支专门处理人物和衣服<li>用 LoRA 只训练这些额外分支，快速且高效<li>人物和衣服分别理解，最终完美融合</ul><hr><h2 id=总结与学习建议>总结与学习建议</h2><h3 id=books-yi-tu-kan-dong-flux>📚 一图看懂 FLUX</h3><pre style=background:#2b303b;color:#c0c5ce><code><span>┌─────────────────────────────────────────────────────────────────┐
-</span><span>│                        FLUX 速查卡                               │
-</span><span>├─────────────────────────────────────────────────────────────────┤
-</span><span>│                                                                  │
-</span><span>│  🎯 核心任务：文字 → 图片                                        │
-</span><span>│                                                                  │
-</span><span>│  🧠 核心技术：                                                   │
-</span><span>│  ├── Diffusion（扩散）：从噪声逐步恢复图片                       │
-</span><span>│  ├── Rectified Flow（整流流）：走直线，更快更稳                  │
-</span><span>│  ├── Transformer：图文双向理解，更准确                          │
-</span><span>│  └── MMDiT：多模态混合，处理多种输入                            │
-</span><span>│                                                                  │
-</span><span>│  🔧 主要组件：                                                   │
-</span><span>│  ├── VAE：压缩解压缩图片（省计算）                               │
-</span><span>│  ├── CLIP + T5：理解文字含义                                     │
-</span><span>│  └── FluxTransformer：核心推理大脑                              │
-</span><span>│                                                                  │
-</span><span>│  📊 关键参数：                                                   │
-</span><span>│  ├── Steps：20-50（越多越精细）                                  │
-</span><span>│  ├── Guidance Scale：3.5-7.5（越高越听话）                       │
-</span><span>│  ├── Resolution：1024×1024（主流）                               │
-</span><span>│  └── Precision：bf16/fp16（节省显存）                            │
-</span><span>│                                                                  │
-</span><span>│  🚀 训练方式：                                                   │
-</span><span>│  ├── Full Fine-tuning：全量微调（土豪专用）                      │
-</span><span>│  ├── LoRA：轻量微调（推荐）                                      │
-</span><span>│  └── DreamBooth：学特定主体                                      │
-</span><span>│                                                                  │
-</span><span>│  💡 扩展能力：                                                   │
-</span><span>│  ├── ControlNet → 结构控制                                       │
-</span><span>│  ├── IP-Adapter → 图像参考                                       │
-</span><span>│  ├── Inpainting → 局部重绘                                       │
-</span><span>│  └── VTON → 虚拟试衣                                             │
-</span><span>│                                                                  │
-</span><span>└─────────────────────────────────────────────────────────────────┘
-</span></code></pre><h3 id=mortar-board-xue-xi-lu-jing-jian-yi>🎓 学习路径建议</h3><table><thead><tr><th>阶段<th>目标<th>推荐行动<tbody><tr><td>入门<td>感受 FLUX 能做什么<td>玩 ComfyUI/WebUI<tr><td>进阶<td>定制自己的风格<td>学习 LoRA 训练<tr><td>深入<td>精确控制生成<td>研究 ControlNet/IP-Adapter<tr><td>专业<td>开发新应用<td>阅读源码，研究论文</table><h3 id=book-yan-shen-yue-du>📖 延伸阅读</h3><ul><li><a href=https://github.com/black-forest-labs/flux>FLUX 官方仓库</a><li><a href=https://github.com/kohya-ss/sd-scripts>kohya-ss/sd-scripts</a> - LoRA 训练工具<li><a href=https://github.com/comfyanonymous/ComfyUI>ComfyUI</a> - 可视化工作流<li>Rectified Flow 论文：<em>Flow Matching for Generative Modeling</em></ul><hr><p>希望这篇指南能帮助你建立对 FLUX 的整体理解。AI 绘画领域发展飞快，但只要掌握了这些核心概念，不管未来出现什么新模型，你都能快速上手。<p>有任何问题，欢迎在评论区讨论！🚀</div><div class=navigation></div></div><div id=giscus-container><h2>Comments</h2><div class=giscus></div></div><script data-category="Blog Comments" async crossorigin data-category-id=DIC_kwDOL45duM4CnjlZ data-emit-metadata=0 data-input-position=bottom data-lang=en data-mapping=pathname data-reactions-enabled=1 data-repo=Polly2014/polly2014.github.io data-repo-id=R_kgDOL45duA data-strict=0 data-theme=noborder_light src=https://giscus.app/client.js></script><script type=module>
-        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+<!doctype html><html lang=zh-CN><head><title>🎨 FLUX 模型完全指南：从小白到入门的深入浅出解析</title><meta content="用最通俗的类比，全面讲解 FLUX 模型的原理、架构、训练和扩展。无论你是完全的小白还是想深入理解的开发者，这篇指南都能帮你建立清晰的知识框架。" name=description><meta content="Polly, Blog, AI Blog, AI Assistant, Tutorials, Technology Blog, Baoli Wang" name=keywords><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name=viewport><meta content="text/html; charset=utf-8" http-equiv=content-type><meta content=#1a2332 name=theme-color><link href=https://baoli.wang/flux-complete-guide-for-beginners/ rel=canonical><meta content=article property=og:type><meta content=https://baoli.wang/flux-complete-guide-for-beginners/ property=og:url><meta content="🎨 FLUX 模型完全指南：从小白到入门的深入浅出解析" property=og:title><meta content="用最通俗的类比，全面讲解 FLUX 模型的原理、架构、训练和扩展。无论你是完全的小白还是想深入理解的开发者，这篇指南都能帮你建立清晰的知识框架。" property=og:description><meta content=https://baoli.wang/images/polly.png property=og:image><meta content="Polly Blog" property=og:site_name><meta content=zh_CN property=og:locale><meta content=summary_large_image name=twitter:card><meta content=https://baoli.wang/flux-complete-guide-for-beginners/ name=twitter:url><meta content="🎨 FLUX 模型完全指南：从小白到入门的深入浅出解析" name=twitter:title><meta content="用最通俗的类比，全面讲解 FLUX 模型的原理、架构、训练和扩展。无论你是完全的小白还是想深入理解的开发者，这篇指南都能帮你建立清晰的知识框架。" name=twitter:description><meta content=https://baoli.wang/images/polly.png name=twitter:image><meta content=2026-01-19T00:00:00 property=article:published_time><meta content=Polly property=article:author><meta content=FLUX property=article:tag><meta content="Diffusion Model" property=article:tag><meta content=AI绘画 property=article:tag><meta content=Transformer property=article:tag><meta content=LoRA property=article:tag><meta content=VTON property=article:tag><meta content=图像生成 property=article:tag><link rel="shortcut icon" href=https://baoli.wang/images/polly.ico type=image/x-icon><link href=https://baoli.wang/images/polly.ico rel=icon type=image/x-icon><link href=https://baoli.wang/images/polly.ico rel=apple-touch-icon><link href=/manifest.json rel=manifest><meta content=#1a2332 name=theme-color><meta content=yes name=apple-mobile-web-app-capable><meta content=black-translucent name=apple-mobile-web-app-status-bar-style><meta content=Polly name=apple-mobile-web-app-title><link href=https://baoli.wang/vendor/purecss/pure-min.css rel=stylesheet><link href=https://baoli.wang/vendor/purecss/grids-responsive-min.css rel=stylesheet><link href="https://baoli.wang/css/style_new.css?v=20260813" rel=stylesheet><link href=https://baoli.wang/css/taxonomy.css rel=stylesheet><body><svg style=display:none xmlns=http://www.w3.org/2000/svg><symbol viewbox="0 0 576 512" id=i-home><path d="M280.37 148.26L96 300.11V464a16 16 0 0016 16l112.06-.29a16 16 0 0015.92-16V368a16 16 0 0116-16h64a16 16 0 0116 16v95.64a16 16 0 0016 16.05L464 480a16 16 0 0016-16V300L296.03 148.26a12.19 12.19 0 00-15.66 0zM571.6 251.47L488 182.56V44.05a12 12 0 00-12-12h-56a12 12 0 00-12 12v72.61L318.47 43a48 48 0 00-61 0L4.34 251.47a12 12 0 00-1.6 16.9l25.5 31A12 12 0 0045.15 301l235.22-193.74a12.19 12.19 0 0115.66 0L531.4 301a12 12 0 0016.9-1.6l25.5-31a12 12 0 00-2.2-16.93z" fill=currentColor /></symbol><symbol viewbox="0 0 512 512" id=i-archive><path d="M32 448c0 17.7 14.3 32 32 32h384c17.7 0 32-14.3 32-32V160H32v288zm160-212c0-6.6 5.4-12 12-12h104c6.6 0 12 5.4 12 12v8c0 6.6-5.4 12-12 12H204c-6.6 0-12-5.4-12-12v-8zM480 32H32C14.3 32 0 46.3 0 64v48c0 8.8 7.2 16 16 16h480c8.8 0 16-7.2 16-16V64c0-17.7-14.3-32-32-32z" fill=currentColor /></symbol><symbol viewbox="0 0 512 512" id=i-folder><path d="M464 128H272l-64-64H48C21.49 64 0 85.49 0 112v288c0 26.51 21.49 48 48 48h416c26.51 0 48-21.49 48-48V176c0-26.51-21.49-48-48-48z" fill=currentColor /></symbol><symbol viewbox="0 0 576 512" id=i-folder-open><path d="M572.694 292.093L500.27 416.248A63.997 63.997 0 01444.989 448H45.025a31.999 31.999 0 01-27.153-48.862l72.424-124.155A64 64 0 01145.576 256h381.4a31.999 31.999 0 0127.153 48.862l-72.424 124.155zM465.976 192H148.024a96.022 96.022 0 00-82.577 46.738L0 349.35V112c0-26.51 21.49-48 48-48h144l64 64h208c26.51 0 48 21.49 48 48v18.613z" fill=currentColor /></symbol><symbol viewbox="0 0 384 512" id=i-file-alt><path d="M224 136V0H24C10.7 0 0 10.7 0 24v464c0 13.3 10.7 24 24 24h336c13.3 0 24-10.7 24-24V160H248c-13.2 0-24-10.8-24-24zm64 236c0 6.6-5.4 12-12 12H108c-6.6 0-12-5.4-12-12v-8c0-6.6 5.4-12 12-12h168c6.6 0 12 5.4 12 12v8zm0-64c0 6.6-5.4 12-12 12H108c-6.6 0-12-5.4-12-12v-8c0-6.6 5.4-12 12-12h168c6.6 0 12 5.4 12 12v8zm0-72v8c0 6.6-5.4 12-12 12H108c-6.6 0-12-5.4-12-12v-8c0-6.6 5.4-12 12-12h168c6.6 0 12 5.4 12 12zm96-114.1v6.1H256V0h6.1c6.4 0 12.5 2.5 17 7l97.9 98c4.5 4.5 7 10.6 7 16.9z" fill=currentColor /></symbol><symbol viewbox="0 0 384 512" id=i-file-pdf><path d="M181.9 256.1c-5-16-4.9-46.9-2-46.9 8.4 0 7.6 36.9 2 46.9zm-1.7 47.2c-7.7 20.2-17.3 43.3-28.4 62.7 18.3-7 39-17.2 62.9-21.9-12.7-9.6-24.9-23.4-34.5-40.8zM86.1 428.1c0 .8 13.2-5.4 34.9-40.2-6.7 6.3-29.1 24.5-34.9 40.2zM248 160h136v328c0 13.3-10.7 24-24 24H24c-13.3 0-24-10.7-24-24V24C0 10.7 10.7 0 24 0h200v136c0 13.2 10.8 24 24 24zm-8 171.8c-20-12.2-33.3-29-42.7-53.8 4.5-18.5 11.6-46.6 6.2-64.2-4.7-29.4-42.4-26.5-47.8-6.8-5 18.3-.4 44.1 8.1 77-11.6 27.6-28.7 64.6-40.8 85.8-.1 0-.1.1-.2.1-27.1 13.9-73.6 44.5-54.5 68 5.6 6.9 16 10 21.5 10 17.9 0 35.7-18 61.1-61.8 25.8-8.5 54.1-19.1 79-23.2 21.7 11.8 47.1 19.5 64 19.5 29.2 0 31.2-32 19.7-43.4-13.9-13.6-54.3-9.7-73.6-7.2zM377 105L279 7c-4.5-4.5-10.6-7-17-7h-6v128h128v-6.1c0-6.3-2.5-12.4-7-16.9z" fill=currentColor /></symbol><symbol viewbox="0 0 448 512" id=i-calendar-alt><path d="M0 464c0 26.5 21.5 48 48 48h352c26.5 0 48-21.5 48-48V192H0v272zm64-192c0-8.8 7.2-16 16-16h96c8.8 0 16 7.2 16 16v96c0 8.8-7.2 16-16 16H80c-8.8 0-16-7.2-16-16v-96zM400 64h-48V16c0-8.8-7.2-16-16-16h-32c-8.8 0-16 7.2-16 16v48H160V16c0-8.8-7.2-16-16-16h-32c-8.8 0-16 7.2-16 16v48H48C21.5 64 0 85.5 0 112v48h448v-48c0-26.5-21.5-48-48-48z" fill=currentColor /></symbol><symbol viewbox="0 0 448 512" id=i-calendar><path d="M12 192h424c6.6 0 12 5.4 12 12v260c0 26.5-21.5 48-48 48H48c-26.5 0-48-21.5-48-48V204c0-6.6 5.4-12 12-12zm436-44v-36c0-26.5-21.5-48-48-48h-48V12c0-6.6-5.4-12-12-12h-40c-6.6 0-12 5.4-12 12v52H160V12c0-6.6-5.4-12-12-12h-40c-6.6 0-12 5.4-12 12v52H48C21.5 64 0 85.5 0 112v36c0 6.6 5.4 12 12 12h424c6.6 0 12-5.4 12-12z" fill=currentColor /></symbol><symbol viewbox="0 0 512 512" id=i-history><path d="M504 255.531c.253 136.64-111.18 248.372-247.82 248.468-59.015.042-113.223-20.53-155.822-54.911-11.077-8.94-11.905-25.541-1.839-35.607l11.267-11.267c8.609-8.609 22.353-9.551 31.891-1.984C173.062 425.135 212.781 440 256 440c101.705 0 184-82.311 184-184 0-101.705-82.311-184-184-184-48.814 0-93.149 18.969-126.068 49.932l50.754 50.754c10.08 10.08 2.941 27.314-11.313 27.314H24c-8.837 0-16-7.163-16-16V38.627c0-14.254 17.234-21.393 27.314-11.314l49.372 49.372C129.209 34.136 189.552 8 256 8c136.81 0 247.747 110.78 248 247.531zm-180.912 78.784l9.823-12.63c8.138-10.463 6.253-25.542-4.21-33.679L288 256.349V152c0-13.255-10.745-24-24-24h-16c-13.255 0-24 10.745-24 24v135.651l65.409 50.874c10.463 8.137 25.541 6.253 33.679-4.21z" fill=currentColor /></symbol><symbol viewbox="0 0 512 512" id=i-info-circle><path d="M256 8C119.043 8 8 119.083 8 256c0 136.997 111.043 248 248 248s248-111.003 248-248C504 119.083 392.957 8 256 8zm0 110c23.196 0 42 18.804 42 42s-18.804 42-42 42-42-18.804-42-42 18.804-42 42-42zm56 254c0 6.627-5.373 12-12 12h-88c-6.627 0-12-5.373-12-12v-24c0-6.627 5.373-12 12-12h12v-64h-12c-6.627 0-12-5.373-12-12v-24c0-6.627 5.373-12 12-12h64c6.627 0 12 5.373 12 12v100h12c6.627 0 12 5.373 12 12v24z" fill=currentColor /></symbol><symbol viewbox="0 0 512 512" id=i-envelope><path d="M502.3 190.8c3.9-3.1 9.7-.2 9.7 4.7V400c0 26.5-21.5 48-48 48H48c-26.5 0-48-21.5-48-48V195.6c0-5 5.7-7.8 9.7-4.7 22.4 17.4 52.1 39.5 154.1 113.6 21.1 15.4 56.7 47.8 92.2 47.6 35.7.3 72-32.8 92.3-47.6 102-74.1 131.6-96.3 154-113.7zM256 320c23.2.4 56.6-29.2 73.4-41.4 132.7-96.8 142.8-104.2 173.4-128.7 5.8-4.5 9.2-11.5 9.2-18.9v-19c0-26.5-21.5-48-48-48H48C21.5 64 0 85.5 0 112v19c0 7.4 3.4 14.3 9.2 18.9 30.6 24.4 40.7 31.8 173.4 128.7 16.8 12.2 50.2 41.8 73.4 41.4z" fill=currentColor /></symbol><symbol viewbox="0 0 640 512" id=i-tags><path d="M497.941 225.941L286.059 14.059A48 48 0 00252.118 0H48C21.49 0 0 21.49 0 48v204.118a48 48 0 0014.059 33.941l211.882 211.882c18.744 18.745 49.136 18.746 67.882 0l204.118-204.118c18.745-18.745 18.745-49.137 0-67.882zM112 160c-26.51 0-48-21.49-48-48s21.49-48 48-48 48 21.49 48 48-21.49 48-48 48zm513.941 133.823L421.823 497.941c-18.745 18.745-49.137 18.745-67.882 0l-.36-.36L527.64 323.522c16.999-16.999 26.36-39.6 26.36-63.64s-9.362-46.641-26.36-63.64L331.397 0h48.721a48 48 0 0133.941 14.059l211.882 211.882c18.745 18.745 18.745 49.137 0 67.882z" fill=currentColor /></symbol><symbol viewbox="0 0 512 512" id=i-clock><path d="M256 8C119 8 8 119 8 256s111 248 248 248 248-111 248-248S393 8 256 8zm0 448c-110.5 0-200-89.5-200-200S145.5 56 256 56s200 89.5 200 200-89.5 200-200 200zm61.8-104.4l-84.9-61.7c-3.1-2.3-4.9-5.9-4.9-9.7V116c0-6.6 5.4-12 12-12h32c6.6 0 12 5.4 12 12v141.7l66.8 48.6c5.4 3.9 6.5 11.4 2.6 16.8L334.6 349c-3.9 5.3-11.4 6.5-16.8 2.6z" fill=currentColor /></symbol><symbol viewbox="0 0 384 512" id=i-map-marker-alt><path d="M172.268 501.67C26.97 291.031 0 269.413 0 192 0 85.961 85.961 0 192 0s192 85.961 192 192c0 77.413-26.97 99.031-172.268 309.67-9.535 13.774-29.93 13.773-39.464 0zM192 272c44.183 0 80-35.817 80-80s-35.817-80-80-80-80 35.817-80 80 35.817 80 80 80z" fill=currentColor /></symbol><symbol viewbox="0 0 512 512" id=i-external-link-alt><path d="M432 320H400a16 16 0 00-16 16V448H64V128H208a16 16 0 0016-16V80a16 16 0 00-16-16H48A48 48 0 000 112V464a48 48 0 0048 48H400a48 48 0 0048-48V336A16 16 0 00432 320zM488 0H360c-21.37 0-32.05 25.91-17 41l35.73 35.73L135 320.37a24 24 0 000 34L157.67 377a24 24 0 0034 0L435.28 133.32 471 169c15 15 41 4.5 41-17V24A24 24 0 00488 0z" fill=currentColor /></symbol><symbol viewbox="0 0 448 512" id=i-book><path d="M448 360V24c0-13.3-10.7-24-24-24H96C43 0 0 43 0 96v320c0 53 43 96 96 96h328c13.3 0 24-10.7 24-24v-16c0-7.5-3.5-14.3-8.9-18.7-4.2-15.4-4.2-59.3 0-74.7 5.4-4.3 8.9-11.1 8.9-18.6zM128 134c0-3.3 2.7-6 6-6h212c3.3 0 6 2.7 6 6v20c0 3.3-2.7 6-6 6H134c-3.3 0-6-2.7-6-6v-20zm0 64c0-3.3 2.7-6 6-6h212c3.3 0 6 2.7 6 6v20c0 3.3-2.7 6-6 6H134c-3.3 0-6-2.7-6-6v-20zm253.4 250H96c-17.7 0-32-14.3-32-32 0-17.6 14.4-32 32-32h285.4c-1.9 17.1-1.9 46.9 0 64z" fill=currentColor /></symbol><symbol viewbox="0 0 576 512" id=i-exclamation-triangle><path d="M569.517 440.013C587.975 472.007 564.806 512 527.94 512H48.054c-36.937 0-59.999-40.055-41.577-71.987L246.423 23.985c18.467-32.009 64.72-31.952 83.154 0l239.94 416.028zM288 354c-25.405 0-46 20.595-46 46s20.595 46 46 46 46-20.595 46-46-20.595-46-46-46zm-43.673-165.346l7.418 136c.347 6.364 5.609 11.346 11.982 11.346h48.546c6.373 0 11.635-4.982 11.982-11.346l7.418-136c.375-6.874-5.098-12.654-11.982-12.654h-63.383c-6.884 0-12.356 5.78-11.981 12.654z" fill=currentColor /></symbol><symbol viewbox="0 0 512 512" id=i-spinner><path d="M304 48c0 26.51-21.49 48-48 48s-48-21.49-48-48 21.49-48 48-48 48 21.49 48 48zm-48 368c-26.51 0-48 21.49-48 48s21.49 48 48 48 48-21.49 48-48-21.49-48-48-48zm208-208c-26.51 0-48 21.49-48 48s21.49 48 48 48 48-21.49 48-48-21.49-48-48-48zM96 256c0-26.51-21.49-48-48-48S0 229.49 0 256s21.49 48 48 48 48-21.49 48-48zm12.922 99.078c-26.51 0-48 21.49-48 48s21.49 48 48 48 48-21.49 48-48-21.49-48-48-48zm294.156 0c-26.51 0-48 21.49-48 48s21.49 48 48 48 48-21.49 48-48-21.49-48-48-48zM108.922 60.922c-26.51 0-48 21.49-48 48s21.49 48 48 48 48-21.49 48-48-21.49-48-48-48z" fill=currentColor /></symbol><symbol viewbox="0 0 512 512" id=i-circle-notch><path d="M288 39.056v16.659c0 10.804 7.281 20.159 17.686 23.066C383.204 100.434 440 171.518 440 256c0 101.689-82.295 184-184 184-101.689 0-184-82.295-184-184 0-84.47 56.786-155.564 134.312-177.219C216.719 75.874 224 66.517 224 55.712V39.064c0-15.709-14.834-27.153-29.124-22.735C86.318 43.857 8 141.851 8 256c0 136.997 111.043 248 248 248s248-111.003 248-248c0-114.149-78.318-212.143-186.876-239.671-14.29-4.418-29.124 7.026-29.124 22.727z" fill=currentColor /></symbol><symbol viewbox="0 0 352 512" id=i-times><path d="M242.72 256l100.07-100.07c12.28-12.28 12.28-32.19 0-44.48l-22.24-22.24c-12.28-12.28-32.19-12.28-44.48 0L176 189.28 75.93 89.21c-12.28-12.28-32.19-12.28-44.48 0L9.21 111.45c-12.28 12.28-12.28 32.19 0 44.48L109.28 256 9.21 356.07c-12.28 12.28-12.28 32.19 0 44.48l22.24 22.24c12.28 12.28 32.2 12.28 44.48 0L176 322.72l100.07 100.07c12.28 12.28 32.2 12.28 44.48 0l22.24-22.24c12.28-12.28 12.28-32.19 0-44.48L242.72 256z" fill=currentColor /></symbol><symbol viewbox="0 0 512 512" id=i-redo-alt><path d="M256.455 8c66.269.119 126.437 26.233 170.859 68.685l35.715-35.715C478.149 25.851 504 36.559 504 57.941V192c0 13.255-10.745 24-24 24H345.941c-21.382 0-32.09-25.851-16.971-40.971l41.75-41.75c-30.864-28.899-70.801-44.907-113.23-45.268-92.398-.798-170.283 73.977-169.484 169.442C88.764 348.009 162.184 424 256 424c41.127 0 79.997-14.678 110.629-41.556 4.743-4.161 11.906-3.908 16.368.553l24.16 24.16c4.783 4.783 4.548 12.578-.378 17.173C368.517 457.14 314.766 480 256 480 119.033 480 8.546 368.313 8.004 231.348 7.461 93.877 118.494 8 256.455 8z" fill=currentColor /></symbol><symbol viewbox="0 0 512 512" id=i-paper-plane><path d="M476 3.2L12.5 270.6c-18.1 10.4-15.8 35.6 2.2 43.2L121 358.4l287.3-253.2c5.5-4.9 13.3 2.6 8.6 8.3L176 407v80.5c0 23.6 28.5 32.9 42.5 15.8L282 426l124.6 52.2c14.2 6 30.4-2.9 33-18.2l72-432C515 7.8 493.3-6.8 476 3.2z" fill=currentColor /></symbol><symbol viewbox="0 0 576 512" id=i-inbox><path d="M567.938 243.908L462.25 85.374A48.003 48.003 0 00422.311 64H153.689a48 48 0 00-39.938 21.374L8.062 243.908A47.994 47.994 0 000 270.533V400c0 26.51 21.49 48 48 48h480c26.51 0 48-21.49 48-48V270.533a47.994 47.994 0 00-8.062-26.625zM162.252 128h251.497l85.333 128H376l-32 64H232l-32-64H76.918l85.334-128z" fill=currentColor /></symbol><symbol viewbox="0 0 512 512" id=i-twitter><path d="M459.37 151.716c.325 4.548.325 9.097.325 13.645 0 138.72-105.583 298.558-298.558 298.558-59.452 0-114.68-17.219-161.137-47.106 8.447.974 16.568 1.299 25.34 1.299 49.055 0 94.213-16.568 130.274-44.832-46.132-.975-84.792-31.188-98.112-72.772 6.498.974 12.995 1.624 19.818 1.624 9.421 0 18.843-1.3 27.614-3.573-48.081-9.747-84.143-51.98-84.143-102.985v-1.299c13.969 7.797 30.214 12.67 47.431 13.319-28.264-18.843-46.781-51.005-46.781-87.391 0-19.492 5.197-37.36 14.294-52.954 51.655 63.675 129.3 105.258 216.365 109.807-1.624-7.797-2.599-15.918-2.599-24.04 0-57.828 46.782-104.934 104.934-104.934 30.213 0 57.502 12.67 76.67 33.137 23.715-4.548 46.456-13.32 66.599-25.34-7.798 24.366-24.366 44.833-46.132 57.827 21.117-2.273 41.584-8.122 60.426-16.243-14.292 20.791-32.161 39.308-52.628 54.253z" fill=currentColor /></symbol><symbol viewbox="0 0 448 512" id=i-linkedin-in><path d="M100.28 448H7.4V148.9h92.88zM53.79 108.1C24.09 108.1 0 83.5 0 53.8a53.79 53.79 0 01107.58 0c0 29.7-24.1 54.3-53.79 54.3zM447.9 448h-92.68V302.4c0-34.7-.7-79.2-48.29-79.2-48.29 0-55.69 37.7-55.69 76.7V448h-92.78V148.9h89.08v40.8h1.3c12.4-23.5 42.69-48.3 87.83-48.3 94 0 111.28 61.9 111.28 142.3V448z" fill=currentColor /></symbol><symbol viewbox="0 0 496 512" id=i-github><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.8-14.9-112.8-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z" fill=currentColor /></symbol></svg><div class=menu-toggle><img alt=Menu src=https://baoli.wang/images/polly.png></div><div class=overlay></div><div class="pure-g container"><div class="sidebar pure-u-1 pure-u-md-1-5"><div class=title><a class=pure-menu-heading href=https://baoli.wang> <img class="avatar pure-img-responsive" src=https://baoli.wang/images/polly.png> </a><div class=introduction><p>Polly's Blog</div><div class=nav><ul class=nav-links><li><a href=https://baoli.wang><svg class=icon><use href=#i-home /></svg>Home</a><li><a href=https://baoli.wang/archive><svg class=icon><use href=#i-archive /></svg>Archive</a><li><a href=https://baoli.wang/category><svg class=icon><use href=#i-folder /></svg>Category</a><li><a href=https://baoli.wang/blog><svg class=icon><use href=#i-file-alt /></svg>Posts</a><li><a href=https://baoli.wang/cfp><svg class=icon><use href=#i-calendar-alt /></svg>CFP</a><li><a href=https://baoli.wang/publication><svg class=icon><use href=#i-file-pdf /></svg>Research</a><li><a href=https://baoli.wang/changelog><svg class=icon><use href=#i-history /></svg>Change Log</a><li><a href=https://baoli.wang/about><svg class=icon><use href=#i-info-circle /></svg>About Me</a></ul></div><div class=social><ul class=social-links><li><a aria-label=Email href=mailto:26716201@qq.com><svg aria-hidden=true class=icon><use href=#i-envelope /></svg></a><li><a aria-label=Twitter href=https://twitter.com/Polly__007><svg aria-hidden=true class=icon><use href=#i-twitter /></svg></a><li><a aria-label=LinkedIn href=https://www.linkedin.com/in/baoliwang><svg aria-hidden=true class=icon><use href=#i-linkedin-in /></svg></a><li><a aria-label=GitHub href=https://github.com/Polly2014><svg aria-hidden=true class=icon><use href=#i-github /></svg></a></ul></div></div></div><div class="content pure-u-1 pure-u-md-4-5"><div class=blog-post><h1>🎨 FLUX 模型完全指南：从小白到入门的深入浅出解析</h1><div style="color:#999;flex-wrap:wrap;align-items:center;gap:12px;margin:-4px 0 16px;font-size:13px;display:flex" class=post-meta><span>📅 2026-01-19</span><span>⏱ 7 min read</span><span>📝 1500 words</span><span id=view-count></span></div><div id=tts-trigger-wrap></div><div class=content><p>最近在研究虚拟试衣（Virtual Try-On）项目时，我深入学习了 FLUX 模型的方方面面。作为 2024 年 AI 绘画领域的"天花板"级模型，FLUX 的强大让我印象深刻，但网上的资料要么过于学术，要么过于零散。<p>于是我决定写这篇"小白友好"的完全指南——用大量的类比来解释复杂的概念，让你即使没有深度学习背景，也能理解 FLUX 是什么、怎么工作、如何训练和扩展。<hr><h2 id=book-mu-lu>📖 目录</h2><ol><li><a href=https://baoli.wang/flux-complete-guide-for-beginners/#flux-%E6%98%AF%E4%BB%80%E4%B9%88>FLUX 是什么？</a><li><a href=https://baoli.wang/flux-complete-guide-for-beginners/#%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81-flux>为什么需要 FLUX？</a><li><a href=https://baoli.wang/flux-complete-guide-for-beginners/#flux-%E7%9A%84%E6%A0%B8%E5%BF%83%E5%8E%9F%E7%90%86>FLUX 的核心原理</a><li><a href=https://baoli.wang/flux-complete-guide-for-beginners/#flux-%E7%9A%84%E6%9E%B6%E6%9E%84%E7%BB%84%E6%88%90>FLUX 的架构组成</a><li><a href=https://baoli.wang/flux-complete-guide-for-beginners/#flux-%E5%A6%82%E4%BD%95%E7%94%9F%E6%88%90%E5%9B%BE%E7%89%87>FLUX 如何生成图片</a><li><a href=https://baoli.wang/flux-complete-guide-for-beginners/#flux-%E7%9A%84%E8%AE%AD%E7%BB%83>FLUX 的训练</a><li><a href=https://baoli.wang/flux-complete-guide-for-beginners/#flux-%E7%9A%84%E6%89%A9%E5%B1%95>FLUX 的扩展</a><li><a href=https://baoli.wang/flux-complete-guide-for-beginners/#%E6%80%BB%E7%BB%93%E4%B8%8E%E5%AD%A6%E4%B9%A0%E5%BB%BA%E8%AE%AE>总结与学习建议</a></ol><hr><h2 id=flux-是什么>FLUX 是什么？</h2><blockquote><p><strong>一句话版本：FLUX = 一个超级聪明的"翻译机"，能把你的文字描述翻译成图片。</strong></blockquote><p>就像你对一个画家说"给我画一只穿西装的猫在开会"，FLUX 就能画出来。<h3 id=house-lei-bi-zi-dong-zuo-hua-ji-qi-ren>🏠 类比：自动作画机器人</h3><p>想象你有一个机器人画家：<ul><li>📝 你写下想要的画面（文字提示词）<li>🎨 机器人理解你的意思<li>🖼️ 机器人一笔一笔画出来</ul><p>FLUX 就是这个机器人画家，只不过它：<ul><li>画得更快（几秒钟）<li>画得更好（1024×1024 高清）<li>理解力更强（能理解复杂的描述）</ul><hr><h2 id=为什么需要-flux>为什么需要 FLUX？</h2><h3 id=scroll-ai-hui-hua-de-jin-hua-shi>📜 AI 绘画的进化史</h3><pre class=giallo style=color:#e1e4e8;background-color:#24292e><code data-lang=plain><span class=giallo-l><span>SD 1.5 (2022)   →   SDXL (2023)   →   FLUX (2024)</span></span>
+<span class=giallo-l><span>  小学生              初中生              大学生</span></span>
+<span class=giallo-l><span> 512×512           1024×1024          1024×1024+</span></span>
+<span class=giallo-l><span> 理解力一般          理解力更好          理解力超强</span></span></code></pre><h3 id=vs-flux-vs-lao-yi-dai-mo-xing>🆚 FLUX vs 老一代模型</h3><table><thead><tr><th>特性<th>SD 1.5 / SDXL<th>FLUX<tbody><tr><td>架构<td>UNet (老式设计)<td>Transformer (新式设计)<tr><td>文字理解<td>一般般<td>超级强<tr><td>图文一致性<td>经常跑偏<td>非常准确<tr><td>复杂场景<td>容易乱<td>处理得好<tr><td>文字渲染<td>基本不行<td>能写对字</table><h3 id=dart-lei-bi-cong-fan-gai-shou-ji-dao-zhi-neng-shou-ji>🎯 类比：从翻盖手机到智能手机</h3><ul><li><strong>SD 1.5</strong> = 翻盖手机（能打电话，但功能有限）<li><strong>SDXL</strong> = 早期智能手机（功能多了，但还不够聪明）<li><strong>FLUX</strong> = 最新旗舰机（聪明、快、什么都能干）</ul><hr><h2 id=flux-的核心原理>FLUX 的核心原理</h2><h3 id=jigsaw-he-xin-gai-nian-yi-kuo-san-mo-xing-diffusion>🧩 核心概念一：扩散模型（Diffusion）</h3><h4 id=lei-bi-xiu-fu-bei-po-zang-de-zhao-pian>类比：修复被泼脏的照片</h4><p>想象一下：<ol><li>你有一张漂亮的照片 📷<li>有人往上面泼了很多墨水 🖤<li>墨水越来越多，照片完全看不清了<li>现在给你一个神奇橡皮擦，一点点擦掉墨水<li>最后照片又清晰了！</ol><p><strong>这就是扩散模型的原理：</strong><pre class=giallo style=color:#e1e4e8;background-color:#24292e><code data-lang=plain><span class=giallo-l><span>正向过程（加噪声）：清晰图片 → 加噪声 → 加更多噪声 → 纯噪声（电视雪花）</span></span>
+<span class=giallo-l><span>反向过程（去噪声）：纯噪声 → 去一点噪声 → 去更多噪声 → 清晰图片</span></span></code></pre><p>FLUX 学会的就是：<strong>如何一步一步去掉噪声，"恢复"出图片。</strong><h3 id=jigsaw-he-xin-gai-nian-er-rectified-flow-zheng-liu-liu>🧩 核心概念二：Rectified Flow（整流流）</h3><h4 id=lei-bi-zou-lu-vs-zuo-huo-che>类比：走路 vs 坐火车</h4><p><strong>老方法（DDPM）= 走山路</strong><pre class=giallo style=color:#e1e4e8;background-color:#24292e><code data-lang=plain><span class=giallo-l><span>从 A 到 B，要翻山越岭，走很多弯路</span></span>
+<span class=giallo-l><span>需要 50-100 步才能到</span></span></code></pre><p><strong>FLUX 的方法（Rectified Flow）= 坐高铁</strong><pre class=giallo style=color:#e1e4e8;background-color:#24292e><code data-lang=plain><span class=giallo-l><span>从 A 到 B，走直线！</span></span>
+<span class=giallo-l><span>只需要 20-30 步就能到</span></span></code></pre><pre class=giallo style=color:#e1e4e8;background-color:#24292e><code data-lang=plain><span class=giallo-l><span>老方法:  起点 ~~~曲曲折折~~~ 终点</span></span>
+<span class=giallo-l><span>FLUX:    起点 ————直线———— 终点</span></span></code></pre><p><strong>公式（其实很简单）：</strong><pre class=giallo style=color:#e1e4e8;background-color:#24292e><code data-lang=plain><span class=giallo-l><span>位置 = 起点 × (1-t) + 终点 × t</span></span>
+<span class=giallo-l></span>
+<span class=giallo-l><span>t=0 时：100% 起点，0% 终点 → 在起点</span></span>
+<span class=giallo-l><span>t=0.5 时：50% 起点，50% 终点 → 在中间</span></span>
+<span class=giallo-l><span>t=1 时：0% 起点，100% 终点 → 在终点</span></span></code></pre><h3 id=jigsaw-he-xin-gai-nian-san-transformer>🧩 核心概念三：Transformer</h3><h4 id=lei-bi-chao-ji-fan-yi-guan>类比：超级翻译官</h4><p>想象一个会议室里有两种人：<ul><li>📝 文字专家（理解你的描述）<li>🎨 图像专家（负责画画）</ul><p><strong>普通翻译官（UNet 架构）：</strong><pre class=giallo style=color:#e1e4e8;background-color:#24292e><code data-lang=plain><span class=giallo-l><span>文字专家告诉图像专家要画什么</span></span>
+<span class=giallo-l><span>→ 单向沟通，图像专家只能听</span></span>
+<span class=giallo-l><span>→ 容易理解偏差</span></span></code></pre><p><strong>超级翻译官（FLUX 的 Transformer）：</strong><pre class=giallo style=color:#e1e4e8;background-color:#24292e><code data-lang=plain><span class=giallo-l><span>文字专家和图像专家坐在一起</span></span>
+<span class=giallo-l><span>→ 你一言我一语，互相讨论</span></span>
+<span class=giallo-l><span>→ "你说的猫是什么颜色？" "橙色的！"</span></span>
+<span class=giallo-l><span>→ "西装是什么款式？" "三件套！"</span></span>
+<span class=giallo-l><span>→ 双向沟通，理解更准确</span></span></code></pre><p>这就是 FLUX 使用的 <strong>MMDiT（多模态扩散 Transformer）</strong> 的核心思想！<hr><h2 id=flux-的架构组成>FLUX 的架构组成</h2><h3 id=construction-site-zheng-ti-jia-gou-tu>🏗️ 整体架构图</h3><pre class=giallo style=color:#e1e4e8;background-color:#24292e><code data-lang=plain><span class=giallo-l><span>┌─────────────────────────────────────────────────────────────────┐</span></span>
+<span class=giallo-l><span>│                        FLUX 整体流程                             │</span></span>
+<span class=giallo-l><span>├─────────────────────────────────────────────────────────────────┤</span></span>
+<span class=giallo-l><span>│                                                                  │</span></span>
+<span class=giallo-l><span>│   输入层                                                         │</span></span>
+<span class=giallo-l><span>│   ┌─────────────┐   ┌─────────────┐   ┌─────────────────────┐   │</span></span>
+<span class=giallo-l><span>│   │   噪声      │   │    图片     │   │    文字提示词        │   │</span></span>
+<span class=giallo-l><span>│   │  (随机的)   │   │ (如果有的话) │   │ "一只橙色的猫..."   │   │</span></span>
+<span class=giallo-l><span>│   └──────┬──────┘   └──────┬──────┘   └──────────┬──────────┘   │</span></span>
+<span class=giallo-l><span>│          │                 │                      │              │</span></span>
+<span class=giallo-l><span>│          │                 ▼                      ▼              │</span></span>
+<span class=giallo-l><span>│          │          ┌──────────────┐    ┌─────────────────────┐ │</span></span>
+<span class=giallo-l><span>│          │          │     VAE      │    │    文字编码器        │ │</span></span>
+<span class=giallo-l><span>│          │          │   (压缩机)   │    │   CLIP + T5-XXL     │ │</span></span>
+<span class=giallo-l><span>│          │          └──────┬───────┘    └──────────┬──────────┘ │</span></span>
+<span class=giallo-l><span>│          │                 │                       │             │</span></span>
+<span class=giallo-l><span>│          ▼                 ▼                       ▼             │</span></span>
+<span class=giallo-l><span>│   ┌──────────────────────────────────────────────────────────┐  │</span></span>
+<span class=giallo-l><span>│   │            🧠 FluxTransformer2DModel（大脑）              │  │</span></span>
+<span class=giallo-l><span>│   │                                                           │  │</span></span>
+<span class=giallo-l><span>│   │   ┌─────────────────────────────────────────────────┐    │  │</span></span>
+<span class=giallo-l><span>│   │   │   19 个 FluxTransformerBlock（双流注意力块）      │    │  │</span></span>
+<span class=giallo-l><span>│   │   │   文字和图像一起讨论，互相理解                     │    │  │</span></span>
+<span class=giallo-l><span>│   │   └─────────────────────────────────────────────────┘    │  │</span></span>
+<span class=giallo-l><span>│   │                          ↓                                │  │</span></span>
+<span class=giallo-l><span>│   │   ┌─────────────────────────────────────────────────┐    │  │</span></span>
+<span class=giallo-l><span>│   │   │   38 个 FluxSingleTransformerBlock（单流块）     │    │  │</span></span>
+<span class=giallo-l><span>│   │   │   把讨论结果整合，准备输出                        │    │  │</span></span>
+<span class=giallo-l><span>│   │   └─────────────────────────────────────────────────┘    │  │</span></span>
+<span class=giallo-l><span>│   └──────────────────────────┬───────────────────────────────┘  │</span></span>
+<span class=giallo-l><span>│                              │                                   │</span></span>
+<span class=giallo-l><span>│                              ▼                                   │</span></span>
+<span class=giallo-l><span>│                       ┌──────────────┐                           │</span></span>
+<span class=giallo-l><span>│                       │     VAE      │                           │</span></span>
+<span class=giallo-l><span>│                       │  (解压缩机)   │                          │</span></span>
+<span class=giallo-l><span>│                       └──────┬───────┘                           │</span></span>
+<span class=giallo-l><span>│                              │                                   │</span></span>
+<span class=giallo-l><span>│                              ▼                                   │</span></span>
+<span class=giallo-l><span>│                       ┌──────────────┐                           │</span></span>
+<span class=giallo-l><span>│                       │   输出图片    │                          │</span></span>
+<span class=giallo-l><span>│                       │  1024×768    │                           │</span></span>
+<span class=giallo-l><span>│                       └──────────────┘                           │</span></span>
+<span class=giallo-l><span>└─────────────────────────────────────────────────────────────────┘</span></span></code></pre><h3 id=wrench-zu-jian-xiang-jie>🔧 组件详解</h3><h4 id=1-vae-bian-fen-zi-bian-ma-qi-ya-suo-jie-ya-suo-ji>1️⃣ VAE（变分自编码器）—— 压缩/解压缩机</h4><h5 id=lei-bi-tu-pian-de-zip-ya-suo>类比：图片的"ZIP 压缩"</h5><pre class=giallo style=color:#e1e4e8;background-color:#24292e><code data-lang=plain><span class=giallo-l><span>原始图片：1024×768×3 = 236 万个数字（太大了！）</span></span>
+<span class=giallo-l><span>        ↓ VAE 编码（压缩）</span></span>
+<span class=giallo-l><span>压缩版本：128×96×16 = 19.6 万个数字（只有原来的 1/12！）</span></span>
+<span class=giallo-l><span>        ↓ VAE 解码（解压缩）</span></span>
+<span class=giallo-l><span>恢复图片：1024×768×3 = 又变回高清图片</span></span></code></pre><p><strong>为什么要压缩？</strong><ul><li>直接处理高清图片 → 计算量爆炸 💥<li>压缩后处理 → 计算量大大减少 ✨<li>最后再解压缩回来 → 完美！</ul><h4 id=2-wen-zi-bian-ma-qi-fan-yi-guan>2️⃣ 文字编码器 —— 翻译官</h4><p>FLUX 使用<strong>两个</strong>翻译官：<pre class=giallo style=color:#e1e4e8;background-color:#24292e><code data-lang=plain><span class=giallo-l><span>┌─────────────────────────────────────────────────────────────┐</span></span>
+<span class=giallo-l><span>│                    文字编码器团队                            │</span></span>
+<span class=giallo-l><span>├─────────────────────────────────────────────────────────────┤</span></span>
+<span class=giallo-l><span>│                                                              │</span></span>
+<span class=giallo-l><span>│  CLIP-L（快速翻译官）                                        │</span></span>
+<span class=giallo-l><span>│  ├── 特点：速度快，抓大意                                    │</span></span>
+<span class=giallo-l><span>│  ├── 输出：77 个词 × 768 维                                  │</span></span>
+<span class=giallo-l><span>│  └── 类比：看一眼就知道大概意思                              │</span></span>
+<span class=giallo-l><span>│                                                              │</span></span>
+<span class=giallo-l><span>│  T5-XXL（深度翻译官）                                        │</span></span>
+<span class=giallo-l><span>│  ├── 特点：超级详细，理解深                                  │</span></span>
+<span class=giallo-l><span>│  ├── 输出：512 个词 × 4096 维                                │</span></span>
+<span class=giallo-l><span>│  ├── 参数：110 亿个！                                        │</span></span>
+<span class=giallo-l><span>│  └── 类比：逐字逐句分析，理解所有细节                        │</span></span>
+<span class=giallo-l><span>│                                                              │</span></span>
+<span class=giallo-l><span>│  两个翻译官配合 = 既快又准！                                  │</span></span>
+<span class=giallo-l><span>└─────────────────────────────────────────────────────────────┘</span></span></code></pre><h4 id=3-fluxtransformer2dmodel-he-xin-da-nao>3️⃣ FluxTransformer2DModel —— 核心大脑</h4><h5 id=lei-bi-chao-ji-hui-yi-shi>类比：超级会议室</h5><pre class=giallo style=color:#e1e4e8;background-color:#24292e><code data-lang=plain><span class=giallo-l><span>想象一个大型会议室，有两组人：</span></span>
+<span class=giallo-l><span>- 🖼️ 图像组（把图片切成小块，每块派一个代表）</span></span>
+<span class=giallo-l><span>- 📝 文字组（每个词派一个代表）</span></span>
+<span class=giallo-l></span>
+<span class=giallo-l><span>会议过程（19 轮 FluxTransformerBlock）：</span></span>
+<span class=giallo-l><span>┌──────────────────────────────────────────────────────────┐</span></span>
+<span class=giallo-l><span>│ 第 1 轮会议                                               │</span></span>
+<span class=giallo-l><span>│ ├── 图像组内部讨论："我负责左上角，你负责右下角"          │</span></span>
+<span class=giallo-l><span>│ ├── 文字组内部讨论："'橙色'和'猫'要配合好"               │</span></span>
+<span class=giallo-l><span>│ └── 跨组讨论："文字组说要橙色，图像组，你们听到了吗？"    │</span></span>
+<span class=giallo-l><span>│                                                           │</span></span>
+<span class=giallo-l><span>│ 第 2 轮会议...                                            │</span></span>
+<span class=giallo-l><span>│ ...                                                       │</span></span>
+<span class=giallo-l><span>│ 第 19 轮会议：大家达成共识！                              │</span></span>
+<span class=giallo-l><span>└──────────────────────────────────────────────────────────┘</span></span>
+<span class=giallo-l></span>
+<span class=giallo-l><span>后续工作（38 轮 FluxSingleTransformerBlock）：</span></span>
+<span class=giallo-l><span>┌──────────────────────────────────────────────────────────┐</span></span>
+<span class=giallo-l><span>│ 把会议结论整理成最终方案                                  │</span></span>
+<span class=giallo-l><span>│ 图像组开始按照共识画画                                    │</span></span>
+<span class=giallo-l><span>└──────────────────────────────────────────────────────────┘</span></span></code></pre><h4 id=4-attention-zhu-yi-li-ji-zhi-hui-yi-zhong-de-ju-shou-fa-yan>4️⃣ Attention（注意力机制）—— 会议中的"举手发言"</h4><h5 id=lei-bi-ke-tang-shang-ju-shou-hui-da-wen-ti>类比：课堂上举手回答问题</h5><pre class=giallo style=color:#e1e4e8;background-color:#24292e><code data-lang=plain><span class=giallo-l><span>Q (Query) = 问题："谁和'橙色'最相关？"</span></span>
+<span class=giallo-l><span>K (Key)   = 标签：每个人举着自己的标签（"我是猫"、"我是背景"...）</span></span>
+<span class=giallo-l><span>V (Value) = 答案：每个人的具体内容</span></span>
+<span class=giallo-l></span>
+<span class=giallo-l><span>过程：</span></span>
+<span class=giallo-l><span>1. 提问（Query）</span></span>
+<span class=giallo-l><span>2. 看谁的标签（Key）和问题最匹配</span></span>
+<span class=giallo-l><span>3. 让匹配的人回答（Value）</span></span>
+<span class=giallo-l><span>4. 综合所有答案</span></span></code></pre><p>在 FLUX 中：<ul><li><strong>Self-Attention</strong>：图像小块之间互相问答<li><strong>Cross-Attention</strong>：图像问文字，文字问图像</ul><hr><h2 id=flux-如何生成图片>FLUX 如何生成图片</h2><h3 id=birthday-lei-bi-cong-mian-fen-dao-dan-gao>🎂 类比：从面粉到蛋糕</h3><pre class=giallo style=color:#e1e4e8;background-color:#24292e><code data-lang=plain><span class=giallo-l><span>生成图片 ≈ 做蛋糕</span></span>
+<span class=giallo-l></span>
+<span class=giallo-l><span>步骤 1：准备原料</span></span>
+<span class=giallo-l><span>├── 噪声（纯随机）= 一堆面粉</span></span>
+<span class=giallo-l><span>├── 文字提示 = 蛋糕设计图</span></span>
+<span class=giallo-l><span>└── 时间步 = 当前做到第几步</span></span>
+<span class=giallo-l></span>
+<span class=giallo-l><span>步骤 2：逐步加工（去噪过程）</span></span>
+<span class=giallo-l><span>├── t=1.0：纯面粉（纯噪声）</span></span>
+<span class=giallo-l><span>├── t=0.8：开始有形状了</span></span>
+<span class=giallo-l><span>├── t=0.5：能看出是蛋糕了</span></span>
+<span class=giallo-l><span>├── t=0.2：细节出来了</span></span>
+<span class=giallo-l><span>└── t=0.0：完美的蛋糕！（清晰图片）</span></span></code></pre><h3 id=bar-chart-shi-ji-cai-yang-guo-cheng>📊 实际采样过程</h3><pre class=giallo style=color:#e1e4e8;background-color:#24292e><code data-lang=python><span class=giallo-l><span style=color:#6a737d># 简化版 FLUX 采样代码</span></span>
+<span class=giallo-l><span style=color:#f97583>def</span><span style=color:#b392f0> flux_generate</span><span>(prompt, num_steps</span><span style=color:#f97583>=</span><span style=color:#79b8ff>28</span><span>):</span></span>
+<span class=giallo-l><span style=color:#6a737d>    # 1. 编码文字提示</span></span>
+<span class=giallo-l><span>    text_embeds</span><span style=color:#f97583> =</span><span> encode_prompt(prompt)</span><span style=color:#6a737d>  # "一只橙色的猫"</span></span>
+<span class=giallo-l><span>    </span></span>
+<span class=giallo-l><span style=color:#6a737d>    # 2. 从纯噪声开始</span></span>
+<span class=giallo-l><span>    x</span><span style=color:#f97583> =</span><span> random_noise(</span><span style=color:#ffab70>shape</span><span style=color:#f97583>=</span><span>(</span><span style=color:#79b8ff>1</span><span>,</span><span style=color:#79b8ff> 16</span><span>,</span><span style=color:#79b8ff> 128</span><span>,</span><span style=color:#79b8ff> 96</span><span>))</span><span style=color:#6a737d>  # 随机噪声</span></span>
+<span class=giallo-l><span>    </span></span>
+<span class=giallo-l><span style=color:#6a737d>    # 3. 逐步去噪</span></span>
+<span class=giallo-l><span style=color:#f97583>    for</span><span> i</span><span style=color:#f97583> in</span><span style=color:#79b8ff> range</span><span>(num_steps):</span></span>
+<span class=giallo-l><span>        t</span><span style=color:#f97583> =</span><span style=color:#79b8ff> 1.0</span><span style=color:#f97583> -</span><span> i</span><span style=color:#f97583> /</span><span> num_steps</span><span style=color:#6a737d>  # 时间从 1 到 0</span></span>
+<span class=giallo-l><span>        </span></span>
+<span class=giallo-l><span style=color:#6a737d>        # 模型预测：当前应该往哪个方向走</span></span>
+<span class=giallo-l><span>        velocity</span><span style=color:#f97583> =</span><span> model(x, t, text_embeds)</span></span>
+<span class=giallo-l><span>        </span></span>
+<span class=giallo-l><span style=color:#6a737d>        # 往目标方向走一小步</span></span>
+<span class=giallo-l><span>        x</span><span style=color:#f97583> =</span><span> x</span><span style=color:#f97583> +</span><span> velocity</span><span style=color:#f97583> *</span><span> (</span><span style=color:#79b8ff>1</span><span style=color:#f97583> /</span><span> num_steps)</span></span>
+<span class=giallo-l><span>    </span></span>
+<span class=giallo-l><span style=color:#6a737d>    # 4. 解码成图片</span></span>
+<span class=giallo-l><span>    image</span><span style=color:#f97583> =</span><span> vae_decode(x)</span></span>
+<span class=giallo-l><span style=color:#f97583>    return</span><span> image</span></span></code></pre><h3 id=rocket-guidance-scale-yin-dao-qiang-du>🚀 Guidance Scale（引导强度）</h3><h5 id=lei-bi-ting-hua-cheng-du>类比：听话程度</h5><pre class=giallo style=color:#e1e4e8;background-color:#24292e><code data-lang=plain><span class=giallo-l><span>guidance_scale = 1.0  → 画家自由发挥，可能跑偏</span></span>
+<span class=giallo-l><span>guidance_scale = 3.5  → 画家大致按你说的画（推荐）</span></span>
+<span class=giallo-l><span>guidance_scale = 7.5  → 画家严格按你说的画</span></span>
+<span class=giallo-l><span>guidance_scale = 15+  → 画家太紧张，画崩了</span></span></code></pre><p><strong>原理（Classifier-Free Guidance）：</strong><pre class=giallo style=color:#e1e4e8;background-color:#24292e><code data-lang=plain><span class=giallo-l><span>最终结果 = 无条件结果 + scale × (有条件结果 - 无条件结果)</span></span>
+<span class=giallo-l></span>
+<span class=giallo-l><span>翻译：</span></span>
+<span class=giallo-l><span>最终结果 = 画家想画的 + scale × (你想要的 - 画家想画的)</span></span></code></pre><hr><h2 id=flux-的训练>FLUX 的训练</h2><h3 id=mortar-board-xun-lian-jiao-ai-hua-hua>🎓 训练 = 教 AI 画画</h3><h4 id=lei-bi-mei-shu-pei-xun-ban>类比：美术培训班</h4><pre class=giallo style=color:#e1e4e8;background-color:#24292e><code data-lang=plain><span class=giallo-l><span>┌─────────────────────────────────────────────────────────────┐</span></span>
+<span class=giallo-l><span>│                     FLUX 训练过程                           │</span></span>
+<span class=giallo-l><span>├─────────────────────────────────────────────────────────────┤</span></span>
+<span class=giallo-l><span>│                                                              │</span></span>
+<span class=giallo-l><span>│  教材准备（数据集）：                                        │</span></span>
+<span class=giallo-l><span>│  ├── 收集大量 图片 + 描述 配对                               │</span></span>
+<span class=giallo-l><span>│  ├── 例如：[猫的图片] + "一只橙色的猫坐在沙发上"             │</span></span>
+<span class=giallo-l><span>│  └── 越多越好，越多样越好                                    │</span></span>
+<span class=giallo-l><span>│                                                              │</span></span>
+<span class=giallo-l><span>│  上课过程（每一步训练）：                                     │</span></span>
+<span class=giallo-l><span>│  ├── 1. 拿一张图片，加上随机噪声（模拟弄脏）                 │</span></span>
+<span class=giallo-l><span>│  ├── 2. 给 AI 看弄脏的图片 + 文字描述                        │</span></span>
+<span class=giallo-l><span>│  ├── 3. 让 AI 猜：要怎么去掉噪声？                           │</span></span>
+<span class=giallo-l><span>│  ├── 4. 对比 AI 的猜测和正确答案                             │</span></span>
+<span class=giallo-l><span>│  └── 5. AI 根据错误调整自己（反向传播）                      │</span></span>
+<span class=giallo-l><span>│                                                              │</span></span>
+<span class=giallo-l><span>│  毕业标准：                                                   │</span></span>
+<span class=giallo-l><span>│  └── AI 能准确预测如何从噪声恢复图片                         │</span></span>
+<span class=giallo-l><span>│                                                              │</span></span>
+<span class=giallo-l><span>└─────────────────────────────────────────────────────────────┘</span></span></code></pre><h3 id=chart-with-downwards-trend-xun-lian-de-he-xin-gong-shi>📉 训练的核心公式</h3><pre class=giallo style=color:#e1e4e8;background-color:#24292e><code data-lang=plain><span class=giallo-l><span>损失 = ||预测的速度 - 真实的速度||²</span></span>
+<span class=giallo-l></span>
+<span class=giallo-l><span>真实速度 = 噪声 - 原图（方向：从原图到噪声）</span></span>
+<span class=giallo-l><span>预测速度 = AI 猜的方向</span></span>
+<span class=giallo-l></span>
+<span class=giallo-l><span>目标：让 AI 猜得越来越准</span></span></code></pre><h3 id=dart-lora-xun-lian-qing-liang-wei-diao>🎯 LoRA 训练（轻量微调）</h3><h4 id=lei-bi-gei-hua-jia-jia-ge-wai-gua-ji-neng>类比：给画家加个"外挂技能"</h4><pre class=giallo style=color:#e1e4e8;background-color:#24292e><code data-lang=plain><span class=giallo-l><span>想教 FLUX 画特定风格（比如你自己的脸），有两种方法：</span></span>
+<span class=giallo-l></span>
+<span class=giallo-l><span>方法 1：重新培训（Full Fine-tuning）</span></span>
+<span class=giallo-l><span>├── 让画家从头学画你的脸</span></span>
+<span class=giallo-l><span>├── 要学很久</span></span>
+<span class=giallo-l><span>├── 忘记之前学的东西</span></span>
+<span class=giallo-l><span>└── 成本：💰💰💰💰💰</span></span>
+<span class=giallo-l></span>
+<span class=giallo-l><span>方法 2：加外挂（LoRA）</span></span>
+<span class=giallo-l><span>├── 画家基本功不变</span></span>
+<span class=giallo-l><span>├── 只学一个"画你的脸"的小技能</span></span>
+<span class=giallo-l><span>├── 只需要学一小会儿</span></span>
+<span class=giallo-l><span>├── 不影响之前学的</span></span>
+<span class=giallo-l><span>└── 成本：💰</span></span>
+<span class=giallo-l></span>
+<span class=giallo-l><span>LoRA 就是这个"外挂技能"！</span></span></code></pre><p><strong>LoRA 原理（超简化版）：</strong><pre class=giallo style=color:#e1e4e8;background-color:#24292e><code data-lang=plain><span class=giallo-l><span>原始权重 W：画家的基本功（不动）</span></span>
+<span class=giallo-l><span>外挂 ΔW = B × A：新学的技能（很小）</span></span>
+<span class=giallo-l></span>
+<span class=giallo-l><span>最终 = W + ΔW</span></span>
+<span class=giallo-l></span>
+<span class=giallo-l><span>关键：ΔW 分解成两个小矩阵 B 和 A</span></span>
+<span class=giallo-l><span>原本要学 1000×1000 = 100 万个参数</span></span>
+<span class=giallo-l><span>现在只学 1000×8 + 8×1000 = 1.6 万个参数</span></span></code></pre><h3 id=wrench-lora-xun-lian-shi-zhan-ming-ling>🔧 LoRA 训练实战命令</h3><pre class=giallo style=color:#e1e4e8;background-color:#24292e><code data-lang=shellscript><span class=giallo-l><span style=color:#6a737d># 使用 kohya-ss/sd-scripts 训练 FLUX LoRA</span></span>
+<span class=giallo-l><span style=color:#b392f0>accelerate</span><span style=color:#9ecbff> launch flux_train_network.py</span><span style=color:#79b8ff> \</span></span>
+<span class=giallo-l><span style=color:#79b8ff>  --pretrained_model_name_or_path=</span><span style=color:#9ecbff>"black-forest-labs/FLUX.1-dev"</span><span style=color:#79b8ff> \</span></span>
+<span class=giallo-l><span style=color:#79b8ff>  --network_module=networks.lora_flux \</span></span>
+<span class=giallo-l><span style=color:#79b8ff>  --network_dim=16 \ </span><span style=color:#6a737d>     # rank，越大学习能力越强</span></span>
+<span class=giallo-l><span>  --network_alpha</span><span style=color:#f97583>=</span><span style=color:#9ecbff>16</span><span style=color:#79b8ff> \ </span><span style=color:#6a737d>   # 缩放因子</span></span>
+<span class=giallo-l><span>  --learning_rate</span><span style=color:#f97583>=</span><span style=color:#9ecbff>1e-4</span><span style=color:#79b8ff> \ </span><span style=color:#6a737d> # 学习率</span></span>
+<span class=giallo-l><span>  --optimizer_type</span><span style=color:#f97583>=</span><span style=color:#9ecbff>AdamW8bit</span><span style=color:#b392f0> \</span></span>
+<span class=giallo-l><span style=color:#79b8ff>  --mixed_precision=bf16 \</span></span>
+<span class=giallo-l><span style=color:#79b8ff>  --cache_latents_to_disk \</span></span>
+<span class=giallo-l><span style=color:#79b8ff>  --max_train_steps=1000</span></span></code></pre><h3 id=bar-chart-lora-can-shu-xuan-ze-zhi-nan>📊 LoRA 参数选择指南</h3><table><thead><tr><th>用途<th>推荐 Rank<th>Alpha<th>说明<tbody><tr><td>风格迁移<td>8-16<td>rank/2 或 rank<td>轻量级<tr><td>角色/人脸<td>32-64<td>rank/2<td>需要更多细节<tr><td>复杂概念<td>64-128<td>rank/2<td>大容量<tr><td>显存受限<td>4-8<td>rank<td>最小化</table><hr><h2 id=flux-的扩展>FLUX 的扩展</h2><h3 id=electric-plug-ke-yi-jie-ru-de-wai-she>🔌 可以接入的"外设"</h3><pre class=giallo style=color:#e1e4e8;background-color:#24292e><code data-lang=plain><span class=giallo-l><span>┌─────────────────────────────────────────────────────────────┐</span></span>
+<span class=giallo-l><span>│                    FLUX 扩展生态                            │</span></span>
+<span class=giallo-l><span>├─────────────────────────────────────────────────────────────┤</span></span>
+<span class=giallo-l><span>│                                                              │</span></span>
+<span class=giallo-l><span>│  🎮 ControlNet（姿态/边缘控制）                              │</span></span>
+<span class=giallo-l><span>│  ├── 输入：骨架图、边缘图、深度图...                        │</span></span>
+<span class=giallo-l><span>│  ├── 输出：按照给定结构生成图片                             │</span></span>
+<span class=giallo-l><span>│  └── 类比：给画家一个草图，让他按照草图画                   │</span></span>
+<span class=giallo-l><span>│                                                              │</span></span>
+<span class=giallo-l><span>│  🖼️ IP-Adapter（图像提示）                                  │</span></span>
+<span class=giallo-l><span>│  ├── 输入：参考图片                                         │</span></span>
+<span class=giallo-l><span>│  ├── 输出：风格/内容类似的图片                              │</span></span>
+<span class=giallo-l><span>│  └── 类比：给画家看一张参考图，说"画成这种感觉"            │</span></span>
+<span class=giallo-l><span>│                                                              │</span></span>
+<span class=giallo-l><span>│  👔 Virtual Try-On（虚拟试衣）                               │</span></span>
+<span class=giallo-l><span>│  ├── 输入：人物图 + 衣服图                                  │</span></span>
+<span class=giallo-l><span>│  ├── 输出：穿上衣服的效果图                                 │</span></span>
+<span class=giallo-l><span>│  └── 类比：PS 换装，但是是 AI 自动的                        │</span></span>
+<span class=giallo-l><span>│                                                              │</span></span>
+<span class=giallo-l><span>│  🎭 LoRA（风格/角色）                                        │</span></span>
+<span class=giallo-l><span>│  ├── 输入：特定风格的训练数据                               │</span></span>
+<span class=giallo-l><span>│  ├── 输出：能画该风格的模型                                 │</span></span>
+<span class=giallo-l><span>│  └── 类比：教画家一种新画风                                 │</span></span>
+<span class=giallo-l><span>│                                                              │</span></span>
+<span class=giallo-l><span>│  📐 Inpainting（局部重绘）                                   │</span></span>
+<span class=giallo-l><span>│  ├── 输入：图片 + 遮罩                                      │</span></span>
+<span class=giallo-l><span>│  ├── 输出：遮罩区域重新生成                                 │</span></span>
+<span class=giallo-l><span>│  └── 类比：只擦掉一部分重画                                 │</span></span>
+<span class=giallo-l><span>│                                                              │</span></span>
+<span class=giallo-l><span>└─────────────────────────────────────────────────────────────┘</span></span></code></pre><h3 id=wrench-flux-bian-ti>🔧 FLUX 变体</h3><table><thead><tr><th>变体<th>特点<th>使用场景<tbody><tr><td>FLUX.1-dev<td>需要 guidance，质量高<td>追求质量<tr><td>FLUX.1-schnell<td>4 步出图，超快<td>实时应用<tr><td>FLUX.1-pro<td>商业版，API 调用<td>商业项目</table><h3 id=dart-jco-mvton-jia-gou-shi-li>🎯 JCo-MVTON 架构示例</h3><p>在我最近的虚拟试衣项目中，基于 FLUX 扩展了专门处理人物和衣服的分支：<pre class=giallo style=color:#e1e4e8;background-color:#24292e><code data-lang=plain><span class=giallo-l><span>┌─────────────────────────────────────────────────────────────────────┐</span></span>
+<span class=giallo-l><span>│                        JCo-MVTON Architecture                        │</span></span>
+<span class=giallo-l><span>├─────────────────────────────────────────────────────────────────────┤</span></span>
+<span class=giallo-l><span>│                                                                      │</span></span>
+<span class=giallo-l><span>│  输入:                                                               │</span></span>
+<span class=giallo-l><span>│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────────────┐    │</span></span>
+<span class=giallo-l><span>│  │  Noise   │  │  Person  │  │ Garment  │  │   Text Prompt    │    │</span></span>
+<span class=giallo-l><span>│  │ (latent) │  │(1024×768)│  │(1024×1024)│  │ (CLIP + T5-XXL) │    │</span></span>
+<span class=giallo-l><span>│  └────┬─────┘  └────┬─────┘  └────┬─────┘  └────────┬─────────┘    │</span></span>
+<span class=giallo-l><span>│       │             │             │                  │              │</span></span>
+<span class=giallo-l><span>│  ┌────▼─────────────▼─────────────▼──────────────────▼─────┐       │</span></span>
+<span class=giallo-l><span>│  │              FluxTransformer2DModel (MM-DiT)             │       │</span></span>
+<span class=giallo-l><span>│  │  ┌─────────────────────────────────────────────────────┐│       │</span></span>
+<span class=giallo-l><span>│  │  │     19× FluxTransformerBlock (Joint Attention)      ││       │</span></span>
+<span class=giallo-l><span>│  │  │  ┌───────────────────────────────────────────────┐  ││       │</span></span>
+<span class=giallo-l><span>│  │  │  │  Main Attention:  to_q, to_k, to_v            │  ││       │</span></span>
+<span class=giallo-l><span>│  │  │  │  ─────────────────────────────────────────────│  ││       │</span></span>
+<span class=giallo-l><span>│  │  │  │  Extra Branches (虚拟试衣专用):               │  ││       │</span></span>
+<span class=giallo-l><span>│  │  │  │    • extra_to_q[0]: 人物 Query    ◄── LoRA    │  ││       │</span></span>
+<span class=giallo-l><span>│  │  │  │    • extra_to_q[1]: 衣服 Query    ◄── LoRA    │  ││       │</span></span>
+<span class=giallo-l><span>│  │  │  │    • extra_to_k[0]: 人物 Key      ◄── LoRA    │  ││       │</span></span>
+<span class=giallo-l><span>│  │  │  │    • extra_to_k[1]: 衣服 Key      ◄── LoRA    │  ││       │</span></span>
+<span class=giallo-l><span>│  │  │  │    • extra_to_v[0]: 人物 Value    ◄── LoRA    │  ││       │</span></span>
+<span class=giallo-l><span>│  │  │  │    • extra_to_v[1]: 衣服 Value    ◄── LoRA    │  ││       │</span></span>
+<span class=giallo-l><span>│  │  │  └───────────────────────────────────────────────┘  ││       │</span></span>
+<span class=giallo-l><span>│  │  └─────────────────────────────────────────────────────┘│       │</span></span>
+<span class=giallo-l><span>│  └──────────────────────────┬──────────────────────────────┘       │</span></span>
+<span class=giallo-l><span>│                             ▼                                       │</span></span>
+<span class=giallo-l><span>│                       输出: 穿上衣服的人物图                         │</span></span>
+<span class=giallo-l><span>└─────────────────────────────────────────────────────────────────────┘</span></span></code></pre><p><strong>设计思路：</strong><ul><li>主干网络保持 FLUX 原有能力<li>添加额外的 Q/K/V 分支专门处理人物和衣服<li>用 LoRA 只训练这些额外分支，快速且高效<li>人物和衣服分别理解，最终完美融合</ul><hr><h2 id=总结与学习建议>总结与学习建议</h2><h3 id=books-yi-tu-kan-dong-flux>📚 一图看懂 FLUX</h3><pre class=giallo style=color:#e1e4e8;background-color:#24292e><code data-lang=plain><span class=giallo-l><span>┌─────────────────────────────────────────────────────────────────┐</span></span>
+<span class=giallo-l><span>│                        FLUX 速查卡                               │</span></span>
+<span class=giallo-l><span>├─────────────────────────────────────────────────────────────────┤</span></span>
+<span class=giallo-l><span>│                                                                  │</span></span>
+<span class=giallo-l><span>│  🎯 核心任务：文字 → 图片                                        │</span></span>
+<span class=giallo-l><span>│                                                                  │</span></span>
+<span class=giallo-l><span>│  🧠 核心技术：                                                   │</span></span>
+<span class=giallo-l><span>│  ├── Diffusion（扩散）：从噪声逐步恢复图片                       │</span></span>
+<span class=giallo-l><span>│  ├── Rectified Flow（整流流）：走直线，更快更稳                  │</span></span>
+<span class=giallo-l><span>│  ├── Transformer：图文双向理解，更准确                          │</span></span>
+<span class=giallo-l><span>│  └── MMDiT：多模态混合，处理多种输入                            │</span></span>
+<span class=giallo-l><span>│                                                                  │</span></span>
+<span class=giallo-l><span>│  🔧 主要组件：                                                   │</span></span>
+<span class=giallo-l><span>│  ├── VAE：压缩解压缩图片（省计算）                               │</span></span>
+<span class=giallo-l><span>│  ├── CLIP + T5：理解文字含义                                     │</span></span>
+<span class=giallo-l><span>│  └── FluxTransformer：核心推理大脑                              │</span></span>
+<span class=giallo-l><span>│                                                                  │</span></span>
+<span class=giallo-l><span>│  📊 关键参数：                                                   │</span></span>
+<span class=giallo-l><span>│  ├── Steps：20-50（越多越精细）                                  │</span></span>
+<span class=giallo-l><span>│  ├── Guidance Scale：3.5-7.5（越高越听话）                       │</span></span>
+<span class=giallo-l><span>│  ├── Resolution：1024×1024（主流）                               │</span></span>
+<span class=giallo-l><span>│  └── Precision：bf16/fp16（节省显存）                            │</span></span>
+<span class=giallo-l><span>│                                                                  │</span></span>
+<span class=giallo-l><span>│  🚀 训练方式：                                                   │</span></span>
+<span class=giallo-l><span>│  ├── Full Fine-tuning：全量微调（土豪专用）                      │</span></span>
+<span class=giallo-l><span>│  ├── LoRA：轻量微调（推荐）                                      │</span></span>
+<span class=giallo-l><span>│  └── DreamBooth：学特定主体                                      │</span></span>
+<span class=giallo-l><span>│                                                                  │</span></span>
+<span class=giallo-l><span>│  💡 扩展能力：                                                   │</span></span>
+<span class=giallo-l><span>│  ├── ControlNet → 结构控制                                       │</span></span>
+<span class=giallo-l><span>│  ├── IP-Adapter → 图像参考                                       │</span></span>
+<span class=giallo-l><span>│  ├── Inpainting → 局部重绘                                       │</span></span>
+<span class=giallo-l><span>│  └── VTON → 虚拟试衣                                             │</span></span>
+<span class=giallo-l><span>│                                                                  │</span></span>
+<span class=giallo-l><span>└─────────────────────────────────────────────────────────────────┘</span></span></code></pre><h3 id=mortar-board-xue-xi-lu-jing-jian-yi>🎓 学习路径建议</h3><table><thead><tr><th>阶段<th>目标<th>推荐行动<tbody><tr><td>入门<td>感受 FLUX 能做什么<td>玩 ComfyUI/WebUI<tr><td>进阶<td>定制自己的风格<td>学习 LoRA 训练<tr><td>深入<td>精确控制生成<td>研究 ControlNet/IP-Adapter<tr><td>专业<td>开发新应用<td>阅读源码，研究论文</table><h3 id=book-yan-shen-yue-du>📖 延伸阅读</h3><ul><li><a href=https://github.com/black-forest-labs/flux rel=external>FLUX 官方仓库</a><li><a href=https://github.com/kohya-ss/sd-scripts rel=external>kohya-ss/sd-scripts</a> - LoRA 训练工具<li><a href=https://github.com/comfyanonymous/ComfyUI rel=external>ComfyUI</a> - 可视化工作流<li>Rectified Flow 论文：<em>Flow Matching for Generative Modeling</em></ul><hr><p>希望这篇指南能帮助你建立对 FLUX 的整体理解。AI 绘画领域发展飞快，但只要掌握了这些核心概念，不管未来出现什么新模型，你都能快速上手。<p>有任何问题，欢迎在评论区讨论！🚀</div><div class=navigation></div></div><div id=giscus-container><h2>Comments</h2><div class=giscus></div></div><script data-category="Blog Comments" async crossorigin data-category-id=DIC_kwDOL45duM4CnjlZ data-emit-metadata=0 data-input-position=bottom data-lang=en data-mapping=pathname data-reactions-enabled=1 data-repo=Polly2014/polly2014.github.io data-repo-id=R_kgDOL45duA data-strict=0 data-theme=noborder_light src=https://giscus.app/client.js></script><script type=module>import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
         
         mermaid.initialize({
             startOnLoad: false,
@@ -359,5 +333,106 @@
         });
 
         // 渲染所有 mermaid 图表
-        await mermaid.run();
-    </script><script>(function(){if(typeof gtag!=='function')return;var a=document.querySelector('.blog-post .content');if(a&&'IntersectionObserver' in window){var b=false;var c=new IntersectionObserver(function(h){if(h[0].isIntersecting&&!b){b=true;gtag('event','blog_read_complete',{article_title:document.title,article_path:location.pathname});c.disconnect()}},{threshold:0.1});var d=a.lastElementChild||a;c.observe(d)};var e=document.getElementById('giscus-container');if(e&&'IntersectionObserver' in window){var f=false;var g=new IntersectionObserver(function(h){if(h[0].isIntersecting&&!f){f=true;gtag('event','comment_view',{article_title:document.title,article_path:location.pathname});g.disconnect()}},{threshold:0.1});g.observe(e)}})()</script><script>(function(){var a='https://chat.polly.wang';var b=location.pathname.replace(/\/$/,'')||'/';var c=document.getElementById('view-count');fetch(a+ '/v1/pageview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:b,ref:document.referrer.slice(0,200)})}).catch(function(){});fetch(a+ '/v1/pageview?path='+ encodeURIComponent(b)).then(function(d){return d.json()}).then(function(d){if(d.views>0&&c){c.textContent='\uD83D\uDC41 '+ d.views+ ' views'}}).catch(function(){})})()</script><style>.cover-image{text-align:center;margin:1.5em 0 2em 0;position:relative}.cover-image img{width:60%;height:auto;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15)}@media (max-width: 768px){.cover-image img{width:100%}}.mermaid{background:#fafafa;border:1px solid #ddd;padding:20px;margin:20px 0;overflow-x:auto}.mermaid svg{max-width:100%;height:auto}#tts-trigger-wrap{text-align:center;margin:12px 0 8px 0}.tts-trigger-cover{position:absolute;bottom:24px;right:calc(20% + 12px);width:48px;height:48px;border-radius:50%;border:none;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 2px 16px rgba(0,0,0,.18);color:#2d3748;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .25s ease;z-index:10}.tts-trigger-cover:hover {transform:scale(1.08);box-shadow:0 4px 20px rgba(0,0,0,.22)}.tts-trigger-playing{background:#0077b5;color:#fff}.tts-trigger-playing svg{stroke:#fff}@media (max-width: 768px){.tts-trigger-cover{right:12px;bottom:16px;width:42px;height:42px}.tts-trigger-cover svg{width:18px!important;height:18px!important}}.tts-trigger-standalone{display:inline-flex;align-items:center;gap:6px;background:#0077b5;border:none;border-radius:20px;padding:7px 18px 7px 14px;font-size:13px;cursor:pointer;color:#fff;font-weight:500;letter-spacing:.3px;transition:all .25s ease}.tts-trigger-standalone:hover {background:#005f8f;box-shadow:0 2px 10px rgba(0,119,181,.3)}.tts-trigger-standalone svg{stroke:#fff}.tts-icon{width:14px;height:14px;flex-shrink:0}.tts-icon-pulse{animation:tts-pulse 1.5s ease-in-out infinite}@keyframes tts-pulse{0%, 100%{opacity:1}50%{opacity:.5}}.tts-player{position:fixed;bottom:16px;left:calc(20% + 16px);right:16px;z-index:9999;transform:translateY(calc(100% + 32px));transition:transform .35s cubic-bezier(0.4,0,.2,1);pointer-events:none}.tts-player.tts-player-show{transform:translateY(0);pointer-events:auto}.tts-player-inner{max-width:600px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 20px;background:rgba(255,255,255,.82);backdrop-filter:blur(16px) saturate(180%);-webkit-backdrop-filter:blur(16px) saturate(180%);border:1px solid rgba(0,0,0,.08);border-radius:14px;box-shadow:0 4px 24px rgba(0,0,0,.1)}.tts-p-btn{background:none;border:none;cursor:pointer;color:#2d3748;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:50%;transition:background .2s;flex-shrink:0;padding:0;line-height:0}.tts-p-btn:hover {background:rgba(0,0,0,.06)}.tts-p-btn svg{display:block}.tts-play{padding:0}.tts-close{font-size:14px;color:#999;margin-left:auto}.tts-p-progress{flex:1;height:6px;background:#e0e0e0;border-radius:3px;overflow:hidden;cursor:pointer;min-width:80px;transition:height .15s}.tts-p-progress:hover {height:8px}.tts-p-bar{height:100%;width:0%;background:#3d92c9;border-radius:3px;transition:width .15s linear}.tts-p-time{font-size:11px;color:#888;font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0}.tts-speed{font-size:12px;color:#3d92c9;font-weight:600;padding:2px 6px;min-width:32px}@media (max-width: 768px){.tts-player{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0))}.tts-player-inner{max-width:none;padding:10px 16px;gap:8px;border-radius:12px}.tts-p-btn{width:36px;height:36px;font-size:20px}.tts-p-time{font-size:12px}.tts-speed{font-size:13px;min-width:36px}}.blog-post .content.tts-active > *:not(.tts-reading){opacity:.3;transition:opacity .4s ease}.blog-post .content.tts-active > .tts-reading{opacity:1;transition:opacity .4s ease}.blog-post .content.tts-active > *{transition:opacity .4s ease}</style><script defer src=/js/tts.js></script></div></div><script>document.addEventListener('DOMContentLoaded',function(){const c=document.querySelector('.menu-toggle');const d=document.querySelector('.sidebar');const e=document.querySelector('.overlay');function a(){d.classList.toggle('active');e.classList.toggle('active')}c.addEventListener('click',a);e.addEventListener('click',a);let f=0;let g=0;document.addEventListener('touchstart',h=>{f=h.changedTouches[0].screenX},false);document.addEventListener('touchend',h=>{g=h.changedTouches[0].screenX;b()},false);function b(){const h=g- f;if(h>50&&f<30){d.classList.add('active');e.classList.add('active')}else if(h<-50&&d.classList.contains('active')){d.classList.remove('active');e.classList.remove('active')}}})</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js')</script>
+        await mermaid.run();</script><script>(function() {
+        if (typeof gtag !== 'function') return;
+
+        // 1. 文章阅读完成：内容区底部进入视口
+        var contentEl = document.querySelector('.blog-post .content');
+        if (contentEl && 'IntersectionObserver' in window) {
+            var readFired = false;
+            var readObs = new IntersectionObserver(function(entries) {
+                if (entries[0].isIntersecting && !readFired) {
+                    readFired = true;
+                    gtag('event', 'blog_read_complete', {
+                        article_title: document.title,
+                        article_path: location.pathname
+                    });
+                    readObs.disconnect();
+                }
+            }, { threshold: 0.1 });
+            // 观察内容区最后一个子元素（而非整个 content）
+            var lastChild = contentEl.lastElementChild || contentEl;
+            readObs.observe(lastChild);
+        }
+
+        // 2. 评论区曝光：Giscus 容器进入视口
+        var giscusEl = document.getElementById('giscus-container');
+        if (giscusEl && 'IntersectionObserver' in window) {
+            var commentFired = false;
+            var commentObs = new IntersectionObserver(function(entries) {
+                if (entries[0].isIntersecting && !commentFired) {
+                    commentFired = true;
+                    gtag('event', 'comment_view', {
+                        article_title: document.title,
+                        article_path: location.pathname
+                    });
+                    commentObs.disconnect();
+                }
+            }, { threshold: 0.1 });
+            commentObs.observe(giscusEl);
+        }
+    })();</script><script>(function() {
+        var API = 'https://chat.polly.wang';
+        var path = location.pathname.replace(/\/$/, '') || '/';
+        var el = document.getElementById('view-count');
+
+        // 记录访问 (fire-and-forget)
+        fetch(API + '/v1/pageview', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ path: path, ref: document.referrer.slice(0, 200) })
+        }).catch(function() {});
+
+        // 获取并显示阅读量
+        fetch(API + '/v1/pageview?path=' + encodeURIComponent(path))
+            .then(function(r) { return r.json(); })
+            .then(function(d) {
+                if (d.views > 0 && el) {
+                    el.textContent = '\uD83D\uDC41 ' + d.views + ' views';
+                }
+            })
+            .catch(function() {});
+    })();</script><style>.cover-image{text-align:center;margin:1.5em 0 2em;position:relative}.cover-image img{border-radius:8px;width:60%;height:auto;box-shadow:0 4px 12px #00000026}@media (width<=768px){.cover-image img{width:100%}}.mermaid{background:#fafafa;border:1px solid #ddd;margin:20px 0;padding:20px;overflow-x:auto}.mermaid svg{max-width:100%;height:auto}#tts-trigger-wrap{text-align:center;margin:12px 0 8px}.tts-trigger-cover{-webkit-backdrop-filter:blur(8px);color:#2d3748;cursor:pointer;z-index:10;background:#ffffffeb;border:none;border-radius:50%;justify-content:center;align-items:center;width:48px;height:48px;transition:all .25s;display:flex;position:absolute;bottom:24px;right:calc(20% + 12px);box-shadow:0 2px 16px #0000002e}.tts-trigger-cover:hover{transform:scale(1.08);box-shadow:0 4px 20px #00000038}.tts-trigger-playing{color:#fff;background:#0077b5}.tts-trigger-playing svg{stroke:#fff}@media (width<=768px){.tts-trigger-cover{width:42px;height:42px;bottom:16px;right:12px}.tts-trigger-cover svg{width:18px!important;height:18px!important}}.tts-trigger-standalone{cursor:pointer;color:#fff;letter-spacing:.3px;background:#0077b5;border:none;border-radius:20px;align-items:center;gap:6px;padding:7px 18px 7px 14px;font-size:13px;font-weight:500;transition:all .25s;display:inline-flex}.tts-trigger-standalone:hover{background:#005f8f;box-shadow:0 2px 10px #0077b54d}.tts-trigger-standalone svg{stroke:#fff}.tts-icon{flex-shrink:0;width:14px;height:14px}.tts-icon-pulse{animation:1.5s ease-in-out infinite tts-pulse}@keyframes tts-pulse{0%,to{opacity:1}50%{opacity:.5}}.tts-player{z-index:9999;pointer-events:none;transition:transform .35s cubic-bezier(.4,0,.2,1);position:fixed;bottom:16px;left:calc(20% + 16px);right:16px;transform:translateY(calc(100% + 32px))}.tts-player.tts-player-show{pointer-events:auto;transform:translateY(0)}.tts-player-inner{-webkit-backdrop-filter:blur(16px)saturate(180%);background:#ffffffd1;border:1px solid #00000014;border-radius:14px;align-items:center;gap:10px;max-width:600px;margin:0 auto;padding:10px 20px;display:flex;box-shadow:0 4px 24px #0000001a}.tts-p-btn{cursor:pointer;color:#2d3748;background:0 0;border:none;border-radius:50%;flex-shrink:0;justify-content:center;align-items:center;width:32px;height:32px;padding:0;line-height:0;transition:background .2s;display:flex}.tts-p-btn:hover{background:#0000000f}.tts-p-btn svg{display:block}.tts-play{padding:0}.tts-close{color:#999;margin-left:auto;font-size:14px}.tts-p-progress{cursor:pointer;background:#e0e0e0;border-radius:3px;flex:1;min-width:80px;height:6px;transition:height .15s;overflow:hidden}.tts-p-progress:hover{height:8px}.tts-p-bar{background:#3d92c9;border-radius:3px;width:0%;height:100%;transition:width .15s linear}.tts-p-time{color:#888;font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0;font-size:11px}.tts-speed{color:#3d92c9;min-width:32px;padding:2px 6px;font-size:12px;font-weight:600}@media (width<=768px){.tts-player{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px))}.tts-player-inner{border-radius:12px;gap:8px;max-width:none;padding:10px 16px}.tts-p-btn{width:36px;height:36px;font-size:20px}.tts-p-time{font-size:12px}.tts-speed{min-width:36px;font-size:13px}}.blog-post .content.tts-active>:not(.tts-reading){opacity:.3;transition:opacity .4s}.blog-post .content.tts-active>.tts-reading{opacity:1;transition:opacity .4s}.blog-post .content.tts-active>*{transition:opacity .4s}</style><script defer src=/js/tts.js></script></div></div><script>document.addEventListener('DOMContentLoaded', function() {
+            const menuToggle = document.querySelector('.menu-toggle');
+            const sidebar = document.querySelector('.sidebar');
+            const overlay = document.querySelector('.overlay');
+
+            // 切换侧边栏显示状态
+            function toggleSidebar() {
+                sidebar.classList.toggle('active');
+                overlay.classList.toggle('active');
+            }
+
+            // 点击菜单按钮显示侧边栏
+            menuToggle.addEventListener('click', toggleSidebar);
+
+            // 点击遮罩层隐藏侧边栏
+            overlay.addEventListener('click', toggleSidebar);
+
+            // 处理移动端滑动手势
+            let touchStartX = 0;
+            let touchEndX = 0;
+
+            document.addEventListener('touchstart', e => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, false);
+
+            document.addEventListener('touchend', e => {
+                touchEndX = e.changedTouches[0].screenX;
+                handleSwipe();
+            }, false);
+
+            function handleSwipe() {
+                const swipeDistance = touchEndX - touchStartX;
+                // 从左向右滑动显示菜单
+                if (swipeDistance > 50 && touchStartX < 30) {
+                    sidebar.classList.add('active');
+                    overlay.classList.add('active');
+                }
+                // 从右向左滑动隐藏菜单
+                else if (swipeDistance < -50 && sidebar.classList.contains('active')) {
+                    sidebar.classList.remove('active');
+                    overlay.classList.remove('active');
+                }
+            }
+        });</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js');</script>

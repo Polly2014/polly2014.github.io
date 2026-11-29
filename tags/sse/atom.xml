@@ -13,97 +13,86 @@
         <updated>2026-06-05T00:00:00+00:00</updated>
         
         <author>
-          <name>
-            
-              Unknown
-            
-          </name>
+          <name>Unknown</name>
         </author>
         
         <link rel="alternate" type="text/html" href="https://baoli.wang/codex-meets-copilotx/"/>
         <id>https://baoli.wang/codex-meets-copilotx/</id>
         
-        <content type="html" xml:base="https://baoli.wang/codex-meets-copilotx/">&lt;p&gt;最近 Codex 的 Computer Use 能力刷屏了——让模型直接看屏幕、点窗口、读截图，俨然一个住在桌面里的 Agent。我也想一探究竟，于是把 Codex 桌面端接到了自家的 CopilotX 代理上。&lt;&#x2F;p&gt;
-&lt;p&gt;刚跑通的时候是真的爽：我让它&amp;quot;只描述当前可见窗口、不要操作&amp;quot;，它老老实实用 Computer Use 看了一眼桌面，连接层崩了还会自己恢复重试，最后准确报出了 VS Code、Edge、Chrome、Teams 一堆窗口。体验拉满。&lt;&#x2F;p&gt;
-&lt;p&gt;但在这之前，我先掉进了一个坑里——一个藏在&lt;strong&gt;一行 &lt;code&gt;if line:&lt;&#x2F;code&gt;&lt;&#x2F;strong&gt; 后面的坑。这篇就记录我怎么把它揪出来的。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;bei-jing-copilotx-shi-shen-me&quot;&gt;背景：CopilotX 是什么&lt;&#x2F;h2&gt;
-&lt;p&gt;CopilotX 是我自己写的一个小代理，把常用的大模型能力转译成标准 API，平时 Claude Code 和各种小工具都接它，跑得很稳。它的来龙去脉我之前写过一篇专门的介绍——&lt;a href=&quot;&#x2F;copilotx-turn-copilot-into-local-api&quot;&gt;《一个晚上，把 GitHub Copilot 变成本地 API 服务器》&lt;&#x2F;a&gt;，感兴趣可以翻翻，这里就不展开了。&lt;&#x2F;p&gt;
-&lt;p&gt;这次轮到 Codex。它走的是 OpenAI Responses API（&lt;code&gt;wire_api = &amp;quot;responses&amp;quot;&lt;&#x2F;code&gt;），配置上只要在 &lt;code&gt;~&#x2F;.codex&#x2F;config.toml&lt;&#x2F;code&gt; 里加个自定义 provider、指向我的代理就行——看起来天衣无缝。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;fan-che-stream-closed-before-response-completed&quot;&gt;翻车：stream closed before response.completed&lt;&#x2F;h2&gt;
-&lt;p&gt;结果一发请求就翻车：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;stream closed before response.completed
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;Codex 还很执着地&lt;strong&gt;重连了 5 次&lt;&#x2F;strong&gt;，每次都是同样的结局。更诡异的是：&lt;&#x2F;p&gt;
+        <content type="html" xml:base="https://baoli.wang/codex-meets-copilotx/">&lt;p&gt;最近 Codex 的 Computer Use 能力刷屏了——让模型直接看屏幕、点窗口、读截图，俨然一个住在桌面里的 Agent。我也想一探究竟，于是把 Codex 桌面端接到了自家的 CopilotX 代理上。&lt;/p&gt;
+&lt;p&gt;刚跑通的时候是真的爽：我让它&quot;只描述当前可见窗口、不要操作&quot;，它老老实实用 Computer Use 看了一眼桌面，连接层崩了还会自己恢复重试，最后准确报出了 VS Code、Edge、Chrome、Teams 一堆窗口。体验拉满。&lt;/p&gt;
+&lt;p&gt;但在这之前，我先掉进了一个坑里——一个藏在&lt;strong&gt;一行 &lt;code&gt;if line:&lt;/code&gt;&lt;/strong&gt; 后面的坑。这篇就记录我怎么把它揪出来的。&lt;/p&gt;
+&lt;h2 id=&quot;bei-jing-copilotx-shi-shen-me&quot;&gt;背景：CopilotX 是什么&lt;/h2&gt;
+&lt;p&gt;CopilotX 是我自己写的一个小代理，把常用的大模型能力转译成标准 API，平时 Claude Code 和各种小工具都接它，跑得很稳。它的来龙去脉我之前写过一篇专门的介绍——&lt;a href=&quot;/copilotx-turn-copilot-into-local-api&quot;&gt;《一个晚上，把 GitHub Copilot 变成本地 API 服务器》&lt;/a&gt;，感兴趣可以翻翻，这里就不展开了。&lt;/p&gt;
+&lt;p&gt;这次轮到 Codex。它走的是 OpenAI Responses API（&lt;code&gt;wire_api = &quot;responses&quot;&lt;/code&gt;），配置上只要在 &lt;code&gt;~/.codex/config.toml&lt;/code&gt; 里加个自定义 provider、指向我的代理就行——看起来天衣无缝。&lt;/p&gt;
+&lt;h2 id=&quot;fan-che-stream-closed-before-response-completed&quot;&gt;翻车：stream closed before response.completed&lt;/h2&gt;
+&lt;p&gt;结果一发请求就翻车：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;stream closed before response.completed&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Codex 还很执着地&lt;strong&gt;重连了 5 次&lt;/strong&gt;，每次都是同样的结局。更诡异的是：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;简单一句 &amp;quot;hi&amp;quot; &lt;strong&gt;有时&lt;&#x2F;strong&gt;能成功&lt;&#x2F;li&gt;
-&lt;li&gt;稍微复杂、带 reasoning 的请求&lt;strong&gt;必然&lt;&#x2F;strong&gt;失败&lt;&#x2F;li&gt;
-&lt;li&gt;失败时统计显示：消费 &lt;strong&gt;0 个事件、0 个 token&lt;&#x2F;strong&gt;&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;p&gt;最让我挠头的是——我用 Python 的 &lt;code&gt;httpx&lt;&#x2F;code&gt; 手动打同一个流式接口，&lt;strong&gt;一切正常&lt;&#x2F;strong&gt;，事件、token 全都在。那到底是谁的问题？&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;ding-wei-raw-byte-tan-zhen&quot;&gt;定位：raw byte 探针&lt;&#x2F;h2&gt;
-&lt;p&gt;既然高层客户端都说&amp;quot;没问题&amp;quot;，那就降到最底层，&lt;strong&gt;数原始字节&lt;&#x2F;strong&gt;。我写了个探针，直接抓 &lt;code&gt;&#x2F;v1&#x2F;responses&lt;&#x2F;code&gt; 的裸流，统计两个数字：&lt;&#x2F;p&gt;
+&lt;li&gt;简单一句 &quot;hi&quot; &lt;strong&gt;有时&lt;/strong&gt;能成功&lt;/li&gt;
+&lt;li&gt;稍微复杂、带 reasoning 的请求&lt;strong&gt;必然&lt;/strong&gt;失败&lt;/li&gt;
+&lt;li&gt;失败时统计显示：消费 &lt;strong&gt;0 个事件、0 个 token&lt;/strong&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;最让我挠头的是——我用 Python 的 &lt;code&gt;httpx&lt;/code&gt; 手动打同一个流式接口，&lt;strong&gt;一切正常&lt;/strong&gt;，事件、token 全都在。那到底是谁的问题？&lt;/p&gt;
+&lt;h2 id=&quot;ding-wei-raw-byte-tan-zhen&quot;&gt;定位：raw byte 探针&lt;/h2&gt;
+&lt;p&gt;既然高层客户端都说&quot;没问题&quot;，那就降到最底层，&lt;strong&gt;数原始字节&lt;/strong&gt;。我写了个探针，直接抓 &lt;code&gt;/v1/responses&lt;/code&gt; 的裸流，统计两个数字：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;code&gt;event:&lt;&#x2F;code&gt; 行有多少个（事件总数）&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;code&gt;\n\n&lt;&#x2F;code&gt;（空行分隔符）有多少个&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;p&gt;结果触目惊心：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;events:      54
-&lt;&#x2F;span&gt;&lt;span&gt;delimiters:   1
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;&lt;strong&gt;54 个事件，只有 1 个分隔符。&lt;&#x2F;strong&gt; 真相大白了。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;zhen-xiong-bei-tun-diao-de-sse-kong-xing&quot;&gt;真凶：被吞掉的 SSE 空行&lt;&#x2F;h2&gt;
-&lt;p&gt;这里要补一个 SSE（Server-Sent Events）的协议常识：&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;code&gt;event:&lt;/code&gt; 行有多少个（事件总数）&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;\n\n&lt;/code&gt;（空行分隔符）有多少个&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;结果触目惊心：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;events:      54&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;delimiters:   1&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;54 个事件，只有 1 个分隔符。&lt;/strong&gt; 真相大白了。&lt;/p&gt;
+&lt;h2 id=&quot;zhen-xiong-bei-tun-diao-de-sse-kong-xing&quot;&gt;真凶：被吞掉的 SSE 空行&lt;/h2&gt;
+&lt;p&gt;这里要补一个 SSE（Server-Sent Events）的协议常识：&lt;/p&gt;
 &lt;blockquote&gt;
-&lt;p&gt;SSE 规定，&lt;strong&gt;每个事件块之间必须用一个空行（&lt;code&gt;\n\n&lt;&#x2F;code&gt;）分隔&lt;&#x2F;strong&gt;。空行不是可有可无的排版，它是事件的&lt;strong&gt;结束信号&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
-&lt;&#x2F;blockquote&gt;
-&lt;p&gt;问题就出在 CopilotX 转发流的两个函数里。我用 httpx 的 &lt;code&gt;aiter_lines()&lt;&#x2F;code&gt; 逐行读上游的流，然后转发。罪魁祸首长这样：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;async for &lt;&#x2F;span&gt;&lt;span&gt;line &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;in &lt;&#x2F;span&gt;&lt;span&gt;resp.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;aiter_lines&lt;&#x2F;span&gt;&lt;span&gt;():
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;if &lt;&#x2F;span&gt;&lt;span&gt;line:                      &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# ← 凶手在这
-&lt;&#x2F;span&gt;&lt;span&gt;        &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;yield &lt;&#x2F;span&gt;&lt;span&gt;(line + &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;\n&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;).&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;encode&lt;&#x2F;span&gt;&lt;span&gt;(&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;utf-8&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;)
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;&lt;code&gt;aiter_lines()&lt;&#x2F;code&gt; 在遇到空行分隔符时，会吐出一个&lt;strong&gt;空字符串&lt;&#x2F;strong&gt; &lt;code&gt;&amp;quot;&amp;quot;&lt;&#x2F;code&gt;。而这句 &lt;code&gt;if line:&lt;&#x2F;code&gt; 直接把它当成&amp;quot;无用的空行&amp;quot;过滤掉了——于是所有事件被&lt;strong&gt;焊死成了一整块&lt;&#x2F;strong&gt;，中间一个分隔符都不剩。&lt;&#x2F;p&gt;
-&lt;p&gt;那为什么 httpx 手测又没事？因为 &lt;strong&gt;httpx 的 SSE 解析很宽容&lt;&#x2F;strong&gt;，没有严格分隔符它也能连蒙带猜地把事件切出来。而 Codex 的客户端是 &lt;strong&gt;Rust + reqwest 写的严格解析器&lt;&#x2F;strong&gt;——没有空行分隔符，它一个事件都不肯派发，干等到流结束，最后只能抛出 &lt;code&gt;stream closed before response.completed&lt;&#x2F;code&gt;。&lt;&#x2F;p&gt;
+&lt;p&gt;SSE 规定，&lt;strong&gt;每个事件块之间必须用一个空行（&lt;code&gt;\n\n&lt;/code&gt;）分隔&lt;/strong&gt;。空行不是可有可无的排版，它是事件的&lt;strong&gt;结束信号&lt;/strong&gt;。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;问题就出在 CopilotX 转发流的两个函数里。我用 httpx 的 &lt;code&gt;aiter_lines()&lt;/code&gt; 逐行读上游的流，然后转发。罪魁祸首长这样：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;async for&lt;/span&gt;&lt;span&gt; line&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; in&lt;/span&gt;&lt;span&gt; resp.aiter_lines():&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;    if&lt;/span&gt;&lt;span&gt; line:&lt;/span&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;                      # ← 凶手在这&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;        yield&lt;/span&gt;&lt;span&gt; (line&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; +&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;\n&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;).encode(&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;utf-8&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;code&gt;aiter_lines()&lt;/code&gt; 在遇到空行分隔符时，会吐出一个&lt;strong&gt;空字符串&lt;/strong&gt; &lt;code&gt;&quot;&quot;&lt;/code&gt;。而这句 &lt;code&gt;if line:&lt;/code&gt; 直接把它当成&quot;无用的空行&quot;过滤掉了——于是所有事件被&lt;strong&gt;焊死成了一整块&lt;/strong&gt;，中间一个分隔符都不剩。&lt;/p&gt;
+&lt;p&gt;那为什么 httpx 手测又没事？因为 &lt;strong&gt;httpx 的 SSE 解析很宽容&lt;/strong&gt;，没有严格分隔符它也能连蒙带猜地把事件切出来。而 Codex 的客户端是 &lt;strong&gt;Rust + reqwest 写的严格解析器&lt;/strong&gt;——没有空行分隔符，它一个事件都不肯派发，干等到流结束，最后只能抛出 &lt;code&gt;stream closed before response.completed&lt;/code&gt;。&lt;/p&gt;
 &lt;blockquote&gt;
-&lt;p&gt;一句话教训：&lt;strong&gt;宽容的客户端会掩盖协议 bug，严格的客户端会把它原形毕露。&lt;&#x2F;strong&gt; 永远不要因为&amp;quot;我本地测过没问题&amp;quot;就下结论，换个更严格的消费者再验一遍。&lt;&#x2F;p&gt;
-&lt;&#x2F;blockquote&gt;
-&lt;h2 id=&quot;xiu-fu-ba-kong-xing-huan-hui-qu&quot;&gt;修复：把空行还回去&lt;&#x2F;h2&gt;
-&lt;p&gt;修法非常简单——&lt;strong&gt;别把空行吞了，原样发回去&lt;&#x2F;strong&gt;：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;async for &lt;&#x2F;span&gt;&lt;span&gt;line &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;in &lt;&#x2F;span&gt;&lt;span&gt;resp.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;aiter_lines&lt;&#x2F;span&gt;&lt;span&gt;():
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 保留空行：它是 SSE 事件分隔符，必须原样转发
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;yield &lt;&#x2F;span&gt;&lt;span&gt;(line + &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;\n&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;).&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;encode&lt;&#x2F;span&gt;&lt;span&gt;(&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;utf-8&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;)
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;另一个做 ID 同步的包装函数 &lt;code&gt;fix_responses_stream&lt;&#x2F;code&gt; 里有同样的毛病，顺手一起修了：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;if &lt;&#x2F;span&gt;&lt;span&gt;not line:
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;yield b&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;\n&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;   &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 之前是 continue，把分隔符丢了
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;continue
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;有意思的是，处理 &lt;code&gt;&#x2F;v1&#x2F;chat&#x2F;completions&lt;&#x2F;code&gt; 的那个函数&lt;strong&gt;早就是对的&lt;&#x2F;strong&gt;，注释里白纸黑字写着&amp;quot;空行是 SSE 分隔符，必须保留&amp;quot;。这次的修复，本质上只是让 Responses 这条路&lt;strong&gt;对齐&lt;&#x2F;strong&gt;了 Chat 那条早就正确的实现。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;yan-zheng-cong-1-dao-75&quot;&gt;验证：从 1 到 75&lt;&#x2F;h2&gt;
-&lt;p&gt;部署到线上（&lt;code&gt;git pull&lt;&#x2F;code&gt; + &lt;code&gt;systemctl restart&lt;&#x2F;code&gt;）后，同一个探针再打一遍：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;events:      75
-&lt;&#x2F;span&gt;&lt;span&gt;delimiters:  75
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;&lt;strong&gt;75 个事件，75 个分隔符，完美一一对应。&lt;&#x2F;strong&gt; 紧接着 Codex CLI 端到端跑通，返回了真实答案，消费 296 个 token。再回到桌面端测 Computer Use——就是开头那段丝滑体验：&lt;&#x2F;p&gt;
+&lt;p&gt;一句话教训：&lt;strong&gt;宽容的客户端会掩盖协议 bug，严格的客户端会把它原形毕露。&lt;/strong&gt; 永远不要因为&quot;我本地测过没问题&quot;就下结论，换个更严格的消费者再验一遍。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h2 id=&quot;xiu-fu-ba-kong-xing-huan-hui-qu&quot;&gt;修复：把空行还回去&lt;/h2&gt;
+&lt;p&gt;修法非常简单——&lt;strong&gt;别把空行吞了，原样发回去&lt;/strong&gt;：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;async for&lt;/span&gt;&lt;span&gt; line&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; in&lt;/span&gt;&lt;span&gt; resp.aiter_lines():&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;    # 保留空行：它是 SSE 事件分隔符，必须原样转发&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;    yield&lt;/span&gt;&lt;span&gt; (line&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; +&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;\n&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;).encode(&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;utf-8&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;另一个做 ID 同步的包装函数 &lt;code&gt;fix_responses_stream&lt;/code&gt; 里有同样的毛病，顺手一起修了：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;if not&lt;/span&gt;&lt;span&gt; line:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;    yield b&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;\n&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;   # 之前是 continue，把分隔符丢了&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;    continue&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;有意思的是，处理 &lt;code&gt;/v1/chat/completions&lt;/code&gt; 的那个函数&lt;strong&gt;早就是对的&lt;/strong&gt;，注释里白纸黑字写着&quot;空行是 SSE 分隔符，必须保留&quot;。这次的修复，本质上只是让 Responses 这条路&lt;strong&gt;对齐&lt;/strong&gt;了 Chat 那条早就正确的实现。&lt;/p&gt;
+&lt;h2 id=&quot;yan-zheng-cong-1-dao-75&quot;&gt;验证：从 1 到 75&lt;/h2&gt;
+&lt;p&gt;部署到线上（&lt;code&gt;git pull&lt;/code&gt; + &lt;code&gt;systemctl restart&lt;/code&gt;）后，同一个探针再打一遍：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;events:      75&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;delimiters:  75&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;75 个事件，75 个分隔符，完美一一对应。&lt;/strong&gt; 紧接着 Codex CLI 端到端跑通，返回了真实答案，消费 296 个 token。再回到桌面端测 Computer Use——就是开头那段丝滑体验：&lt;/p&gt;
 &lt;figure style=&quot;text-align: center; margin: 24px auto; max-width: 680px;&quot;&gt;
-  &lt;img src=&quot;Screenshot-Codex.png&quot; alt=&quot;Codex 用 Computer Use 能力描述当前可见窗口，全程只观察、不点击、不输入&quot; style=&quot;width: 100%; height: auto; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,0.12);&quot; &#x2F;&gt;
-  &lt;figcaption style=&quot;font-size: 0.85em; color: #888; margin-top: 8px;&quot;&gt;Codex 用 Computer Use 能力描述当前可见窗口，全程只观察、不点击、不输入&lt;&#x2F;figcaption&gt;
-&lt;&#x2F;figure&gt;
-&lt;h2 id=&quot;cai-dan-shun-shou-gei-codex-shang-ge-gong-pai&quot;&gt;彩蛋：顺手给 Codex 上个工牌&lt;&#x2F;h2&gt;
-&lt;p&gt;修通之后，我想在 CopilotX 的统计里把 Codex 的流量单独标出来。好消息是 CopilotX 的 metrics 中间件&lt;strong&gt;早就支持&lt;&#x2F;strong&gt;按 &lt;code&gt;X-Client-Id&lt;&#x2F;code&gt; 请求头区分客户端（我其它几个客户端早就这么用了），所以&lt;strong&gt;服务端一行代码都不用改&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
-&lt;p&gt;只要在 Codex 的 provider 配置里加一个静态请求头：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;toml&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-toml &quot;&gt;&lt;code class=&quot;language-toml&quot; data-lang=&quot;toml&quot;&gt;&lt;span&gt;[model_providers.copilotx]
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# ...
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;http_headers &lt;&#x2F;span&gt;&lt;span&gt;= { &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;X-Client-Id&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot; = &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;codex&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot; }
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;从此 Codex 的每一笔请求都会自报家门，&lt;code&gt;request_log.client_id&lt;&#x2F;code&gt; 里清清楚楚记成 &lt;code&gt;codex&lt;&#x2F;code&gt;。统计面板上它终于有了自己的名字。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;fan-si&quot;&gt;反思&lt;&#x2F;h2&gt;
-&lt;p&gt;这次踩坑给我留下三条结论：&lt;&#x2F;p&gt;
+  &lt;img src=&quot;Screenshot-Codex.png&quot; alt=&quot;Codex 用 Computer Use 能力描述当前可见窗口，全程只观察、不点击、不输入&quot; style=&quot;width: 100%; height: auto; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,0.12);&quot; /&gt;
+  &lt;figcaption style=&quot;font-size: 0.85em; color: #888; margin-top: 8px;&quot;&gt;Codex 用 Computer Use 能力描述当前可见窗口，全程只观察、不点击、不输入&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;h2 id=&quot;cai-dan-shun-shou-gei-codex-shang-ge-gong-pai&quot;&gt;彩蛋：顺手给 Codex 上个工牌&lt;/h2&gt;
+&lt;p&gt;修通之后，我想在 CopilotX 的统计里把 Codex 的流量单独标出来。好消息是 CopilotX 的 metrics 中间件&lt;strong&gt;早就支持&lt;/strong&gt;按 &lt;code&gt;X-Client-Id&lt;/code&gt; 请求头区分客户端（我其它几个客户端早就这么用了），所以&lt;strong&gt;服务端一行代码都不用改&lt;/strong&gt;。&lt;/p&gt;
+&lt;p&gt;只要在 Codex 的 provider 配置里加一个静态请求头：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;toml&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;model_providers&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;copilotx&lt;/span&gt;&lt;span&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# ...&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;http_headers = { &amp;quot;X-Client-Id&amp;quot; =&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;codex&amp;quot;&lt;/span&gt;&lt;span&gt; }&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;从此 Codex 的每一笔请求都会自报家门，&lt;code&gt;request_log.client_id&lt;/code&gt; 里清清楚楚记成 &lt;code&gt;codex&lt;/code&gt;。统计面板上它终于有了自己的名字。&lt;/p&gt;
+&lt;h2 id=&quot;fan-si&quot;&gt;反思&lt;/h2&gt;
+&lt;p&gt;这次踩坑给我留下三条结论：&lt;/p&gt;
 &lt;ol&gt;
-&lt;li&gt;&lt;strong&gt;协议细节是魔鬼。&lt;&#x2F;strong&gt; 一个空行，足以让整条流式链路从&amp;quot;看起来能跑&amp;quot;变成&amp;quot;严格客户端一个字都收不到&amp;quot;。&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;测试要用最挑剔的消费者。&lt;&#x2F;strong&gt; httpx 的宽容差点让我把 bug 放过去。如果不是 Codex 的 Rust 解析器这么&amp;quot;较真&amp;quot;，这个隐患可能要潜伏很久。&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;好的架构让扩展几乎零成本。&lt;&#x2F;strong&gt; 加 &lt;code&gt;X-Client-Id&lt;&#x2F;code&gt; 统计这件事，服务端不用动，全靠当初把&amp;quot;客户端识别&amp;quot;做成了通用机制。&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;p&gt;现在 Codex + Computer Use + CopilotX 这条链路彻底打通了。那个住在我桌面里的 Agent，终于可以放心地睁眼看世界了。&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;strong&gt;协议细节是魔鬼。&lt;/strong&gt; 一个空行，足以让整条流式链路从&quot;看起来能跑&quot;变成&quot;严格客户端一个字都收不到&quot;。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;测试要用最挑剔的消费者。&lt;/strong&gt; httpx 的宽容差点让我把 bug 放过去。如果不是 Codex 的 Rust 解析器这么&quot;较真&quot;，这个隐患可能要潜伏很久。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;好的架构让扩展几乎零成本。&lt;/strong&gt; 加 &lt;code&gt;X-Client-Id&lt;/code&gt; 统计这件事，服务端不用动，全靠当初把&quot;客户端识别&quot;做成了通用机制。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;现在 Codex + Computer Use + CopilotX 这条链路彻底打通了。那个住在我桌面里的 Agent，终于可以放心地睁眼看世界了。&lt;/p&gt;
 </content>
         
     </entry>
@@ -113,99 +102,94 @@
         <updated>2026-05-13T00:00:00+00:00</updated>
         
         <author>
-          <name>
-            
-              Unknown
-            
-          </name>
+          <name>Unknown</name>
         </author>
         
         <link rel="alternate" type="text/html" href="https://baoli.wang/polly-chat-v35-thinking-visible/"/>
         <id>https://baoli.wang/polly-chat-v35-thinking-visible/</id>
         
         <content type="html" xml:base="https://baoli.wang/polly-chat-v35-thinking-visible/">&lt;blockquote&gt;
-&lt;p&gt;&lt;strong&gt;系列回顾&lt;&#x2F;strong&gt;：&lt;a href=&quot;&#x2F;Polly-Chat-2.0&quot;&gt;2.0 零后端重构&lt;&#x2F;a&gt; → &lt;a href=&quot;&#x2F;polly-chat-vision-support&quot;&gt;Vision 多模态&lt;&#x2F;a&gt; → &lt;a href=&quot;&#x2F;polly-chat-d1-persistence&quot;&gt;D1 持久化&lt;&#x2F;a&gt; → &lt;a href=&quot;&#x2F;polly-chat-v25-welcome-indexeddb&quot;&gt;v2.5 欢迎屏 + IndexedDB&lt;&#x2F;a&gt; → &lt;a href=&quot;&#x2F;polly-chat-3-agent-loop&quot;&gt;3.0 自己翻博客&lt;&#x2F;a&gt; → &lt;strong&gt;本篇 v3.5&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;&#x2F;blockquote&gt;
-&lt;h2 id=&quot;yi-ke-man-man-chang-chu-lai-de-shu&quot;&gt;一棵慢慢长出来的树&lt;&#x2F;h2&gt;
-&lt;p&gt;这个挂在博客首页右下角的小聊天框，已经偷偷长了大半年：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;v1.0  (2025-02)  ─  原始形态：FastAPI + DeepSeek，问一句答一句
-&lt;&#x2F;span&gt;&lt;span&gt;v2.0  (2026-02)  ─  零后端：直连 CopilotX，SSE 流式，动态人设
-&lt;&#x2F;span&gt;&lt;span&gt;v2.1  (2026-02)  ─  视觉：支持粘贴&#x2F;上传图片
-&lt;&#x2F;span&gt;&lt;span&gt;v2.2  (2026-02)  ─  记忆：D1 持久化 + 回头客识别
-&lt;&#x2F;span&gt;&lt;span&gt;v2.5  (2026-02)  ─  欢迎屏 + IndexedDB 客户端持久化
-&lt;&#x2F;span&gt;&lt;span&gt;v3.0  (2026-04)  ─  Agent + Tools：搜索&#x2F;阅读博文，让博客自己翻博客
-&lt;&#x2F;span&gt;&lt;span&gt;v3.5  (2026-05)  ─  让思考被看见（本篇）  ✨
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;v3.0 解决的是&amp;quot;知识天花板&amp;quot;——访客问一篇博文，数字 Polly 不再凭 system prompt 硬编，而是真的去翻一遍。但上线后有个隐藏问题，&lt;strong&gt;只有访客真正问到需要查博文的问题时才会暴露&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;si-jie-tool-lu-jing-hui-rang-ren-gan-deng&quot;&gt;死结：tool 路径会让人干等&lt;&#x2F;h2&gt;
-&lt;p&gt;访客问&amp;quot;聊聊你最新的博文《镜子里的我》&amp;quot;，Worker 要跑三轮 LLM：&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;strong&gt;系列回顾&lt;/strong&gt;：&lt;a href=&quot;/Polly-Chat-2.0&quot;&gt;2.0 零后端重构&lt;/a&gt; → &lt;a href=&quot;/polly-chat-vision-support&quot;&gt;Vision 多模态&lt;/a&gt; → &lt;a href=&quot;/polly-chat-d1-persistence&quot;&gt;D1 持久化&lt;/a&gt; → &lt;a href=&quot;/polly-chat-v25-welcome-indexeddb&quot;&gt;v2.5 欢迎屏 + IndexedDB&lt;/a&gt; → &lt;a href=&quot;/polly-chat-3-agent-loop&quot;&gt;3.0 自己翻博客&lt;/a&gt; → &lt;strong&gt;本篇 v3.5&lt;/strong&gt;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h2 id=&quot;yi-ke-man-man-chang-chu-lai-de-shu&quot;&gt;一棵慢慢长出来的树&lt;/h2&gt;
+&lt;p&gt;这个挂在博客首页右下角的小聊天框，已经偷偷长了大半年：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;v1.0  (2025-02)  ─  原始形态：FastAPI + DeepSeek，问一句答一句&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;v2.0  (2026-02)  ─  零后端：直连 CopilotX，SSE 流式，动态人设&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;v2.1  (2026-02)  ─  视觉：支持粘贴/上传图片&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;v2.2  (2026-02)  ─  记忆：D1 持久化 + 回头客识别&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;v2.5  (2026-02)  ─  欢迎屏 + IndexedDB 客户端持久化&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;v3.0  (2026-04)  ─  Agent + Tools：搜索/阅读博文，让博客自己翻博客&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;v3.5  (2026-05)  ─  让思考被看见（本篇）  ✨&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;v3.0 解决的是&quot;知识天花板&quot;——访客问一篇博文，数字 Polly 不再凭 system prompt 硬编，而是真的去翻一遍。但上线后有个隐藏问题，&lt;strong&gt;只有访客真正问到需要查博文的问题时才会暴露&lt;/strong&gt;。&lt;/p&gt;
+&lt;h2 id=&quot;si-jie-tool-lu-jing-hui-rang-ren-gan-deng&quot;&gt;死结：tool 路径会让人干等&lt;/h2&gt;
+&lt;p&gt;访客问&quot;聊聊你最新的博文《镜子里的我》&quot;，Worker 要跑三轮 LLM：&lt;/p&gt;
 &lt;ol&gt;
-&lt;li&gt;模型决定调 &lt;code&gt;search_blog&lt;&#x2F;code&gt;，等响应，执行 tool&lt;&#x2F;li&gt;
-&lt;li&gt;模型拿到搜索结果，决定调 &lt;code&gt;get_article&lt;&#x2F;code&gt;，执行 tool&lt;&#x2F;li&gt;
-&lt;li&gt;模型拿到文章内容，才给出答复&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;p&gt;三轮都跑完，Worker 才返回 &lt;code&gt;Response&lt;&#x2F;code&gt;。访客在这之前看不到任何东西。&lt;&#x2F;p&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;测试&lt;&#x2F;th&gt;&lt;th&gt;触发 tool？&lt;&#x2F;th&gt;&lt;th&gt;TTFB&lt;&#x2F;th&gt;&lt;th&gt;Total&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;&amp;quot;你好&amp;quot;（无 tool）&lt;&#x2F;td&gt;&lt;td&gt;❌&lt;&#x2F;td&gt;&lt;td&gt;4s&lt;&#x2F;td&gt;&lt;td&gt;5s&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;问博文（冷）&lt;&#x2F;td&gt;&lt;td&gt;✅&lt;&#x2F;td&gt;&lt;td&gt;12.5s&lt;&#x2F;td&gt;&lt;td&gt;25s&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;问博文（热）&lt;&#x2F;td&gt;&lt;td&gt;✅&lt;&#x2F;td&gt;&lt;td&gt;&lt;strong&gt;19s&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;33s&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;p&gt;第二次比第一次还慢——不是缓存问题，是结构性的。TTFB = 所有 LLM 轮次 + 所有 tool 执行的累加。前端 15 秒 abort 超时一到：&lt;&#x2F;p&gt;
+&lt;li&gt;模型决定调 &lt;code&gt;search_blog&lt;/code&gt;，等响应，执行 tool&lt;/li&gt;
+&lt;li&gt;模型拿到搜索结果，决定调 &lt;code&gt;get_article&lt;/code&gt;，执行 tool&lt;/li&gt;
+&lt;li&gt;模型拿到文章内容，才给出答复&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;三轮都跑完，Worker 才返回 &lt;code&gt;Response&lt;/code&gt;。访客在这之前看不到任何东西。&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;测试&lt;/th&gt;&lt;th&gt;触发 tool？&lt;/th&gt;&lt;th&gt;TTFB&lt;/th&gt;&lt;th&gt;Total&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;&quot;你好&quot;（无 tool）&lt;/td&gt;&lt;td&gt;❌&lt;/td&gt;&lt;td&gt;4s&lt;/td&gt;&lt;td&gt;5s&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;问博文（冷）&lt;/td&gt;&lt;td&gt;✅&lt;/td&gt;&lt;td&gt;12.5s&lt;/td&gt;&lt;td&gt;25s&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;问博文（热）&lt;/td&gt;&lt;td&gt;✅&lt;/td&gt;&lt;td&gt;&lt;strong&gt;19s&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;33s&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;第二次比第一次还慢——不是缓存问题，是结构性的。TTFB = 所有 LLM 轮次 + 所有 tool 执行的累加。前端 15 秒 abort 超时一到：&lt;/p&gt;
 &lt;blockquote&gt;
-&lt;p&gt;🤔 Hmm, thinking too hard...&lt;&#x2F;p&gt;
-&lt;&#x2F;blockquote&gt;
-&lt;p&gt;错误文案再可爱，本质是体验事故。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;po-ti-li-ji-fan-hui-hou-tai-pao-xun-huan&quot;&gt;破题：立即返回，后台跑循环&lt;&#x2F;h2&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;方向&lt;&#x2F;th&gt;&lt;th&gt;评价&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;A. 应急&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;timeout 15s → 45s。止血，但访客仍然面对 24 秒空白&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;B. 根治&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;立即返回 Response，agent loop 移到后台，SSE 推自定义事件展示思考过程&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;p&gt;两个都做了。A 是五分钟的事，B 是这篇文章要讲的。&lt;&#x2F;p&gt;
-&lt;p&gt;核心思路：&lt;code&gt;TransformStream&lt;&#x2F;code&gt; 创建可读端立即返回给浏览器（TTFB &amp;lt; 200ms），agent loop 在可写端后台跑。三个关键点让这个结构成立：&lt;&#x2F;p&gt;
+&lt;p&gt;🤔 Hmm, thinking too hard...&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;错误文案再可爱，本质是体验事故。&lt;/p&gt;
+&lt;h2 id=&quot;po-ti-li-ji-fan-hui-hou-tai-pao-xun-huan&quot;&gt;破题：立即返回，后台跑循环&lt;/h2&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;方向&lt;/th&gt;&lt;th&gt;评价&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;A. 应急&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;timeout 15s → 45s。止血，但访客仍然面对 24 秒空白&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;B. 根治&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;立即返回 Response，agent loop 移到后台，SSE 推自定义事件展示思考过程&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;两个都做了。A 是五分钟的事，B 是这篇文章要讲的。&lt;/p&gt;
+&lt;p&gt;核心思路：&lt;code&gt;TransformStream&lt;/code&gt; 创建可读端立即返回给浏览器（TTFB &amp;lt; 200ms），agent loop 在可写端后台跑。三个关键点让这个结构成立：&lt;/p&gt;
 &lt;ol&gt;
-&lt;li&gt;&lt;strong&gt;&lt;code&gt;ctx.waitUntil(agentLoop())&lt;&#x2F;code&gt;&lt;&#x2F;strong&gt;：告诉 Cloudflare runtime &amp;quot;这个 Promise 完成之前别回收 isolate&amp;quot;，否则 Response 一返回 worker 就死了&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;自定义 &lt;code&gt;event: status&lt;&#x2F;code&gt; 事件&lt;&#x2F;strong&gt;：SSE 协议本来就允许自定义 event 类型，前端按类型分发——&lt;code&gt;status&lt;&#x2F;code&gt; 建 trace 卡片，&lt;code&gt;content_block_delta&lt;&#x2F;code&gt; 追加答案文字&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;每 4s 推送 &lt;code&gt;: hb&lt;&#x2F;code&gt; 注释行 + &lt;code&gt;X-Accel-Buffering: no&lt;&#x2F;code&gt;&lt;&#x2F;strong&gt;：双保险防止中间代理误判 idle 掐链接&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;h2 id=&quot;qia-pian-he-bing-er-bu-shi-shi-jian-shua-ping&quot;&gt;卡片合并，而不是事件刷屏&lt;&#x2F;h2&gt;
-&lt;p&gt;第一版 trace 把每个事件都建成独立一行，七八条刷下来视觉很乱。改成合并模式：&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;ctx.waitUntil(agentLoop())&lt;/code&gt;&lt;/strong&gt;：告诉 Cloudflare runtime &quot;这个 Promise 完成之前别回收 isolate&quot;，否则 Response 一返回 worker 就死了&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;自定义 &lt;code&gt;event: status&lt;/code&gt; 事件&lt;/strong&gt;：SSE 协议本来就允许自定义 event 类型，前端按类型分发——&lt;code&gt;status&lt;/code&gt; 建 trace 卡片，&lt;code&gt;content_block_delta&lt;/code&gt; 追加答案文字&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;每 4s 推送 &lt;code&gt;: hb&lt;/code&gt; 注释行 + &lt;code&gt;X-Accel-Buffering: no&lt;/code&gt;&lt;/strong&gt;：双保险防止中间代理误判 idle 掐链接&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&quot;qia-pian-he-bing-er-bu-shi-shi-jian-shua-ping&quot;&gt;卡片合并，而不是事件刷屏&lt;/h2&gt;
+&lt;p&gt;第一版 trace 把每个事件都建成独立一行，七八条刷下来视觉很乱。改成合并模式：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;code&gt;thinking&lt;&#x2F;code&gt; 事件不立即建卡片，作为下一个 &lt;code&gt;tool_call&lt;&#x2F;code&gt; 的 pending placeholder，连续多个自动合并&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;code&gt;tool_call&lt;&#x2F;code&gt; + &lt;code&gt;tool_result&lt;&#x2F;code&gt; 配对到同一张卡片：从 &lt;code&gt;⟳ 翻翻博客里有没有&amp;quot;镜子&amp;quot;&lt;&#x2F;code&gt; 原地变成 &lt;code&gt;✓ 翻翻博客里有没有&amp;quot;镜子&amp;quot; · 1 条结果&lt;&#x2F;code&gt;&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;p&gt;最终访客看到的是一栈整洁的 mini bubble：&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;polly-chat-v35-thinking-visible&#x2F;ScreenShot_Polly_Chat.png&quot; alt=&quot;Polly Chat v3.5 trace 卡片栈&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;正在跑的卡片有呼吸边框（蓝色 box-shadow 1.6s 脉冲），完成后消失，spinner 变 &lt;code&gt;✓&lt;&#x2F;code&gt;。流结束后整栈折叠为一行 pill：&lt;code&gt;✓ Polly 想了 19 秒 · 展开&lt;&#x2F;code&gt;。&lt;&#x2F;p&gt;
-&lt;p&gt;刷新页面后 trace 不会消失——IndexedDB 存了完整事件序列，&lt;code&gt;restoreHistory&lt;&#x2F;code&gt; 检测到 trace 直接重建折叠态（跳过动画，不假装&amp;quot;正在跑&amp;quot;）。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;jue-ce-fang-ke-shi-tu-debug-shi-tu&quot;&gt;决策：访客视图 ≠ debug 视图&lt;&#x2F;h2&gt;
-&lt;p&gt;这一版 UI 里&amp;quot;不做什么&amp;quot;比&amp;quot;做什么&amp;quot;更关键：&lt;&#x2F;p&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;不做&lt;&#x2F;th&gt;&lt;th&gt;理由&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;trace hover 显示 raw JSON&lt;&#x2F;td&gt;&lt;td&gt;访客不需要看 tool input&#x2F;output，那是 debug 视图&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;气泡尾部三角&lt;&#x2F;td&gt;&lt;td&gt;iMessage &#x2F; Claude.ai &#x2F; ChatGPT 都已放弃这种 2010s 设计语言&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;用户头像&lt;&#x2F;td&gt;&lt;td&gt;右对齐已够区分身份&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;done 状态用绿色&lt;&#x2F;td&gt;&lt;td&gt;跟博客主调色不搭，统一中性灰 + 主蓝&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;p&gt;后台 &lt;code&gt;chat_observatory&lt;&#x2F;code&gt; 是 debug 视图——那里留着 raw IO、mono 字体、详细参数。同一份数据，两套渲染逻辑。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;wen-an-rang-polly-xiang-polly&quot;&gt;文案：让 Polly 像 Polly&lt;&#x2F;h2&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;工程师视角&lt;&#x2F;th&gt;&lt;th&gt;Polly 第一人称&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;&lt;code&gt;搜索博客 &amp;quot;x&amp;quot;&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;翻翻博客里有没有 &amp;quot;x&amp;quot;&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;code&gt;阅读《x》&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;详细看看《x》&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;code&gt;查看最近 30 天&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;看看最近 30 天写了啥&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;code&gt;正在思考...&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;在脑子里翻一翻...&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;code&gt;Thought 19s · 4 steps&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;Polly 想了 19 秒&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;p&gt;访客感受到的不是&amp;quot;工具被调用&amp;quot;，而是一个数字分身在翻自己的记忆。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;gan-zhi-xing-neng&quot;&gt;感知 &amp;gt; 性能&lt;&#x2F;h2&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;指标&lt;&#x2F;th&gt;&lt;th&gt;v3.0&lt;&#x2F;th&gt;&lt;th&gt;v3.5&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;TTFB（tool 路径）&lt;&#x2F;td&gt;&lt;td&gt;12.5s&lt;&#x2F;td&gt;&lt;td&gt;&lt;strong&gt;1.7s&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;后端总耗时&lt;&#x2F;td&gt;&lt;td&gt;~25s&lt;&#x2F;td&gt;&lt;td&gt;~23s（不变）&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;前端误判超时&lt;&#x2F;td&gt;&lt;td&gt;✅ 必发&lt;&#x2F;td&gt;&lt;td&gt;❌ 不再发生&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;用户看到的&lt;&#x2F;td&gt;&lt;td&gt;干等 24s → 突然出文字&lt;&#x2F;td&gt;&lt;td&gt;立刻看到思考链 → 答案逐字流出&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;p&gt;后端跑 23 秒是物理上限，跑不掉。但&lt;strong&gt;感知耗时&lt;&#x2F;strong&gt;从 24 秒变成 ~2 秒。&lt;&#x2F;p&gt;
-&lt;p&gt;这不是博客 chat 独有的教训。任何后端要跑 ≥ 5 秒的 agent loop，前端都面临同样的取舍：等到底再说话，还是把过程拆成结构化事件流出去。&lt;strong&gt;让用户看见，而不是让用户等待&lt;&#x2F;strong&gt;。区别只是你愿不愿意把&amp;quot;思考过程&amp;quot;也设计成产品的一部分。&lt;&#x2F;p&gt;
-&lt;hr &#x2F;&gt;
-&lt;p&gt;刷新博客首页，问 Polly：&amp;quot;聊聊你最新的博文&amp;quot;。看着那个 &lt;code&gt;✓ Polly 想了 19 秒&lt;&#x2F;code&gt; 的折叠条出现——这次，等待是看得见的。&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;code&gt;thinking&lt;/code&gt; 事件不立即建卡片，作为下一个 &lt;code&gt;tool_call&lt;/code&gt; 的 pending placeholder，连续多个自动合并&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;tool_call&lt;/code&gt; + &lt;code&gt;tool_result&lt;/code&gt; 配对到同一张卡片：从 &lt;code&gt;⟳ 翻翻博客里有没有&quot;镜子&quot;&lt;/code&gt; 原地变成 &lt;code&gt;✓ 翻翻博客里有没有&quot;镜子&quot; · 1 条结果&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;最终访客看到的是一栈整洁的 mini bubble：&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://baoli.wang/polly-chat-v35-thinking-visible/ScreenShot_Polly_Chat.png&quot; alt=&quot;Polly Chat v3.5 trace 卡片栈&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;正在跑的卡片有呼吸边框（蓝色 box-shadow 1.6s 脉冲），完成后消失，spinner 变 &lt;code&gt;✓&lt;/code&gt;。流结束后整栈折叠为一行 pill：&lt;code&gt;✓ Polly 想了 19 秒 · 展开&lt;/code&gt;。&lt;/p&gt;
+&lt;p&gt;刷新页面后 trace 不会消失——IndexedDB 存了完整事件序列，&lt;code&gt;restoreHistory&lt;/code&gt; 检测到 trace 直接重建折叠态（跳过动画，不假装&quot;正在跑&quot;）。&lt;/p&gt;
+&lt;h2 id=&quot;jue-ce-fang-ke-shi-tu-debug-shi-tu&quot;&gt;决策：访客视图 ≠ debug 视图&lt;/h2&gt;
+&lt;p&gt;这一版 UI 里&quot;不做什么&quot;比&quot;做什么&quot;更关键：&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;不做&lt;/th&gt;&lt;th&gt;理由&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;trace hover 显示 raw JSON&lt;/td&gt;&lt;td&gt;访客不需要看 tool input/output，那是 debug 视图&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;气泡尾部三角&lt;/td&gt;&lt;td&gt;iMessage / Claude.ai / ChatGPT 都已放弃这种 2010s 设计语言&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;用户头像&lt;/td&gt;&lt;td&gt;右对齐已够区分身份&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;done 状态用绿色&lt;/td&gt;&lt;td&gt;跟博客主调色不搭，统一中性灰 + 主蓝&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;后台 &lt;code&gt;chat_observatory&lt;/code&gt; 是 debug 视图——那里留着 raw IO、mono 字体、详细参数。同一份数据，两套渲染逻辑。&lt;/p&gt;
+&lt;h2 id=&quot;wen-an-rang-polly-xiang-polly&quot;&gt;文案：让 Polly 像 Polly&lt;/h2&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;工程师视角&lt;/th&gt;&lt;th&gt;Polly 第一人称&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;&lt;code&gt;搜索博客 &quot;x&quot;&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;翻翻博客里有没有 &quot;x&quot;&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;code&gt;阅读《x》&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;详细看看《x》&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;code&gt;查看最近 30 天&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;看看最近 30 天写了啥&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;code&gt;正在思考...&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;在脑子里翻一翻...&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;code&gt;Thought 19s · 4 steps&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;Polly 想了 19 秒&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;访客感受到的不是&quot;工具被调用&quot;，而是一个数字分身在翻自己的记忆。&lt;/p&gt;
+&lt;h2 id=&quot;gan-zhi-xing-neng&quot;&gt;感知 &amp;gt; 性能&lt;/h2&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;指标&lt;/th&gt;&lt;th&gt;v3.0&lt;/th&gt;&lt;th&gt;v3.5&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;TTFB（tool 路径）&lt;/td&gt;&lt;td&gt;12.5s&lt;/td&gt;&lt;td&gt;&lt;strong&gt;1.7s&lt;/strong&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;后端总耗时&lt;/td&gt;&lt;td&gt;~25s&lt;/td&gt;&lt;td&gt;~23s（不变）&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;前端误判超时&lt;/td&gt;&lt;td&gt;✅ 必发&lt;/td&gt;&lt;td&gt;❌ 不再发生&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;用户看到的&lt;/td&gt;&lt;td&gt;干等 24s → 突然出文字&lt;/td&gt;&lt;td&gt;立刻看到思考链 → 答案逐字流出&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;后端跑 23 秒是物理上限，跑不掉。但&lt;strong&gt;感知耗时&lt;/strong&gt;从 24 秒变成 ~2 秒。&lt;/p&gt;
+&lt;p&gt;这不是博客 chat 独有的教训。任何后端要跑 ≥ 5 秒的 agent loop，前端都面临同样的取舍：等到底再说话，还是把过程拆成结构化事件流出去。&lt;strong&gt;让用户看见，而不是让用户等待&lt;/strong&gt;。区别只是你愿不愿意把&quot;思考过程&quot;也设计成产品的一部分。&lt;/p&gt;
+&lt;hr /&gt;
+&lt;p&gt;刷新博客首页，问 Polly：&quot;聊聊你最新的博文&quot;。看着那个 &lt;code&gt;✓ Polly 想了 19 秒&lt;/code&gt; 的折叠条出现——这次，等待是看得见的。&lt;/p&gt;
 </content>
         
     </entry>
@@ -215,20 +199,14 @@
         <updated>2026-02-20T00:00:00+00:00</updated>
         
         <author>
-          <name>
-            
-              Unknown
-            
-          </name>
+          <name>Unknown</name>
         </author>
         
         <link rel="alternate" type="text/html" href="https://baoli.wang/copilotx-v233-sse-streaming-fix/"/>
         <id>https://baoli.wang/copilotx-v233-sse-streaming-fix/</id>
         
-        <summary type="html">&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;Extra data: line 2 column 1 (char 160)
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;跑翻译实验的时候，terminal 刷出了这行错误。三个 streaming 测试，全军覆没。&lt;&#x2F;p&gt;
-</summary>
+        <summary type="html">&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Extra data: line 2 column 1 (char 160)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;跑翻译实验的时候，terminal 刷出了这行错误。三个 streaming 测试，全军覆没。&lt;/p&gt;</summary>
         
     </entry>
     <entry xml:lang="en">
@@ -237,21 +215,16 @@
         <updated>2026-02-01T00:00:00+00:00</updated>
         
         <author>
-          <name>
-            
-              Unknown
-            
-          </name>
+          <name>Unknown</name>
         </author>
         
         <link rel="alternate" type="text/html" href="https://baoli.wang/stylist-mcp-server-development/"/>
         <id>https://baoli.wang/stylist-mcp-server-development/</id>
         
-        <summary type="html">&lt;h2 id=&quot;yin-yan-dang-aiyu-jian-shi-shang&quot;&gt;引言：当AI遇见时尚&lt;&#x2F;h2&gt;
-&lt;p&gt;&amp;quot;推荐3套适合约会的优雅穿搭&amp;quot;——这样一句简单的自然语言请求，背后需要怎样的技术栈来实现？&lt;&#x2F;p&gt;
-&lt;p&gt;最近我完成了一个有趣的项目：&lt;strong&gt;Stylist MCP Server&lt;&#x2F;strong&gt;，一个AI驱动的时尚推荐服务。它能理解用户的穿搭需求（支持中英文），从53,789件服装数据库中智能检索，并给出专业的搭配建议。更重要的是，它遵循Anthropic的Model Context Protocol (MCP)标准，可以无缝集成到Claude Desktop、Cursor等AI工具中。&lt;&#x2F;p&gt;
-&lt;p&gt;今天，我想分享整个开发过程中的设计思路、技术选型和踩坑经验。&lt;&#x2F;p&gt;
-</summary>
+        <summary type="html">&lt;h2 id=&quot;yin-yan-dang-aiyu-jian-shi-shang&quot;&gt;引言：当AI遇见时尚&lt;/h2&gt;
+&lt;p&gt;&quot;推荐3套适合约会的优雅穿搭&quot;——这样一句简单的自然语言请求，背后需要怎样的技术栈来实现？&lt;/p&gt;
+&lt;p&gt;最近我完成了一个有趣的项目：&lt;strong&gt;Stylist MCP Server&lt;/strong&gt;，一个AI驱动的时尚推荐服务。它能理解用户的穿搭需求（支持中英文），从53,789件服装数据库中智能检索，并给出专业的搭配建议。更重要的是，它遵循Anthropic的Model Context Protocol (MCP)标准，可以无缝集成到Claude Desktop、Cursor等AI工具中。&lt;/p&gt;
+&lt;p&gt;今天，我想分享整个开发过程中的设计思路、技术选型和踩坑经验。&lt;/p&gt;</summary>
         
     </entry>
 </feed>

@@ -13,104 +13,96 @@
         <updated>2026-04-06T00:00:00+00:00</updated>
         
         <author>
-          <name>
-            
-              Unknown
-            
-          </name>
+          <name>Unknown</name>
         </author>
         
         <link rel="alternate" type="text/html" href="https://baoli.wang/copilotx-dashboard-first-eyes/"/>
         <id>https://baoli.wang/copilotx-dashboard-first-eyes/</id>
         
-        <content type="html" xml:base="https://baoli.wang/copilotx-dashboard-first-eyes/">&lt;p&gt;CopilotX 上线三个月了。&lt;&#x2F;p&gt;
-&lt;p&gt;从 &lt;a href=&quot;&#x2F;copilotx-v23-tools-support-journey&quot;&gt;v2.3.0 的 tools 支持&lt;&#x2F;a&gt;，到 &lt;a href=&quot;&#x2F;copilotx-v233-sse-streaming-fix&quot;&gt;v2.3.3 的流式修复&lt;&#x2F;a&gt;，再到上周那个 &lt;a href=&quot;&#x2F;copilotx-vision-debug-journey&quot;&gt;藏着三个 bug 的 400&lt;&#x2F;a&gt;——它转发了多少请求？烧了多少 token？帮我省了多少钱？&lt;&#x2F;p&gt;
-&lt;p&gt;我一个数字都说不出来。&lt;&#x2F;p&gt;
-&lt;p&gt;这就像开了三个月的出租车，不知道跑了多少公里，不知道油耗，不知道收入。仪表盘是黑的，全凭感觉飞。&lt;&#x2F;p&gt;
-&lt;p&gt;今晚，给它装眼睛。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;ling-chen-san-dian-ban-de-jia-gou&quot;&gt;凌晨三点半的架构&lt;&#x2F;h2&gt;
-&lt;p&gt;想法很简单：一个嵌入式 dashboard，不加依赖，不建前端项目，全部塞进一个 Python 文件里。&lt;&#x2F;p&gt;
-&lt;p&gt;架构三件套：&lt;&#x2F;p&gt;
+        <content type="html" xml:base="https://baoli.wang/copilotx-dashboard-first-eyes/">&lt;p&gt;CopilotX 上线三个月了。&lt;/p&gt;
+&lt;p&gt;从 &lt;a href=&quot;/copilotx-v23-tools-support-journey&quot;&gt;v2.3.0 的 tools 支持&lt;/a&gt;，到 &lt;a href=&quot;/copilotx-v233-sse-streaming-fix&quot;&gt;v2.3.3 的流式修复&lt;/a&gt;，再到上周那个 &lt;a href=&quot;/copilotx-vision-debug-journey&quot;&gt;藏着三个 bug 的 400&lt;/a&gt;——它转发了多少请求？烧了多少 token？帮我省了多少钱？&lt;/p&gt;
+&lt;p&gt;我一个数字都说不出来。&lt;/p&gt;
+&lt;p&gt;这就像开了三个月的出租车，不知道跑了多少公里，不知道油耗，不知道收入。仪表盘是黑的，全凭感觉飞。&lt;/p&gt;
+&lt;p&gt;今晚，给它装眼睛。&lt;/p&gt;
+&lt;h2 id=&quot;ling-chen-san-dian-ban-de-jia-gou&quot;&gt;凌晨三点半的架构&lt;/h2&gt;
+&lt;p&gt;想法很简单：一个嵌入式 dashboard，不加依赖，不建前端项目，全部塞进一个 Python 文件里。&lt;/p&gt;
+&lt;p&gt;架构三件套：&lt;/p&gt;
 &lt;ol&gt;
-&lt;li&gt;&lt;strong&gt;MetricsMiddleware&lt;&#x2F;strong&gt; — FastAPI 中间件，拦截所有 &lt;code&gt;&#x2F;v1&#x2F;*&lt;&#x2F;code&gt; 请求，记录时间、状态码、client IP&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;MetricsStore&lt;&#x2F;strong&gt; — SQLite + WAL 模式，线程安全，内置 API 价格表估算成本&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;routes_dashboard&lt;&#x2F;strong&gt; — 一个 538 行的 HTML 文件，嵌在 Python 字符串里（是的，就这么粗暴）&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;p&gt;为什么不用前端框架？因为 CopilotX 的哲学是&lt;strong&gt;零外部依赖&lt;&#x2F;strong&gt;。它是个代理，不是个 web 应用。Dashboard 只是个附赠品——打开浏览器就能看，不需要 &lt;code&gt;npm install&lt;&#x2F;code&gt; 任何东西。&lt;&#x2F;p&gt;
-&lt;p&gt;唯一的外部引用是 Chart.js 的 CDN 和 Google Fonts。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;45-fen-zhong-7-ge-commit&quot;&gt;45 分钟，7 个 commit&lt;&#x2F;h2&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;03:38  feat: add metrics dashboard with auth (v2.4.0)    +747
-&lt;&#x2F;span&gt;&lt;span&gt;03:45  fix: address code review P0&#x2F;P1 issues              +132 -15
-&lt;&#x2F;span&gt;&lt;span&gt;03:48  fix: Anthropic streaming token tracking             +13 -2
-&lt;&#x2F;span&gt;&lt;span&gt;03:54  fix: SSE parsing for multi-line Anthropic chunks    +12 -7
-&lt;&#x2F;span&gt;&lt;span&gt;03:59  fix: record true stream duration instead of 2ms     +31 -17
-&lt;&#x2F;span&gt;&lt;span&gt;04:08  design: completely redesign dashboard UI            +337 -174
-&lt;&#x2F;span&gt;&lt;span&gt;04:21  fix: security hardening + dashboard polish          +43 -11
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;第一个 commit 是 Polly（数字分身）写的初版——功能完整，但界面像个 90 年代的管理后台。我看了一眼，说&amp;quot;重新设计&amp;quot;。于是有了 04:08 那个 337 行的 UI 重写。&lt;&#x2F;p&gt;
-&lt;p&gt;中间四个 fix 才是有意思的部分。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;liu-shi-qing-qiu-de-du-liang-xian-jing&quot;&gt;流式请求的度量陷阱&lt;&#x2F;h3&gt;
-&lt;p&gt;CopilotX 的核心场景是流式转发：客户端发请求，CopilotX 拿到后端的 SSE 流，逐块转发。问题来了——中间件在 &lt;code&gt;response&lt;&#x2F;code&gt; 返回时就记录了 latency，但此时流还没开始传。&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 中间件记录的 latency：请求到第一个响应头的时间
-&lt;&#x2F;span&gt;&lt;span&gt;latency_ms = &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;round&lt;&#x2F;span&gt;&lt;span&gt;((time.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;time&lt;&#x2F;span&gt;&lt;span&gt;() - start) * &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;1000&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;2&lt;&#x2F;span&gt;&lt;span&gt;)
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;结果所有流式请求的延迟都是 2ms。这不是延迟，这是&amp;quot;我刚拿起电话&amp;quot;的时间。&lt;&#x2F;p&gt;
-&lt;p&gt;修法是在流式 wrapper 里记录真正的流结束时间，完成后回填：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# streaming.py — 流结束后更新真实耗时和 token 数
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;if &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;hasattr&lt;&#x2F;span&gt;&lt;span&gt;(request.state, &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;metrics_row_id&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;):
-&lt;&#x2F;span&gt;&lt;span&gt;    store.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;update_tokens&lt;&#x2F;span&gt;&lt;span&gt;(
-&lt;&#x2F;span&gt;&lt;span&gt;        &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;row_id&lt;&#x2F;span&gt;&lt;span&gt;=request.state.metrics_row_id,
-&lt;&#x2F;span&gt;&lt;span&gt;        &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;input_tokens&lt;&#x2F;span&gt;&lt;span&gt;=token_count.input,
-&lt;&#x2F;span&gt;&lt;span&gt;        &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;output_tokens&lt;&#x2F;span&gt;&lt;span&gt;=token_count.output,
-&lt;&#x2F;span&gt;&lt;span&gt;        &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;latency_ms&lt;&#x2F;span&gt;&lt;span&gt;=&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;round&lt;&#x2F;span&gt;&lt;span&gt;((time.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;time&lt;&#x2F;span&gt;&lt;span&gt;() - start) * &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;1000&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;2&lt;&#x2F;span&gt;&lt;span&gt;),
-&lt;&#x2F;span&gt;&lt;span&gt;    )
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;另一个坑：Anthropic 的 SSE 格式。标准 SSE 是一行一个 &lt;code&gt;data:&lt;&#x2F;code&gt;，但 Anthropic 偶尔会发多行 chunk。原来的 parser 按行分割后直接 &lt;code&gt;json.loads()&lt;&#x2F;code&gt;，遇到多行 chunk 就炸了。&lt;&#x2F;p&gt;
-&lt;p&gt;这些都是&amp;quot;看起来能跑，跑起来数据是错的&amp;quot;问题。Dashboard 不上线，永远发现不了。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;xiao-long-xia-shuo-yan-jing-lou-guang-liao&quot;&gt;小龙虾说：眼睛漏光了&lt;&#x2F;h2&gt;
-&lt;p&gt;04:08 UI 重写完，我把截图丢给小龙虾做 Review。它一眼看出三个问题：&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;strong&gt;MetricsMiddleware&lt;/strong&gt; — FastAPI 中间件，拦截所有 &lt;code&gt;/v1/*&lt;/code&gt; 请求，记录时间、状态码、client IP&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;MetricsStore&lt;/strong&gt; — SQLite + WAL 模式，线程安全，内置 API 价格表估算成本&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;routes_dashboard&lt;/strong&gt; — 一个 538 行的 HTML 文件，嵌在 Python 字符串里（是的，就这么粗暴）&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;为什么不用前端框架？因为 CopilotX 的哲学是&lt;strong&gt;零外部依赖&lt;/strong&gt;。它是个代理，不是个 web 应用。Dashboard 只是个附赠品——打开浏览器就能看，不需要 &lt;code&gt;npm install&lt;/code&gt; 任何东西。&lt;/p&gt;
+&lt;p&gt;唯一的外部引用是 Chart.js 的 CDN 和 Google Fonts。&lt;/p&gt;
+&lt;h2 id=&quot;45-fen-zhong-7-ge-commit&quot;&gt;45 分钟，7 个 commit&lt;/h2&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;03:38  feat: add metrics dashboard with auth (v2.4.0)    +747&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;03:45  fix: address code review P0/P1 issues              +132 -15&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;03:48  fix: Anthropic streaming token tracking             +13 -2&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;03:54  fix: SSE parsing for multi-line Anthropic chunks    +12 -7&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;03:59  fix: record true stream duration instead of 2ms     +31 -17&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;04:08  design: completely redesign dashboard UI            +337 -174&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;04:21  fix: security hardening + dashboard polish          +43 -11&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;第一个 commit 是 Polly（数字分身）写的初版——功能完整，但界面像个 90 年代的管理后台。我看了一眼，说&quot;重新设计&quot;。于是有了 04:08 那个 337 行的 UI 重写。&lt;/p&gt;
+&lt;p&gt;中间四个 fix 才是有意思的部分。&lt;/p&gt;
+&lt;h3 id=&quot;liu-shi-qing-qiu-de-du-liang-xian-jing&quot;&gt;流式请求的度量陷阱&lt;/h3&gt;
+&lt;p&gt;CopilotX 的核心场景是流式转发：客户端发请求，CopilotX 拿到后端的 SSE 流，逐块转发。问题来了——中间件在 &lt;code&gt;response&lt;/code&gt; 返回时就记录了 latency，但此时流还没开始传。&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 中间件记录的 latency：请求到第一个响应头的时间&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;latency_ms&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; round&lt;/span&gt;&lt;span&gt;((time.time()&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; -&lt;/span&gt;&lt;span&gt; start)&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; *&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 1000&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 2&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;结果所有流式请求的延迟都是 2ms。这不是延迟，这是&quot;我刚拿起电话&quot;的时间。&lt;/p&gt;
+&lt;p&gt;修法是在流式 wrapper 里记录真正的流结束时间，完成后回填：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# streaming.py — 流结束后更新真实耗时和 token 数&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;if&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; hasattr&lt;/span&gt;&lt;span&gt;(request.state,&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;metrics_row_id&amp;quot;&lt;/span&gt;&lt;span&gt;):&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    store.update_tokens(&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;        row_id&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span&gt;request.state.metrics_row_id,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;        input_tokens&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span&gt;token_count.input,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;        output_tokens&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span&gt;token_count.output,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;        latency_ms&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;round&lt;/span&gt;&lt;span&gt;((time.time()&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; -&lt;/span&gt;&lt;span&gt; start)&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; *&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 1000&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 2&lt;/span&gt;&lt;span&gt;),&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    )&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;另一个坑：Anthropic 的 SSE 格式。标准 SSE 是一行一个 &lt;code&gt;data:&lt;/code&gt;，但 Anthropic 偶尔会发多行 chunk。原来的 parser 按行分割后直接 &lt;code&gt;json.loads()&lt;/code&gt;，遇到多行 chunk 就炸了。&lt;/p&gt;
+&lt;p&gt;这些都是&quot;看起来能跑，跑起来数据是错的&quot;问题。Dashboard 不上线，永远发现不了。&lt;/p&gt;
+&lt;h2 id=&quot;xiao-long-xia-shuo-yan-jing-lou-guang-liao&quot;&gt;小龙虾说：眼睛漏光了&lt;/h2&gt;
+&lt;p&gt;04:08 UI 重写完，我把截图丢给小龙虾做 Review。它一眼看出三个问题：&lt;/p&gt;
 &lt;blockquote&gt;
 &lt;ol&gt;
-&lt;li&gt;&lt;code&gt;&#x2F;health&lt;&#x2F;code&gt; 端点暴露了 &lt;code&gt;authenticated&lt;&#x2F;code&gt; 字段——安全隐患&lt;&#x2F;li&gt;
-&lt;li&gt;401 请求也被记录进 metrics——测试数据污染真实统计&lt;&#x2F;li&gt;
-&lt;li&gt;Nginx 还在广播版本号&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;&#x2F;blockquote&gt;
-&lt;p&gt;第二个最狠。我之前调试的时候发了一堆 401 请求，全被忠实地记进了数据库。Dashboard 上显示的请求里，有一半是我自己的测试垃圾。&lt;&#x2F;p&gt;
-&lt;p&gt;就像装了一面镜子，结果镜子里有一半是灰尘。&lt;&#x2F;p&gt;
-&lt;p&gt;修复很直接——middleware 里加一行，401 直接跳过不记录；&lt;code&gt;&#x2F;health&lt;&#x2F;code&gt; 砍掉敏感字段；再加一个 &lt;code&gt;DELETE &#x2F;dashboard&#x2F;api&#x2F;data&lt;&#x2F;code&gt; 让管理员随时清档。Nginx 加了 &lt;code&gt;server_tokens off&lt;&#x2F;code&gt;，十秒的事。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;yan-jing-huan-lian-mang&quot;&gt;眼睛还脸盲&lt;&#x2F;h2&gt;
-&lt;p&gt;安全修完了，我看着 Dashboard 的 CLIENT 列，发现了一个新问题：全是 &lt;code&gt;127.0.0.1&lt;&#x2F;code&gt;。&lt;&#x2F;p&gt;
-&lt;p&gt;VM 上跑着四个服务——TideWatch、SoulArena、Stylist、还有 CopilotX 自己。它们都通过 localhost 调 CopilotX，所以 IP 全一样。眼睛是睁开了，但它分不清谁是谁。&lt;&#x2F;p&gt;
-&lt;p&gt;小龙虾建议了一个三层身份模型：&lt;&#x2F;p&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;维度&lt;&#x2F;th&gt;&lt;th&gt;字段&lt;&#x2F;th&gt;&lt;th&gt;来源&lt;&#x2F;th&gt;&lt;th&gt;用途&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;网络层&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;client_ip&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;td&gt;TCP 连接&lt;&#x2F;td&gt;&lt;td&gt;IP 定位&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;应用层&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;client_id&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;X-Client-Id&lt;&#x2F;code&gt; header&lt;&#x2F;td&gt;&lt;td&gt;服务区分&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;用户层&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;user_id&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;td&gt;未来 API Key 映射&lt;&#x2F;td&gt;&lt;td&gt;多用户（Phase 2&#x2F;3）&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;p&gt;改动很小：middleware 读一行 header，store 加一列，Dashboard 优先显示 &lt;code&gt;client_id&lt;&#x2F;code&gt;，没有的话 fallback 到 IP。各服务端加一行：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span&gt;default_headers = {&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;X-Client-Id&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;tidewatch&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;}
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;有 header 的请求，CLIENT 列青色显示服务名；没有的，灰色显示 IP。脸盲治好了。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;916-xing-de-quan-mao&quot;&gt;916 行的全貌&lt;&#x2F;h2&gt;
-&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;copilotx-dashboard-first-eyes&#x2F;dashboard.png&quot; alt=&quot;CopilotX Dashboard&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;全部嵌在一个 Python 文件里。SQLite WAL 模式，线程安全，零外部依赖。打开浏览器就能看到：48 小时请求时间线、按官方定价估算的成本、真实的端到端延迟分布、模型调用比例，还有每条请求的完整明细——从 token 数到 Client 身份。&lt;&#x2F;p&gt;
-&lt;p&gt;暗色主题，霓虹色点缀。看起来像个正经的 DevOps 监控面板，其实只是个 Python 字符串。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;mang-fei-jie-shu&quot;&gt;盲飞结束&lt;&#x2F;h2&gt;
-&lt;p&gt;三个月前 CopilotX 上线的时候，我只关心&amp;quot;能不能用&amp;quot;。v2.3 解决了 tools，v2.3.3 解决了流式，v2.4 解决了&amp;quot;你到底干了什么&amp;quot;。&lt;&#x2F;p&gt;
-&lt;p&gt;从功能到稳定到可观测——这大概就是一个工具成熟的三步曲。而可观测性本身也走了三步：先能看（Dashboard），再看准（401 过滤 + 流式真实耗时），最后看清谁是谁（&lt;code&gt;X-Client-Id&lt;&#x2F;code&gt;）。&lt;&#x2F;p&gt;
-&lt;p&gt;下次有人问我&amp;quot;CopilotX 省了多少钱&amp;quot;，我终于不用说&amp;quot;大概&amp;quot;了。打开 Dashboard，数字就在那里。&lt;&#x2F;p&gt;
-&lt;hr &#x2F;&gt;
-&lt;p&gt;&lt;strong&gt;系列回顾&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;版本&lt;&#x2F;th&gt;&lt;th&gt;日期&lt;&#x2F;th&gt;&lt;th&gt;文章&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;v2.0&lt;&#x2F;td&gt;&lt;td&gt;02&#x2F;09&lt;&#x2F;td&gt;&lt;td&gt;&lt;a href=&quot;&#x2F;copilotx-turn-copilot-into-local-api&quot;&gt;CopilotX：把 Copilot 变成本地 API&lt;&#x2F;a&gt;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;v2.1&lt;&#x2F;td&gt;&lt;td&gt;02&#x2F;09&lt;&#x2F;td&gt;&lt;td&gt;&lt;a href=&quot;&#x2F;copilotx-v2-remote-deployment&quot;&gt;CopilotX v2.1：从本机到云端&lt;&#x2F;a&gt;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;v2.3.0&lt;&#x2F;td&gt;&lt;td&gt;02&#x2F;13&lt;&#x2F;td&gt;&lt;td&gt;&lt;a href=&quot;&#x2F;copilotx-v23-tools-support-journey&quot;&gt;v2.3.0：终于能用 tools 了&lt;&#x2F;a&gt;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;v2.3.2&lt;&#x2F;td&gt;&lt;td&gt;02&#x2F;18&lt;&#x2F;td&gt;&lt;td&gt;&lt;a href=&quot;&#x2F;copilotx-v232-error-passthrough&quot;&gt;v2.3.2：当 400 变成了「你猜怎么了」&lt;&#x2F;a&gt;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;v2.3.3&lt;&#x2F;td&gt;&lt;td&gt;02&#x2F;20&lt;&#x2F;td&gt;&lt;td&gt;&lt;a href=&quot;&#x2F;copilotx-v233-sse-streaming-fix&quot;&gt;v2.3.3：一个空行引发的「血案」&lt;&#x2F;a&gt;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;v2.4.0&lt;&#x2F;td&gt;&lt;td&gt;03&#x2F;28&lt;&#x2F;td&gt;&lt;td&gt;&lt;a href=&quot;&#x2F;copilotx-vision-debug-journey&quot;&gt;一个 400 背后藏着三个 Bug&lt;&#x2F;a&gt;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;v2.4.0&lt;&#x2F;td&gt;&lt;td&gt;04&#x2F;06&lt;&#x2F;td&gt;&lt;td&gt;&lt;strong&gt;盲飞三个月后，它终于睁开了眼&lt;&#x2F;strong&gt;（本文）&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
+&lt;li&gt;&lt;code&gt;/health&lt;/code&gt; 端点暴露了 &lt;code&gt;authenticated&lt;/code&gt; 字段——安全隐患&lt;/li&gt;
+&lt;li&gt;401 请求也被记录进 metrics——测试数据污染真实统计&lt;/li&gt;
+&lt;li&gt;Nginx 还在广播版本号&lt;/li&gt;
+&lt;/ol&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;第二个最狠。我之前调试的时候发了一堆 401 请求，全被忠实地记进了数据库。Dashboard 上显示的请求里，有一半是我自己的测试垃圾。&lt;/p&gt;
+&lt;p&gt;就像装了一面镜子，结果镜子里有一半是灰尘。&lt;/p&gt;
+&lt;p&gt;修复很直接——middleware 里加一行，401 直接跳过不记录；&lt;code&gt;/health&lt;/code&gt; 砍掉敏感字段；再加一个 &lt;code&gt;DELETE /dashboard/api/data&lt;/code&gt; 让管理员随时清档。Nginx 加了 &lt;code&gt;server_tokens off&lt;/code&gt;，十秒的事。&lt;/p&gt;
+&lt;h2 id=&quot;yan-jing-huan-lian-mang&quot;&gt;眼睛还脸盲&lt;/h2&gt;
+&lt;p&gt;安全修完了，我看着 Dashboard 的 CLIENT 列，发现了一个新问题：全是 &lt;code&gt;127.0.0.1&lt;/code&gt;。&lt;/p&gt;
+&lt;p&gt;VM 上跑着四个服务——TideWatch、SoulArena、Stylist、还有 CopilotX 自己。它们都通过 localhost 调 CopilotX，所以 IP 全一样。眼睛是睁开了，但它分不清谁是谁。&lt;/p&gt;
+&lt;p&gt;小龙虾建议了一个三层身份模型：&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;维度&lt;/th&gt;&lt;th&gt;字段&lt;/th&gt;&lt;th&gt;来源&lt;/th&gt;&lt;th&gt;用途&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;网络层&lt;/td&gt;&lt;td&gt;&lt;code&gt;client_ip&lt;/code&gt;&lt;/td&gt;&lt;td&gt;TCP 连接&lt;/td&gt;&lt;td&gt;IP 定位&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;应用层&lt;/td&gt;&lt;td&gt;&lt;code&gt;client_id&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;X-Client-Id&lt;/code&gt; header&lt;/td&gt;&lt;td&gt;服务区分&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;用户层&lt;/td&gt;&lt;td&gt;&lt;code&gt;user_id&lt;/code&gt;&lt;/td&gt;&lt;td&gt;未来 API Key 映射&lt;/td&gt;&lt;td&gt;多用户（Phase 2/3）&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;改动很小：middleware 读一行 header，store 加一列，Dashboard 优先显示 &lt;code&gt;client_id&lt;/code&gt;，没有的话 fallback 到 IP。各服务端加一行：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;default_headers&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span&gt; {&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;X-Client-Id&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;tidewatch&amp;quot;&lt;/span&gt;&lt;span&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;有 header 的请求，CLIENT 列青色显示服务名；没有的，灰色显示 IP。脸盲治好了。&lt;/p&gt;
+&lt;h2 id=&quot;916-xing-de-quan-mao&quot;&gt;916 行的全貌&lt;/h2&gt;
+&lt;p&gt;&lt;img src=&quot;https://baoli.wang/copilotx-dashboard-first-eyes/dashboard.png&quot; alt=&quot;CopilotX Dashboard&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;全部嵌在一个 Python 文件里。SQLite WAL 模式，线程安全，零外部依赖。打开浏览器就能看到：48 小时请求时间线、按官方定价估算的成本、真实的端到端延迟分布、模型调用比例，还有每条请求的完整明细——从 token 数到 Client 身份。&lt;/p&gt;
+&lt;p&gt;暗色主题，霓虹色点缀。看起来像个正经的 DevOps 监控面板，其实只是个 Python 字符串。&lt;/p&gt;
+&lt;h2 id=&quot;mang-fei-jie-shu&quot;&gt;盲飞结束&lt;/h2&gt;
+&lt;p&gt;三个月前 CopilotX 上线的时候，我只关心&quot;能不能用&quot;。v2.3 解决了 tools，v2.3.3 解决了流式，v2.4 解决了&quot;你到底干了什么&quot;。&lt;/p&gt;
+&lt;p&gt;从功能到稳定到可观测——这大概就是一个工具成熟的三步曲。而可观测性本身也走了三步：先能看（Dashboard），再看准（401 过滤 + 流式真实耗时），最后看清谁是谁（&lt;code&gt;X-Client-Id&lt;/code&gt;）。&lt;/p&gt;
+&lt;p&gt;下次有人问我&quot;CopilotX 省了多少钱&quot;，我终于不用说&quot;大概&quot;了。打开 Dashboard，数字就在那里。&lt;/p&gt;
+&lt;hr /&gt;
+&lt;p&gt;&lt;strong&gt;系列回顾&lt;/strong&gt;&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;版本&lt;/th&gt;&lt;th&gt;日期&lt;/th&gt;&lt;th&gt;文章&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;v2.0&lt;/td&gt;&lt;td&gt;02/09&lt;/td&gt;&lt;td&gt;&lt;a href=&quot;/copilotx-turn-copilot-into-local-api&quot;&gt;CopilotX：把 Copilot 变成本地 API&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;v2.1&lt;/td&gt;&lt;td&gt;02/09&lt;/td&gt;&lt;td&gt;&lt;a href=&quot;/copilotx-v2-remote-deployment&quot;&gt;CopilotX v2.1：从本机到云端&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;v2.3.0&lt;/td&gt;&lt;td&gt;02/13&lt;/td&gt;&lt;td&gt;&lt;a href=&quot;/copilotx-v23-tools-support-journey&quot;&gt;v2.3.0：终于能用 tools 了&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;v2.3.2&lt;/td&gt;&lt;td&gt;02/18&lt;/td&gt;&lt;td&gt;&lt;a href=&quot;/copilotx-v232-error-passthrough&quot;&gt;v2.3.2：当 400 变成了「你猜怎么了」&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;v2.3.3&lt;/td&gt;&lt;td&gt;02/20&lt;/td&gt;&lt;td&gt;&lt;a href=&quot;/copilotx-v233-sse-streaming-fix&quot;&gt;v2.3.3：一个空行引发的「血案」&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;v2.4.0&lt;/td&gt;&lt;td&gt;03/28&lt;/td&gt;&lt;td&gt;&lt;a href=&quot;/copilotx-vision-debug-journey&quot;&gt;一个 400 背后藏着三个 Bug&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;v2.4.0&lt;/td&gt;&lt;td&gt;04/06&lt;/td&gt;&lt;td&gt;&lt;strong&gt;盲飞三个月后，它终于睁开了眼&lt;/strong&gt;（本文）&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
 </content>
         
     </entry>
@@ -120,119 +112,108 @@
         <updated>2026-03-29T00:00:00+00:00</updated>
         
         <author>
-          <name>
-            
-              Unknown
-            
-          </name>
+          <name>Unknown</name>
         </author>
         
         <link rel="alternate" type="text/html" href="https://baoli.wang/tidewatch-automated-operations/"/>
         <id>https://baoli.wang/tidewatch-automated-operations/</id>
         
-        <content type="html" xml:base="https://baoli.wang/tidewatch-automated-operations/">&lt;p&gt;接上回：&lt;a href=&quot;&#x2F;tidewatch-self-reflection&quot;&gt;观潮自省记&lt;&#x2F;a&gt;——52 条信号回头看，AI 引擎学会了第四条纪律。&lt;&#x2F;p&gt;
-&lt;p&gt;那篇讲的是让系统回头审视自己。这篇讲的是下一步：&lt;strong&gt;让它自己醒来&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;8-miao&quot;&gt;8 秒&lt;&#x2F;h2&gt;
-&lt;p&gt;每天晚上打开观潮 Dashboard，同一个流程：&lt;&#x2F;p&gt;
-&lt;p&gt;点开 → 骨架屏 → &amp;quot;正在加载...&amp;quot; → 8 秒后数据刷出来。&lt;&#x2F;p&gt;
-&lt;p&gt;18 天了。每天 8 秒，不多，但每次都让我意识到一件事——&lt;strong&gt;是我在等它，不是它在等我&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
-&lt;p&gt;这个系统有 14 个 MCP 工具、三级股票池、LLM 叙事引擎，已经部署在云端 24 小时在线。可它不会自己动。每次都得有人按一下按钮，它才开始干活。&lt;&#x2F;p&gt;
-&lt;p&gt;就像养了一条会算命的鱼，但每次想知道运势，还得自己走过去敲鱼缸。&lt;&#x2F;p&gt;
-&lt;p&gt;周日晚上，我终于问出了那个问题：&lt;strong&gt;为什么不让它自己跑？&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;bu-shi-lai-kan-chao-de&quot;&gt;不是来看潮的&lt;&#x2F;h2&gt;
-&lt;p&gt;事情其实不是从 TideWatch 开始的。&lt;&#x2F;p&gt;
-&lt;p&gt;周日晚上本来是做 Azure VM 安全体检——小龙虾扫了一圈服务器，出了份 7.5 分的报告。过程中顺手拉了 CopilotX 的日志，发现全是扫描器在敲门：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;46.151.182.85 - &amp;quot;GET &#x2F;beta&#x2F;.env HTTP&#x2F;1.0&amp;quot; 401
-&lt;&#x2F;span&gt;&lt;span&gt;46.151.182.85 - &amp;quot;GET &#x2F;.aws&#x2F;credentials HTTP&#x2F;1.0&amp;quot; 401
-&lt;&#x2F;span&gt;&lt;span&gt;46.151.182.85 - &amp;quot;POST &#x2F;vendor&#x2F;phpunit&#x2F;src&#x2F;Util&#x2F;PHP&#x2F;eval-stdin.php HTTP&#x2F;1.0&amp;quot; 401
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;一个 IP，36 条请求，从 &lt;code&gt;.env&lt;&#x2F;code&gt; 扫到 &lt;code&gt;phpunit&lt;&#x2F;code&gt; RCE 再到 AWS 密钥，教科书级的漏洞扫描。还有个执着的朋友 &lt;code&gt;78.153.140.156&lt;&#x2F;code&gt;，每小时回来扫一次 &lt;code&gt;.env&lt;&#x2F;code&gt;，全天三班倒。&lt;&#x2F;p&gt;
-&lt;p&gt;好消息是全部 401 挡住了。坏消息是——&lt;strong&gt;fail2ban 居然没装&lt;&#x2F;strong&gt;。当天已经有 273 次 SSH 暴力破解尝试。&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; apt-get install&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -y&lt;&#x2F;span&gt;&lt;span&gt; fail2ban
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; systemctl enable&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; --now&lt;&#x2F;span&gt;&lt;span&gt; fail2ban
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;一分钟搞定。刚装完就 ban 了第一个 IP：&lt;code&gt;92.118.39.76&lt;&#x2F;code&gt;，一个拿 &lt;code&gt;oracle&lt;&#x2F;code&gt;、&lt;code&gt;admin&lt;&#x2F;code&gt;、&lt;code&gt;sol&lt;&#x2F;code&gt;、&lt;code&gt;solana&lt;&#x2F;code&gt; 各种用户名爆破的家伙。&lt;&#x2F;p&gt;
-&lt;p&gt;顺便杀掉一个幽灵进程——旧的 Blog Backend 在端口 50206 上跑了 30 天，kill 掉之后又自己复活了。原来背后有个 &lt;code&gt;fastapi.service&lt;&#x2F;code&gt; 在守护。&lt;code&gt;systemctl disable&lt;&#x2F;code&gt; 才算彻底送走。&lt;&#x2F;p&gt;
-&lt;p&gt;修着修着，我盯着 &lt;code&gt;ss -tlnp&lt;&#x2F;code&gt; 的输出看到了这一行：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;LISTEN  0  2048  0.0.0.0:8889  users:((&amp;quot;python&amp;quot;,pid=1276173,fd=7))
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;TideWatch。就在同一台机器上。&lt;code&gt;localhost:8889&lt;&#x2F;code&gt;，零延迟。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;san-xing-cron&quot;&gt;三行 cron&lt;&#x2F;h2&gt;
-&lt;p&gt;方案出奇地简单。&lt;&#x2F;p&gt;
-&lt;p&gt;不需要 GitHub Actions，不需要调度框架，不需要消息队列。一台机器上的两个进程，一个负责跑（TideWatch MCP Server），一个负责叫它起床（cron）。&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# &#x2F;home&#x2F;azureuser&#x2F;scripts&#x2F;tidewatch-daily.sh
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;call_mcp &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;scan_market&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot; &amp;#39;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;{&amp;quot;tier&amp;quot;:&amp;quot;holdings&amp;quot;}&lt;&#x2F;span&gt;&lt;span&gt;&amp;#39; 120
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;call_mcp &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;scan_market&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot; &amp;#39;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;{&amp;quot;tier&amp;quot;:&amp;quot;watchlist&amp;quot;}&lt;&#x2F;span&gt;&lt;span&gt;&amp;#39; 120
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;call_mcp &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;update_signal_outcomes&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot; &amp;#39;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;{}&lt;&#x2F;span&gt;&lt;span&gt;&amp;#39; 600
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;&lt;code&gt;call_mcp&lt;&#x2F;code&gt; 就是一个 curl，往 &lt;code&gt;localhost:8889&#x2F;mcp&lt;&#x2F;code&gt; 发 JSON-RPC 请求。没有认证绕行（本地调用不走 Nginx），没有网络开销，没有序列化损耗。&lt;&#x2F;p&gt;
-&lt;p&gt;调度：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;30 7 * * 1-5 &#x2F;home&#x2F;azureuser&#x2F;scripts&#x2F;tidewatch-daily.sh
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;UTC 07:30 = 北京时间 15:30。A 股 15:00 收盘，留 30 分钟让数据落地，然后自动扫描持仓和自选。周一到周五，一天一次。&lt;&#x2F;p&gt;
-&lt;p&gt;手动验证的时候发现一个小坑：FastMCP 的 Streamable HTTP 要求请求带 &lt;code&gt;Accept: application&#x2F;json&lt;&#x2F;code&gt; header，否则返回 406 Not Acceptable。加上就好了。&lt;&#x2F;p&gt;
+        <content type="html" xml:base="https://baoli.wang/tidewatch-automated-operations/">&lt;p&gt;接上回：&lt;a href=&quot;/tidewatch-self-reflection&quot;&gt;观潮自省记&lt;/a&gt;——52 条信号回头看，AI 引擎学会了第四条纪律。&lt;/p&gt;
+&lt;p&gt;那篇讲的是让系统回头审视自己。这篇讲的是下一步：&lt;strong&gt;让它自己醒来&lt;/strong&gt;。&lt;/p&gt;
+&lt;h2 id=&quot;8-miao&quot;&gt;8 秒&lt;/h2&gt;
+&lt;p&gt;每天晚上打开观潮 Dashboard，同一个流程：&lt;/p&gt;
+&lt;p&gt;点开 → 骨架屏 → &quot;正在加载...&quot; → 8 秒后数据刷出来。&lt;/p&gt;
+&lt;p&gt;18 天了。每天 8 秒，不多，但每次都让我意识到一件事——&lt;strong&gt;是我在等它，不是它在等我&lt;/strong&gt;。&lt;/p&gt;
+&lt;p&gt;这个系统有 14 个 MCP 工具、三级股票池、LLM 叙事引擎，已经部署在云端 24 小时在线。可它不会自己动。每次都得有人按一下按钮，它才开始干活。&lt;/p&gt;
+&lt;p&gt;就像养了一条会算命的鱼，但每次想知道运势，还得自己走过去敲鱼缸。&lt;/p&gt;
+&lt;p&gt;周日晚上，我终于问出了那个问题：&lt;strong&gt;为什么不让它自己跑？&lt;/strong&gt;&lt;/p&gt;
+&lt;h2 id=&quot;bu-shi-lai-kan-chao-de&quot;&gt;不是来看潮的&lt;/h2&gt;
+&lt;p&gt;事情其实不是从 TideWatch 开始的。&lt;/p&gt;
+&lt;p&gt;周日晚上本来是做 Azure VM 安全体检——小龙虾扫了一圈服务器，出了份 7.5 分的报告。过程中顺手拉了 CopilotX 的日志，发现全是扫描器在敲门：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;46.151.182.85 - &amp;quot;GET /beta/.env HTTP/1.0&amp;quot; 401&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;46.151.182.85 - &amp;quot;GET /.aws/credentials HTTP/1.0&amp;quot; 401&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;46.151.182.85 - &amp;quot;POST /vendor/phpunit/src/Util/PHP/eval-stdin.php HTTP/1.0&amp;quot; 401&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;一个 IP，36 条请求，从 &lt;code&gt;.env&lt;/code&gt; 扫到 &lt;code&gt;phpunit&lt;/code&gt; RCE 再到 AWS 密钥，教科书级的漏洞扫描。还有个执着的朋友 &lt;code&gt;78.153.140.156&lt;/code&gt;，每小时回来扫一次 &lt;code&gt;.env&lt;/code&gt;，全天三班倒。&lt;/p&gt;
+&lt;p&gt;好消息是全部 401 挡住了。坏消息是——&lt;strong&gt;fail2ban 居然没装&lt;/strong&gt;。当天已经有 273 次 SSH 暴力破解尝试。&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; apt-get install&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -y&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; fail2ban&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; systemctl enable&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; --now&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; fail2ban&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;一分钟搞定。刚装完就 ban 了第一个 IP：&lt;code&gt;92.118.39.76&lt;/code&gt;，一个拿 &lt;code&gt;oracle&lt;/code&gt;、&lt;code&gt;admin&lt;/code&gt;、&lt;code&gt;sol&lt;/code&gt;、&lt;code&gt;solana&lt;/code&gt; 各种用户名爆破的家伙。&lt;/p&gt;
+&lt;p&gt;顺便杀掉一个幽灵进程——旧的 Blog Backend 在端口 50206 上跑了 30 天，kill 掉之后又自己复活了。原来背后有个 &lt;code&gt;fastapi.service&lt;/code&gt; 在守护。&lt;code&gt;systemctl disable&lt;/code&gt; 才算彻底送走。&lt;/p&gt;
+&lt;p&gt;修着修着，我盯着 &lt;code&gt;ss -tlnp&lt;/code&gt; 的输出看到了这一行：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;LISTEN  0  2048  0.0.0.0:8889  users:((&amp;quot;python&amp;quot;,pid=1276173,fd=7))&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;TideWatch。就在同一台机器上。&lt;code&gt;localhost:8889&lt;/code&gt;，零延迟。&lt;/p&gt;
+&lt;h2 id=&quot;san-xing-cron&quot;&gt;三行 cron&lt;/h2&gt;
+&lt;p&gt;方案出奇地简单。&lt;/p&gt;
+&lt;p&gt;不需要 GitHub Actions，不需要调度框架，不需要消息队列。一台机器上的两个进程，一个负责跑（TideWatch MCP Server），一个负责叫它起床（cron）。&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# /home/azureuser/scripts/tidewatch-daily.sh&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;call_mcp&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;scan_market&amp;quot; &amp;#39;{&amp;quot;tier&amp;quot;:&amp;quot;holdings&amp;quot;}&amp;#39;&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 120&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;call_mcp&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;scan_market&amp;quot; &amp;#39;{&amp;quot;tier&amp;quot;:&amp;quot;watchlist&amp;quot;}&amp;#39;&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 120&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;call_mcp&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;update_signal_outcomes&amp;quot; &amp;#39;{}&amp;#39;&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 600&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;code&gt;call_mcp&lt;/code&gt; 就是一个 curl，往 &lt;code&gt;localhost:8889/mcp&lt;/code&gt; 发 JSON-RPC 请求。没有认证绕行（本地调用不走 Nginx），没有网络开销，没有序列化损耗。&lt;/p&gt;
+&lt;p&gt;调度：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;30 7 * * 1-5 /home/azureuser/scripts/tidewatch-daily.sh&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;UTC 07:30 = 北京时间 15:30。A 股 15:00 收盘，留 30 分钟让数据落地，然后自动扫描持仓和自选。周一到周五，一天一次。&lt;/p&gt;
+&lt;p&gt;手动验证的时候发现一个小坑：FastMCP 的 Streamable HTTP 要求请求带 &lt;code&gt;Accept: application/json&lt;/code&gt; header，否则返回 406 Not Acceptable。加上就好了。&lt;/p&gt;
 &lt;blockquote&gt;
-&lt;p&gt;小龙虾：&amp;quot;最简单的方案就是最好的方案。&amp;quot;&lt;&#x2F;p&gt;
-&lt;&#x2F;blockquote&gt;
-&lt;p&gt;有时候工程师的直觉是加层抽象、建个服务、搞个队列。但这个场景不需要。cron 跑了几十年了，它不会忘记叫闹钟。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;0-miao&quot;&gt;0 秒&lt;&#x2F;h2&gt;
-&lt;p&gt;数据每天 15:30 自动预热了，但 Dashboard 还不知道这件事。&lt;&#x2F;p&gt;
-&lt;p&gt;打开页面它照样去调 &lt;code&gt;scan_market&lt;&#x2F;code&gt;，再等 8 秒。这就像冰箱里已经有做好的饭，但你每次回家还是先点外卖，等外卖到了才想起来冰箱里有。&lt;&#x2F;p&gt;
-&lt;p&gt;Polly 改了四件事：&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;strong&gt;智能缓存判断&lt;&#x2F;strong&gt;：休盘期间如果本地缓存不到 4 小时——说明 cron 已经跑过了——直接用缓存，跳过 &lt;code&gt;scan_market&lt;&#x2F;code&gt; 调用。&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;strong&gt;cron 数据检测&lt;&#x2F;strong&gt;：如果缓存的时间戳落在 15:20-15:50 之间，自动识别为定时扫描数据，显示一个蓝色的 &lt;code&gt;定时&lt;&#x2F;code&gt; 徽章。&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;strong&gt;后台预加载&lt;&#x2F;strong&gt;：页面打开 3 秒后，静默拉取信号回填数据。等切到&amp;quot;信号复盘&amp;quot;tab 时直接渲染，不用再等。&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;strong&gt;休盘停止刷新&lt;&#x2F;strong&gt;：自动刷新定时器加了 &lt;code&gt;isMarketOpen()&lt;&#x2F;code&gt; 守卫，收盘后不再空转。&lt;&#x2F;p&gt;
-&lt;p&gt;小龙虾 Review 给了 8.5 分，挑出一个边界 case：&lt;strong&gt;周末&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
-&lt;p&gt;周五 15:30 的 cron 数据，到周六打开时已经超过 20 小时了，4 小时的缓存 TTL 兜不住，Dashboard 会尝试调 &lt;code&gt;scan_market&lt;&#x2F;code&gt; ——但周末没有新数据，白等。&lt;&#x2F;p&gt;
-&lt;p&gt;修复很简单：周末给 48 小时的缓存窗口。&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;javascript&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-javascript &quot;&gt;&lt;code class=&quot;language-javascript&quot; data-lang=&quot;javascript&quot;&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;function &lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;isCacheFreshEnough&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;cacheTime&lt;&#x2F;span&gt;&lt;span&gt;) {
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;const &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;ageMs &lt;&#x2F;span&gt;&lt;span&gt;= &lt;&#x2F;span&gt;&lt;span style=&quot;color:#ebcb8b;&quot;&gt;Date&lt;&#x2F;span&gt;&lt;span&gt;.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;now&lt;&#x2F;span&gt;&lt;span&gt;() - &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;cacheTime&lt;&#x2F;span&gt;&lt;span&gt;;
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;if &lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;isMarketOpen&lt;&#x2F;span&gt;&lt;span&gt;()) &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;return &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;ageMs &lt;&#x2F;span&gt;&lt;span&gt;&amp;lt; &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;5 &lt;&#x2F;span&gt;&lt;span&gt;* &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;60 &lt;&#x2F;span&gt;&lt;span&gt;* &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;1000&lt;&#x2F;span&gt;&lt;span&gt;;      &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;&#x2F;&#x2F; 盘中：5 分钟
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;const &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;day &lt;&#x2F;span&gt;&lt;span&gt;= new Date().&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;getDay&lt;&#x2F;span&gt;&lt;span&gt;();
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;if &lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;day &lt;&#x2F;span&gt;&lt;span&gt;=== &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;0 &lt;&#x2F;span&gt;&lt;span&gt;|| &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;day &lt;&#x2F;span&gt;&lt;span&gt;=== &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;6&lt;&#x2F;span&gt;&lt;span&gt;) &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;return &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;ageMs &lt;&#x2F;span&gt;&lt;span&gt;&amp;lt; &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;48 &lt;&#x2F;span&gt;&lt;span&gt;* &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;3600000&lt;&#x2F;span&gt;&lt;span&gt;; &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;&#x2F;&#x2F; 周末：48 小时
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;return &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;ageMs &lt;&#x2F;span&gt;&lt;span&gt;&amp;lt; &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;4 &lt;&#x2F;span&gt;&lt;span&gt;* &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;3600000&lt;&#x2F;span&gt;&lt;span&gt;;                              &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;&#x2F;&#x2F; 工作日休盘：4 小时
-&lt;&#x2F;span&gt;&lt;span&gt;}
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;最终缓存策略：&lt;&#x2F;p&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;场景&lt;&#x2F;th&gt;&lt;th&gt;TTL&lt;&#x2F;th&gt;&lt;th&gt;说明&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;盘中&lt;&#x2F;td&gt;&lt;td&gt;5 分钟&lt;&#x2F;td&gt;&lt;td&gt;实时数据为主&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;工作日休盘&lt;&#x2F;td&gt;&lt;td&gt;4 小时&lt;&#x2F;td&gt;&lt;td&gt;覆盖 15:30→晚间&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;周末&lt;&#x2F;td&gt;&lt;td&gt;48 小时&lt;&#x2F;td&gt;&lt;td&gt;周五 cron 数据用到周日&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;p&gt;小龙虾终审 9 分。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;san-ceng-fen-gong&quot;&gt;三层分工&lt;&#x2F;h2&gt;
-&lt;p&gt;退一步看，观潮现在有了清晰的三层架构：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;┌─────────────────────────────────┐
-&lt;&#x2F;span&gt;&lt;span&gt;│  Dashboard（展示层）              │  ← 你打开时看到的
-&lt;&#x2F;span&gt;&lt;span&gt;│  智能缓存 · 相对时间 · 秒渲染     │
-&lt;&#x2F;span&gt;&lt;span&gt;├─────────────────────────────────┤
-&lt;&#x2F;span&gt;&lt;span&gt;│  Cron（调度层）                   │  ← 每天 15:30 自动触发
-&lt;&#x2F;span&gt;&lt;span&gt;│  scan_market · signal backfill  │
-&lt;&#x2F;span&gt;&lt;span&gt;├─────────────────────────────────┤
-&lt;&#x2F;span&gt;&lt;span&gt;│  MCP Server（逻辑层）             │  ← 14 个工具，24h 在线
-&lt;&#x2F;span&gt;&lt;span&gt;│  分析 · 评分 · 叙事 · 回填       │
-&lt;&#x2F;span&gt;&lt;span&gt;└─────────────────────────────────┘
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;MCP Server 负责所有逻辑和计算。Cron 负责定期触发，累积数据。Dashboard 负责展示。&lt;&#x2F;p&gt;
-&lt;p&gt;这是第一版——最小可行的自动化。下一步可以把 cron 换成 Agent，让它不只是按时间跑，而是根据市场状态决定什么时候跑、跑什么、跑完之后要不要主动通知我。&lt;&#x2F;p&gt;
-&lt;p&gt;但那是以后的事。现在，它每天 15:30 准时醒来，扫完持仓，写好日志，然后继续等。等我晚上打开 Dashboard 的时候，数据已经在那里了。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;jin-wan-de-yun-wei-qing-dan&quot;&gt;今晚的运维清单&lt;&#x2F;h2&gt;
-&lt;p&gt;顺带记一下今晚的 VM 运维成果，因为这些也是让观潮&amp;quot;活得更稳&amp;quot;的基础设施：&lt;&#x2F;p&gt;
+&lt;p&gt;小龙虾：&quot;最简单的方案就是最好的方案。&quot;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;有时候工程师的直觉是加层抽象、建个服务、搞个队列。但这个场景不需要。cron 跑了几十年了，它不会忘记叫闹钟。&lt;/p&gt;
+&lt;h2 id=&quot;0-miao&quot;&gt;0 秒&lt;/h2&gt;
+&lt;p&gt;数据每天 15:30 自动预热了，但 Dashboard 还不知道这件事。&lt;/p&gt;
+&lt;p&gt;打开页面它照样去调 &lt;code&gt;scan_market&lt;/code&gt;，再等 8 秒。这就像冰箱里已经有做好的饭，但你每次回家还是先点外卖，等外卖到了才想起来冰箱里有。&lt;/p&gt;
+&lt;p&gt;Polly 改了四件事：&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;智能缓存判断&lt;/strong&gt;：休盘期间如果本地缓存不到 4 小时——说明 cron 已经跑过了——直接用缓存，跳过 &lt;code&gt;scan_market&lt;/code&gt; 调用。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;cron 数据检测&lt;/strong&gt;：如果缓存的时间戳落在 15:20-15:50 之间，自动识别为定时扫描数据，显示一个蓝色的 &lt;code&gt;定时&lt;/code&gt; 徽章。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;后台预加载&lt;/strong&gt;：页面打开 3 秒后，静默拉取信号回填数据。等切到&quot;信号复盘&quot;tab 时直接渲染，不用再等。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;休盘停止刷新&lt;/strong&gt;：自动刷新定时器加了 &lt;code&gt;isMarketOpen()&lt;/code&gt; 守卫，收盘后不再空转。&lt;/p&gt;
+&lt;p&gt;小龙虾 Review 给了 8.5 分，挑出一个边界 case：&lt;strong&gt;周末&lt;/strong&gt;。&lt;/p&gt;
+&lt;p&gt;周五 15:30 的 cron 数据，到周六打开时已经超过 20 小时了，4 小时的缓存 TTL 兜不住，Dashboard 会尝试调 &lt;code&gt;scan_market&lt;/code&gt; ——但周末没有新数据，白等。&lt;/p&gt;
+&lt;p&gt;修复很简单：周末给 48 小时的缓存窗口。&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;javascript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;function&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; isCacheFreshEnough&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;cacheTime&lt;/span&gt;&lt;span&gt;) {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;  const&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; ageMs&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span&gt; Date.&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;now&lt;/span&gt;&lt;span&gt;()&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; -&lt;/span&gt;&lt;span&gt; cacheTime;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;  if&lt;/span&gt;&lt;span&gt; (&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;isMarketOpen&lt;/span&gt;&lt;span&gt;())&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; return&lt;/span&gt;&lt;span&gt; ageMs&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; &amp;lt;&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 5&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; *&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 60&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; *&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 1000&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;      // 盘中：5 分钟&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;  const&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; day&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; = new&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; Date&lt;/span&gt;&lt;span&gt;().&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;getDay&lt;/span&gt;&lt;span&gt;();&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;  if&lt;/span&gt;&lt;span&gt; (day&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; ===&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 0&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; ||&lt;/span&gt;&lt;span&gt; day&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; ===&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 6&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; return&lt;/span&gt;&lt;span&gt; ageMs&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; &amp;lt;&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 48&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; *&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 3600000&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt; // 周末：48 小时&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;  return&lt;/span&gt;&lt;span&gt; ageMs&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; &amp;lt;&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 4&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; *&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 3600000&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;                              // 工作日休盘：4 小时&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;最终缓存策略：&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;场景&lt;/th&gt;&lt;th&gt;TTL&lt;/th&gt;&lt;th&gt;说明&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;盘中&lt;/td&gt;&lt;td&gt;5 分钟&lt;/td&gt;&lt;td&gt;实时数据为主&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;工作日休盘&lt;/td&gt;&lt;td&gt;4 小时&lt;/td&gt;&lt;td&gt;覆盖 15:30→晚间&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;周末&lt;/td&gt;&lt;td&gt;48 小时&lt;/td&gt;&lt;td&gt;周五 cron 数据用到周日&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;小龙虾终审 9 分。&lt;/p&gt;
+&lt;h2 id=&quot;san-ceng-fen-gong&quot;&gt;三层分工&lt;/h2&gt;
+&lt;p&gt;退一步看，观潮现在有了清晰的三层架构：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;┌─────────────────────────────────┐&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  Dashboard（展示层）              │  ← 你打开时看到的&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  智能缓存 · 相对时间 · 秒渲染     │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├─────────────────────────────────┤&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  Cron（调度层）                   │  ← 每天 15:30 自动触发&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  scan_market · signal backfill  │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├─────────────────────────────────┤&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  MCP Server（逻辑层）             │  ← 14 个工具，24h 在线&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  分析 · 评分 · 叙事 · 回填       │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└─────────────────────────────────┘&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;MCP Server 负责所有逻辑和计算。Cron 负责定期触发，累积数据。Dashboard 负责展示。&lt;/p&gt;
+&lt;p&gt;这是第一版——最小可行的自动化。下一步可以把 cron 换成 Agent，让它不只是按时间跑，而是根据市场状态决定什么时候跑、跑什么、跑完之后要不要主动通知我。&lt;/p&gt;
+&lt;p&gt;但那是以后的事。现在，它每天 15:30 准时醒来，扫完持仓，写好日志，然后继续等。等我晚上打开 Dashboard 的时候，数据已经在那里了。&lt;/p&gt;
+&lt;h2 id=&quot;jin-wan-de-yun-wei-qing-dan&quot;&gt;今晚的运维清单&lt;/h2&gt;
+&lt;p&gt;顺带记一下今晚的 VM 运维成果，因为这些也是让观潮&quot;活得更稳&quot;的基础设施：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;fail2ban&lt;&#x2F;strong&gt; 安装启用 → SSH 暴力破解自动 ban&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;旧 Blog Backend&lt;&#x2F;strong&gt; 关停 → 端口 50206 释放，systemd 彻底 disable&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;apt upgrade&lt;&#x2F;strong&gt; → 34 个包更新（含 grub + docker）&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;OpenClaw 升级&lt;&#x2F;strong&gt; → 2026.2.14 → 2026.3.28，模型切换到 claude-opus-4.6&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;p&gt;一个投研系统不只是算法和数据。它还需要一台安全的机器、一个稳定的运行时、一个不会在半夜被扫描器打穿的端口。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;chao-lai-zhao-wo&quot;&gt;潮来找我&lt;&#x2F;h2&gt;
-&lt;p&gt;回到开头的 8 秒。&lt;&#x2F;p&gt;
-&lt;p&gt;明天周一开盘，15:30 收盘后，cron 会第一次正式运行。扫描持仓，扫描自选，回填信号。等我晚上打开 Dashboard，数据已经在那里等我了。&lt;&#x2F;p&gt;
-&lt;p&gt;8 秒变 0 秒。不是因为更快了，是因为视角变了。&lt;&#x2F;p&gt;
-&lt;p&gt;以前是我去看潮。现在是潮来找我。&lt;&#x2F;p&gt;
-&lt;hr &#x2F;&gt;
-&lt;p&gt;&lt;em&gt;观潮系列：&lt;a href=&quot;&#x2F;tidewatch-ai-stock-engine&quot;&gt;诞生记&lt;&#x2F;a&gt; → &lt;a href=&quot;&#x2F;tidewatch-cloud-deployment&quot;&gt;进化记&lt;&#x2F;a&gt; → &lt;a href=&quot;&#x2F;tidewatch-dashboard-and-signals&quot;&gt;实战记&lt;&#x2F;a&gt; → &lt;a href=&quot;&#x2F;tidewatch-signal-validation&quot;&gt;验证记&lt;&#x2F;a&gt; → &lt;a href=&quot;&#x2F;tidewatch-us-stock-support&quot;&gt;出海记&lt;&#x2F;a&gt; → &lt;a href=&quot;&#x2F;tidewatch-data-enhancement&quot;&gt;锐评记&lt;&#x2F;a&gt; → &lt;a href=&quot;&#x2F;stock-signal-backfill-explained&quot;&gt;回填解读&lt;&#x2F;a&gt; → &lt;a href=&quot;&#x2F;tidewatch-self-reflection&quot;&gt;自省记&lt;&#x2F;a&gt; → &lt;strong&gt;托管记&lt;&#x2F;strong&gt;&lt;&#x2F;em&gt;&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;strong&gt;fail2ban&lt;/strong&gt; 安装启用 → SSH 暴力破解自动 ban&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;旧 Blog Backend&lt;/strong&gt; 关停 → 端口 50206 释放，systemd 彻底 disable&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;apt upgrade&lt;/strong&gt; → 34 个包更新（含 grub + docker）&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;OpenClaw 升级&lt;/strong&gt; → 2026.2.14 → 2026.3.28，模型切换到 claude-opus-4.6&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;一个投研系统不只是算法和数据。它还需要一台安全的机器、一个稳定的运行时、一个不会在半夜被扫描器打穿的端口。&lt;/p&gt;
+&lt;h2 id=&quot;chao-lai-zhao-wo&quot;&gt;潮来找我&lt;/h2&gt;
+&lt;p&gt;回到开头的 8 秒。&lt;/p&gt;
+&lt;p&gt;明天周一开盘，15:30 收盘后，cron 会第一次正式运行。扫描持仓，扫描自选，回填信号。等我晚上打开 Dashboard，数据已经在那里等我了。&lt;/p&gt;
+&lt;p&gt;8 秒变 0 秒。不是因为更快了，是因为视角变了。&lt;/p&gt;
+&lt;p&gt;以前是我去看潮。现在是潮来找我。&lt;/p&gt;
+&lt;hr /&gt;
+&lt;p&gt;&lt;em&gt;观潮系列：&lt;a href=&quot;/tidewatch-ai-stock-engine&quot;&gt;诞生记&lt;/a&gt; → &lt;a href=&quot;/tidewatch-cloud-deployment&quot;&gt;进化记&lt;/a&gt; → &lt;a href=&quot;/tidewatch-dashboard-and-signals&quot;&gt;实战记&lt;/a&gt; → &lt;a href=&quot;/tidewatch-signal-validation&quot;&gt;验证记&lt;/a&gt; → &lt;a href=&quot;/tidewatch-us-stock-support&quot;&gt;出海记&lt;/a&gt; → &lt;a href=&quot;/tidewatch-data-enhancement&quot;&gt;锐评记&lt;/a&gt; → &lt;a href=&quot;/stock-signal-backfill-explained&quot;&gt;回填解读&lt;/a&gt; → &lt;a href=&quot;/tidewatch-self-reflection&quot;&gt;自省记&lt;/a&gt; → &lt;strong&gt;托管记&lt;/strong&gt;&lt;/em&gt;&lt;/p&gt;
 </content>
         
     </entry>
@@ -242,100 +223,90 @@
         <updated>2026-03-19T00:00:00+00:00</updated>
         
         <author>
-          <name>
-            
-              Unknown
-            
-          </name>
+          <name>Unknown</name>
         </author>
         
         <link rel="alternate" type="text/html" href="https://baoli.wang/tidewatch-signal-validation/"/>
         <id>https://baoli.wang/tidewatch-signal-validation/</id>
         
-        <content type="html" xml:base="https://baoli.wang/tidewatch-signal-validation/">&lt;p&gt;接上回：&lt;a href=&quot;&#x2F;tidewatch-dashboard-and-signals&quot;&gt;观潮实战记&lt;&#x2F;a&gt;——Dashboard 上线一周，57 条信号对了几条？&lt;&#x2F;p&gt;
-&lt;p&gt;那篇结尾留了悬念：&amp;quot;信号追踪系统埋了种子，但回填还没跑。&amp;quot;今天，种子发芽了。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;hui-tian-cong-0-dao-76-9&quot;&gt;回填：从 0 到 76.9%&lt;&#x2F;h2&gt;
-&lt;p&gt;执行很简单，盘后调一次 &lt;code&gt;update_signal_outcomes&lt;&#x2F;code&gt;：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;13 conditions 5d filled, 0 errors
-&lt;&#x2F;span&gt;&lt;span&gt;5d win rate = 76.9% (10&#x2F;13 correct)
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;看空胜率 83%（10&#x2F;12），看多胜率 0%（0&#x2F;1，只有一条看多信号）。平均收益：正确信号 4.0%，错误信号 1.3%。&lt;&#x2F;p&gt;
-&lt;p&gt;数字看着漂亮。但我知道，这只是 3 月 12 日那天的 13 条信号——因为 5 天回填窗口，只有最早那天的信号够龄了。样本太小，先别急着开香槟。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;yi-ge-cang-liao-yi-zhou-de-sql-bug&quot;&gt;一个藏了一周的 SQL Bug&lt;&#x2F;h2&gt;
-&lt;p&gt;回填不是一帆风顺的。第一次跑，&lt;strong&gt;60 条信号全部报错&lt;&#x2F;strong&gt;：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;60 errors, 0 success
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;翻日志——没有日志（MCP 在 stdout 通信，stderr 才有日志，而我忘了配 journalctl 重定向）。只好读代码。&lt;&#x2F;p&gt;
-&lt;p&gt;找到根因：&lt;code&gt;update_outcomes()&lt;&#x2F;code&gt; 的 SELECT 语句只查了 6 个字段——&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;sql&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-sql &quot;&gt;&lt;code class=&quot;language-sql&quot; data-lang=&quot;sql&quot;&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;SELECT&lt;&#x2F;span&gt;&lt;span&gt; id, symbol, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;timestamp&lt;&#x2F;span&gt;&lt;span&gt;, score, direction, price_at_signal &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;FROM&lt;&#x2F;span&gt;&lt;span&gt; signals
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;但代码紧接着就试图读 &lt;code&gt;row[&amp;quot;price_5d&amp;quot;]&lt;&#x2F;code&gt;、&lt;code&gt;row[&amp;quot;price_10d&amp;quot;]&lt;&#x2F;code&gt;、&lt;code&gt;row[&amp;quot;price_20d&amp;quot;]&lt;&#x2F;code&gt;。SQLite 的 &lt;code&gt;Row&lt;&#x2F;code&gt; 对象没有这些 key，直接抛 &lt;code&gt;&amp;quot;No item with that key&amp;quot;&lt;&#x2F;code&gt;，每条信号都撞上同一块石头。&lt;&#x2F;p&gt;
-&lt;p&gt;修复只需一行：把那三个列加进 SELECT。但教训是——&lt;strong&gt;不跑真数据，单元测试永远发现不了这种 &amp;quot;SELECT 列缺失&amp;quot; 的问题&lt;&#x2F;strong&gt;。这是积分测试的价值。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;60-tiao-xin-hao-wei-shen-me-zhi-you-29-tiao-shi-you-xiao-de&quot;&gt;60 条信号，为什么只有 29 条是有效的？&lt;&#x2F;h2&gt;
-&lt;p&gt;回填成功后，我打开信号列表，发现 3 月 17 日的摩尔线程出现了两次，赣锋锂业也出现了两次——分数一模一样。&lt;&#x2F;p&gt;
-&lt;p&gt;挖下去，发现问题更大：60 条信号里，按 &lt;code&gt;(日期, 股票, 分数)&lt;&#x2F;code&gt; 去重后只有 29 条。&lt;strong&gt;31 条是重复的&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
-&lt;p&gt;根因：去重窗口只有 5 分钟。同一只股票如果在一天内被分析了多次（间隔大于 5 分钟），每次都会写入一条新信号。比如 3 月 13 日的威海广泰，被分析了 10 次，每次因为超过 5 分钟的窗口而全部入库。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;san-ceng-xiu-fu&quot;&gt;三层修复&lt;&#x2F;h3&gt;
-&lt;p&gt;&lt;strong&gt;后端去重升级&lt;&#x2F;strong&gt;：从&amp;quot;同一 symbol 5 分钟内不重复&amp;quot;改成&amp;quot;同一 symbol + 同一 score + 当天内不重复&amp;quot;。评分变了说明有新信息，值得记录；评分没变的重复分析不再入库。&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# Before: 5 分钟窗口
-&lt;&#x2F;span&gt;&lt;span&gt;cutoff = (datetime.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;now&lt;&#x2F;span&gt;&lt;span&gt;() - &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;timedelta&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;minutes&lt;&#x2F;span&gt;&lt;span&gt;=&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;5&lt;&#x2F;span&gt;&lt;span&gt;)).&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;isoformat&lt;&#x2F;span&gt;&lt;span&gt;()
-&lt;&#x2F;span&gt;&lt;span&gt;existing = conn.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;execute&lt;&#x2F;span&gt;&lt;span&gt;(
-&lt;&#x2F;span&gt;&lt;span&gt;    &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;SELECT&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt; id &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;FROM&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt; signals &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;WHERE&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt; symbol &lt;&#x2F;span&gt;&lt;span&gt;=&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt; ? &lt;&#x2F;span&gt;&lt;span&gt;AND &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;timestamp &lt;&#x2F;span&gt;&lt;span&gt;&amp;gt;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt; ?&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;,
-&lt;&#x2F;span&gt;&lt;span&gt;    (symbol, cutoff)).&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;fetchone&lt;&#x2F;span&gt;&lt;span&gt;()
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# After: 当天 + 同 score
-&lt;&#x2F;span&gt;&lt;span&gt;today_start = datetime.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;now&lt;&#x2F;span&gt;&lt;span&gt;().&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;replace&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;hour&lt;&#x2F;span&gt;&lt;span&gt;=&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;0&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;minute&lt;&#x2F;span&gt;&lt;span&gt;=&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;0&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;second&lt;&#x2F;span&gt;&lt;span&gt;=&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;0&lt;&#x2F;span&gt;&lt;span&gt;).&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;isoformat&lt;&#x2F;span&gt;&lt;span&gt;()
-&lt;&#x2F;span&gt;&lt;span&gt;existing = conn.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;execute&lt;&#x2F;span&gt;&lt;span&gt;(
-&lt;&#x2F;span&gt;&lt;span&gt;    &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;SELECT&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt; id &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;FROM&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt; signals &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;WHERE&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt; symbol &lt;&#x2F;span&gt;&lt;span&gt;=&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt; ? &lt;&#x2F;span&gt;&lt;span&gt;AND&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt; score &lt;&#x2F;span&gt;&lt;span&gt;=&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt; ? &lt;&#x2F;span&gt;&lt;span&gt;AND &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;timestamp &lt;&#x2F;span&gt;&lt;span&gt;&amp;gt;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt; ?&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;,
-&lt;&#x2F;span&gt;&lt;span&gt;    (symbol, score, today_start)).&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;fetchone&lt;&#x2F;span&gt;&lt;span&gt;()
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;&lt;strong&gt;历史数据清洗&lt;&#x2F;strong&gt;：写了个脚本登上 Azure VM，按 &lt;code&gt;(日期, 股票, 分数)&lt;&#x2F;code&gt; 分组，每组保留有回填数据的那条，没回填数据就保留最早的一条，删掉其余。60 → 29，干干净净。&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;strong&gt;前端双保险&lt;&#x2F;strong&gt;：Dashboard 的信号复盘面板加了前端去重——同一天同一股票只展示最后一次分析。这样即使后端遗漏了什么，用户看到的也是干净数据。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;xin-hao-fu-pan-kan-ban-bu-shi-biao-ge-shi-shi-jian-xian&quot;&gt;信号复盘看板：不是表格，是时间线&lt;&#x2F;h2&gt;
-&lt;p&gt;信号回填解决了&amp;quot;数据有没有&amp;quot;，接下来是&amp;quot;怎么看&amp;quot;。&lt;&#x2F;p&gt;
-&lt;p&gt;给 Dashboard 加了第二个 Tab——&lt;strong&gt;🎯信号复盘&lt;&#x2F;strong&gt;。设计思路：不是做一个表格，而是做一个&lt;strong&gt;按日期分组的时间线&lt;&#x2F;strong&gt;，每条信号一张卡片，跟主面板的持仓卡片风格统一。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;ding-bu-tong-ji-lan&quot;&gt;顶部统计栏&lt;&#x2F;h3&gt;
-&lt;p&gt;五张 stat 卡横排：5d 胜率、看多胜率、看空胜率、平均收益（正确 vs 错误）、已回填&#x2F;总信号。看多胜率只有一个样本时不显示百分比，而是灰色的&amp;quot;0&#x2F;1 样本不足&amp;quot;——小龙虾特别提的，&amp;quot;0% 看着太吓人了&amp;quot;。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;qia-pian-she-ji-de-san-ci-die-dai&quot;&gt;卡片设计的三次迭代&lt;&#x2F;h3&gt;
-&lt;p&gt;第一版：左侧 3px 粗边框，蓝色=正确，金色=错误。小龙虾说&amp;quot;有点 material design 的旧味道&amp;quot;。&lt;&#x2F;p&gt;
-&lt;p&gt;第二版：顶部 3px 边框 + 背景色。还是单边框，被 Polly 打回来说&amp;quot;好丑，参考主面板&amp;quot;。&lt;&#x2F;p&gt;
-&lt;p&gt;第三版：&lt;strong&gt;对齐主面板的 box-shadow 柔光语言&lt;&#x2F;strong&gt;——正确卡片浅绿底 + 绿色光晕环绕，错误卡片浅红底 + 红色光晕环绕，待验证卡片降低透明度。零边框差异化，只用颜色和光影说话。&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;css&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-css &quot;&gt;&lt;code class=&quot;language-css&quot; data-lang=&quot;css&quot;&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;signal-review-card&lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;correct &lt;&#x2F;span&gt;&lt;span&gt;{
-&lt;&#x2F;span&gt;&lt;span&gt;  background: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;rgba&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;22&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;163&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;74&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;0.06&lt;&#x2F;span&gt;&lt;span&gt;);
-&lt;&#x2F;span&gt;&lt;span&gt;  box-shadow: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;0 0 0 1px &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;rgba&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;22&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;163&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;74&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;0.2&lt;&#x2F;span&gt;&lt;span&gt;),
-&lt;&#x2F;span&gt;&lt;span&gt;              &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;0 4px 16px &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;rgba&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;22&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;163&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;74&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;0.07&lt;&#x2F;span&gt;&lt;span&gt;);
-&lt;&#x2F;span&gt;&lt;span&gt;}
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;signal-review-card&lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;wrong &lt;&#x2F;span&gt;&lt;span&gt;{
-&lt;&#x2F;span&gt;&lt;span&gt;  background: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;rgba&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;220&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;38&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;38&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;0.05&lt;&#x2F;span&gt;&lt;span&gt;);
-&lt;&#x2F;span&gt;&lt;span&gt;  box-shadow: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;0 0 0 1px &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;rgba&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;220&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;38&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;38&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;0.2&lt;&#x2F;span&gt;&lt;span&gt;),
-&lt;&#x2F;span&gt;&lt;span&gt;              &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;0 4px 16px &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;rgba&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;220&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;38&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;38&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;0.06&lt;&#x2F;span&gt;&lt;span&gt;);
-&lt;&#x2F;span&gt;&lt;span&gt;}
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;小龙虾的最后一条建议点睛：&amp;quot;用绿对红而不是蓝对红——绿=对、红=错，比蓝=对更直觉。&amp;quot;确实如此。&lt;&#x2F;p&gt;
-&lt;p&gt;最终效果：&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;tidewatch-signal-validation&#x2F;signal_page.png&quot; alt=&quot;信号复盘看板——按日期分组的时间线，绿色=正确，红色=错误，灰色=待验证&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;dai-yan-zheng-qia-pian-de-jian-fa&quot;&gt;待验证卡片的减法&lt;&#x2F;h3&gt;
-&lt;p&gt;25 张待验证卡片底部都显示着 &lt;code&gt;5日 — 10日 — 20日 —&lt;&#x2F;code&gt;，三个破折号。没有任何信息量却占了一行高度。砍掉——&lt;strong&gt;只在有回填数据时才展示 outcomes 行&lt;&#x2F;strong&gt;。空间立刻清爽了。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;shu-zi-bei-hou-de-fan-si&quot;&gt;数字背后的反思&lt;&#x2F;h2&gt;
-&lt;p&gt;76.9% 的 5 天胜率——听起来不错，但有几个限定词：&lt;&#x2F;p&gt;
+        <content type="html" xml:base="https://baoli.wang/tidewatch-signal-validation/">&lt;p&gt;接上回：&lt;a href=&quot;/tidewatch-dashboard-and-signals&quot;&gt;观潮实战记&lt;/a&gt;——Dashboard 上线一周，57 条信号对了几条？&lt;/p&gt;
+&lt;p&gt;那篇结尾留了悬念：&quot;信号追踪系统埋了种子，但回填还没跑。&quot;今天，种子发芽了。&lt;/p&gt;
+&lt;h2 id=&quot;hui-tian-cong-0-dao-76-9&quot;&gt;回填：从 0 到 76.9%&lt;/h2&gt;
+&lt;p&gt;执行很简单，盘后调一次 &lt;code&gt;update_signal_outcomes&lt;/code&gt;：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;13 conditions 5d filled, 0 errors&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;5d win rate = 76.9% (10/13 correct)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;看空胜率 83%（10/12），看多胜率 0%（0/1，只有一条看多信号）。平均收益：正确信号 4.0%，错误信号 1.3%。&lt;/p&gt;
+&lt;p&gt;数字看着漂亮。但我知道，这只是 3 月 12 日那天的 13 条信号——因为 5 天回填窗口，只有最早那天的信号够龄了。样本太小，先别急着开香槟。&lt;/p&gt;
+&lt;h2 id=&quot;yi-ge-cang-liao-yi-zhou-de-sql-bug&quot;&gt;一个藏了一周的 SQL Bug&lt;/h2&gt;
+&lt;p&gt;回填不是一帆风顺的。第一次跑，&lt;strong&gt;60 条信号全部报错&lt;/strong&gt;：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;60 errors, 0 success&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;翻日志——没有日志（MCP 在 stdout 通信，stderr 才有日志，而我忘了配 journalctl 重定向）。只好读代码。&lt;/p&gt;
+&lt;p&gt;找到根因：&lt;code&gt;update_outcomes()&lt;/code&gt; 的 SELECT 语句只查了 6 个字段——&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;sql&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;SELECT&lt;/span&gt;&lt;span&gt; id, symbol, &lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;timestamp&lt;/span&gt;&lt;span&gt;, score, direction, price_at_signal &lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;FROM&lt;/span&gt;&lt;span&gt; signals&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;但代码紧接着就试图读 &lt;code&gt;row[&quot;price_5d&quot;]&lt;/code&gt;、&lt;code&gt;row[&quot;price_10d&quot;]&lt;/code&gt;、&lt;code&gt;row[&quot;price_20d&quot;]&lt;/code&gt;。SQLite 的 &lt;code&gt;Row&lt;/code&gt; 对象没有这些 key，直接抛 &lt;code&gt;&quot;No item with that key&quot;&lt;/code&gt;，每条信号都撞上同一块石头。&lt;/p&gt;
+&lt;p&gt;修复只需一行：把那三个列加进 SELECT。但教训是——&lt;strong&gt;不跑真数据，单元测试永远发现不了这种 &quot;SELECT 列缺失&quot; 的问题&lt;/strong&gt;。这是积分测试的价值。&lt;/p&gt;
+&lt;h2 id=&quot;60-tiao-xin-hao-wei-shen-me-zhi-you-29-tiao-shi-you-xiao-de&quot;&gt;60 条信号，为什么只有 29 条是有效的？&lt;/h2&gt;
+&lt;p&gt;回填成功后，我打开信号列表，发现 3 月 17 日的摩尔线程出现了两次，赣锋锂业也出现了两次——分数一模一样。&lt;/p&gt;
+&lt;p&gt;挖下去，发现问题更大：60 条信号里，按 &lt;code&gt;(日期, 股票, 分数)&lt;/code&gt; 去重后只有 29 条。&lt;strong&gt;31 条是重复的&lt;/strong&gt;。&lt;/p&gt;
+&lt;p&gt;根因：去重窗口只有 5 分钟。同一只股票如果在一天内被分析了多次（间隔大于 5 分钟），每次都会写入一条新信号。比如 3 月 13 日的威海广泰，被分析了 10 次，每次因为超过 5 分钟的窗口而全部入库。&lt;/p&gt;
+&lt;h3 id=&quot;san-ceng-xiu-fu&quot;&gt;三层修复&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;后端去重升级&lt;/strong&gt;：从&quot;同一 symbol 5 分钟内不重复&quot;改成&quot;同一 symbol + 同一 score + 当天内不重复&quot;。评分变了说明有新信息，值得记录；评分没变的重复分析不再入库。&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# Before: 5 分钟窗口&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;cutoff&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span&gt; (datetime.now()&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; -&lt;/span&gt;&lt;span&gt; timedelta(&lt;/span&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;minutes&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;5&lt;/span&gt;&lt;span&gt;)).isoformat()&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;existing&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span&gt; conn.execute(&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;    &amp;quot;SELECT id FROM signals WHERE symbol = ? AND timestamp &amp;gt; ?&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    (symbol, cutoff)).fetchone()&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# After: 当天 + 同 score&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;today_start&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span&gt; datetime.now().replace(&lt;/span&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;hour&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;0&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt; minute&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;0&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt; second&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;0&lt;/span&gt;&lt;span&gt;).isoformat()&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;existing&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span&gt; conn.execute(&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;    &amp;quot;SELECT id FROM signals WHERE symbol = ? AND score = ? AND timestamp &amp;gt; ?&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    (symbol, score, today_start)).fetchone()&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;历史数据清洗&lt;/strong&gt;：写了个脚本登上 Azure VM，按 &lt;code&gt;(日期, 股票, 分数)&lt;/code&gt; 分组，每组保留有回填数据的那条，没回填数据就保留最早的一条，删掉其余。60 → 29，干干净净。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;前端双保险&lt;/strong&gt;：Dashboard 的信号复盘面板加了前端去重——同一天同一股票只展示最后一次分析。这样即使后端遗漏了什么，用户看到的也是干净数据。&lt;/p&gt;
+&lt;h2 id=&quot;xin-hao-fu-pan-kan-ban-bu-shi-biao-ge-shi-shi-jian-xian&quot;&gt;信号复盘看板：不是表格，是时间线&lt;/h2&gt;
+&lt;p&gt;信号回填解决了&quot;数据有没有&quot;，接下来是&quot;怎么看&quot;。&lt;/p&gt;
+&lt;p&gt;给 Dashboard 加了第二个 Tab——&lt;strong&gt;🎯信号复盘&lt;/strong&gt;。设计思路：不是做一个表格，而是做一个&lt;strong&gt;按日期分组的时间线&lt;/strong&gt;，每条信号一张卡片，跟主面板的持仓卡片风格统一。&lt;/p&gt;
+&lt;h3 id=&quot;ding-bu-tong-ji-lan&quot;&gt;顶部统计栏&lt;/h3&gt;
+&lt;p&gt;五张 stat 卡横排：5d 胜率、看多胜率、看空胜率、平均收益（正确 vs 错误）、已回填/总信号。看多胜率只有一个样本时不显示百分比，而是灰色的&quot;0/1 样本不足&quot;——小龙虾特别提的，&quot;0% 看着太吓人了&quot;。&lt;/p&gt;
+&lt;h3 id=&quot;qia-pian-she-ji-de-san-ci-die-dai&quot;&gt;卡片设计的三次迭代&lt;/h3&gt;
+&lt;p&gt;第一版：左侧 3px 粗边框，蓝色=正确，金色=错误。小龙虾说&quot;有点 material design 的旧味道&quot;。&lt;/p&gt;
+&lt;p&gt;第二版：顶部 3px 边框 + 背景色。还是单边框，被 Polly 打回来说&quot;好丑，参考主面板&quot;。&lt;/p&gt;
+&lt;p&gt;第三版：&lt;strong&gt;对齐主面板的 box-shadow 柔光语言&lt;/strong&gt;——正确卡片浅绿底 + 绿色光晕环绕，错误卡片浅红底 + 红色光晕环绕，待验证卡片降低透明度。零边框差异化，只用颜色和光影说话。&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;css&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;.signal-review-card.correct&lt;/span&gt;&lt;span&gt; {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;  background&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; rgba&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;22&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 163&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 74&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 0.06&lt;/span&gt;&lt;span&gt;);&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;  box-shadow&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 0 0 0 1&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;px&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; rgba&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;22&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 163&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 74&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 0.2&lt;/span&gt;&lt;span&gt;),&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;              0 4&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;px&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 16&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;px&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; rgba&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;22&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 163&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 74&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 0.07&lt;/span&gt;&lt;span&gt;);&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;.signal-review-card.wrong&lt;/span&gt;&lt;span&gt; {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;  background&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; rgba&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;220&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 38&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 38&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 0.05&lt;/span&gt;&lt;span&gt;);&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;  box-shadow&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 0 0 0 1&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;px&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; rgba&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;220&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 38&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 38&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 0.2&lt;/span&gt;&lt;span&gt;),&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;              0 4&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;px&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 16&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;px&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; rgba&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;220&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 38&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 38&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 0.06&lt;/span&gt;&lt;span&gt;);&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;小龙虾的最后一条建议点睛：&quot;用绿对红而不是蓝对红——绿=对、红=错，比蓝=对更直觉。&quot;确实如此。&lt;/p&gt;
+&lt;p&gt;最终效果：&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://baoli.wang/tidewatch-signal-validation/signal_page.png&quot; alt=&quot;信号复盘看板——按日期分组的时间线，绿色=正确，红色=错误，灰色=待验证&quot; /&gt;&lt;/p&gt;
+&lt;h3 id=&quot;dai-yan-zheng-qia-pian-de-jian-fa&quot;&gt;待验证卡片的减法&lt;/h3&gt;
+&lt;p&gt;25 张待验证卡片底部都显示着 &lt;code&gt;5日 — 10日 — 20日 —&lt;/code&gt;，三个破折号。没有任何信息量却占了一行高度。砍掉——&lt;strong&gt;只在有回填数据时才展示 outcomes 行&lt;/strong&gt;。空间立刻清爽了。&lt;/p&gt;
+&lt;h2 id=&quot;shu-zi-bei-hou-de-fan-si&quot;&gt;数字背后的反思&lt;/h2&gt;
+&lt;p&gt;76.9% 的 5 天胜率——听起来不错，但有几个限定词：&lt;/p&gt;
 &lt;ol&gt;
-&lt;li&gt;&lt;strong&gt;样本量只有 13&lt;&#x2F;strong&gt;。统计学上这什么都说明不了。&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;看空为主&lt;&#x2F;strong&gt;（12 空 1 多）。这一周大盘是熊市体制，看空本身就是顺势，不能说明引擎有什么独特 alpha。&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;时间窗口只有 5 天&lt;&#x2F;strong&gt;。5 天够短，很多&amp;quot;正确&amp;quot;只是短期波动符合方向，不代表中期预判准确。&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;p&gt;真正有价值的验证要等：&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;strong&gt;样本量只有 13&lt;/strong&gt;。统计学上这什么都说明不了。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;看空为主&lt;/strong&gt;（12 空 1 多）。这一周大盘是熊市体制，看空本身就是顺势，不能说明引擎有什么独特 alpha。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;时间窗口只有 5 天&lt;/strong&gt;。5 天够短，很多&quot;正确&quot;只是短期波动符合方向，不代表中期预判准确。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;真正有价值的验证要等：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;10 天和 20 天回填完成（看方向持续性）&lt;&#x2F;li&gt;
-&lt;li&gt;更多交易日的信号积累（至少 100 条）&lt;&#x2F;li&gt;
-&lt;li&gt;不同市场体制下的表现对比（现在都是熊市数据）&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;h2 id=&quot;jin-ri-commits&quot;&gt;今日 commits&lt;&#x2F;h2&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;dc8fa6e fix(tracker): 修复信号回填 SQL 缺少 price_5d&#x2F;10d&#x2F;20d 列
-&lt;&#x2F;span&gt;&lt;span&gt;4d649e6 feat(review): review_signals limit 50→200
-&lt;&#x2F;span&gt;&lt;span&gt;01b8c57 refactor: 信号去重窗口从5min升级为当天+同score
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;三个 commit，但背后是：一个半隐藏的 SQL bug → 回填成功 → 发现数据重复 → 根因分析 → 三层修复 → 复盘看板三次设计迭代。工程的日常就是这样——计划一件事，解决三件事。&lt;&#x2F;p&gt;
-&lt;p&gt;下一步：盘前播报。每天 9:15 自动推送到 Telegram，这样不用打开电脑也能知道今天的持仓体检报告。从&amp;quot;我去看数据&amp;quot;变成&amp;quot;数据来找我&amp;quot;——这才是&amp;quot;主动触达&amp;quot;的意义。&lt;&#x2F;p&gt;
+&lt;li&gt;10 天和 20 天回填完成（看方向持续性）&lt;/li&gt;
+&lt;li&gt;更多交易日的信号积累（至少 100 条）&lt;/li&gt;
+&lt;li&gt;不同市场体制下的表现对比（现在都是熊市数据）&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;jin-ri-commits&quot;&gt;今日 commits&lt;/h2&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;dc8fa6e fix(tracker): 修复信号回填 SQL 缺少 price_5d/10d/20d 列&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;4d649e6 feat(review): review_signals limit 50→200&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;01b8c57 refactor: 信号去重窗口从5min升级为当天+同score&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;三个 commit，但背后是：一个半隐藏的 SQL bug → 回填成功 → 发现数据重复 → 根因分析 → 三层修复 → 复盘看板三次设计迭代。工程的日常就是这样——计划一件事，解决三件事。&lt;/p&gt;
+&lt;p&gt;下一步：盘前播报。每天 9:15 自动推送到 Telegram，这样不用打开电脑也能知道今天的持仓体检报告。从&quot;我去看数据&quot;变成&quot;数据来找我&quot;——这才是&quot;主动触达&quot;的意义。&lt;/p&gt;
 </content>
         
     </entry>
@@ -345,189 +316,181 @@
         <updated>2026-03-18T00:00:00+00:00</updated>
         
         <author>
-          <name>
-            
-              Unknown
-            
-          </name>
+          <name>Unknown</name>
         </author>
         
         <link rel="alternate" type="text/html" href="https://baoli.wang/tidewatch-dashboard-and-signals/"/>
         <id>https://baoli.wang/tidewatch-dashboard-and-signals/</id>
         
-        <content type="html" xml:base="https://baoli.wang/tidewatch-dashboard-and-signals/">&lt;p&gt;接上回：&lt;a href=&quot;&#x2F;tidewatch-cloud-deployment&quot;&gt;观潮进化记&lt;&#x2F;a&gt;——24 commits 从本地到云端。&lt;&#x2F;p&gt;
-&lt;p&gt;那篇文章结尾我说了，下一步是&amp;quot;先停下来用&amp;quot;。用了一周，该交作业了。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;scan-market-v2-dang-suo-you-ban-kuai-jie-kou-du-bei-feng&quot;&gt;scan_market v2：当所有板块接口都被封&lt;&#x2F;h2&gt;
-&lt;p&gt;上一篇留了个伏笔：以为部署到 Azure VM 就能解决 &lt;code&gt;push2.eastmoney.com&lt;&#x2F;code&gt; 的反爬问题。结果——VM 上也一样空回复。&lt;&#x2F;p&gt;
-&lt;p&gt;更惨的是，我原本计划用板块接口（&lt;code&gt;stock_board_industry_name_em&lt;&#x2F;code&gt;）获取行业成分股做扫描——&lt;strong&gt;同样被封&lt;&#x2F;strong&gt;。东方财富的 &lt;code&gt;push2&lt;&#x2F;code&gt; 系列 API 对所有非浏览器环境一视同仁地返回 Empty reply，跟 DNS、地域、Headers 都无关。&lt;&#x2F;p&gt;
-&lt;p&gt;唯一活着的是 &lt;code&gt;stock_zh_a_hist&lt;&#x2F;code&gt;（日 K 线，走 &lt;code&gt;finance.eastmoney.com&lt;&#x2F;code&gt;），每只约 1.8s。&lt;&#x2F;p&gt;
-&lt;p&gt;于是方案从&amp;quot;动态板块扫描&amp;quot;变成了&lt;strong&gt;三级股票池&lt;&#x2F;strong&gt;：&lt;&#x2F;p&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;优先级&lt;&#x2F;th&gt;&lt;th&gt;池子&lt;&#x2F;th&gt;&lt;th&gt;来源&lt;&#x2F;th&gt;&lt;th&gt;特殊处理&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;⭐ 最高&lt;&#x2F;td&gt;&lt;td&gt;持仓&lt;&#x2F;td&gt;&lt;td&gt;SQLite + 真实成本价&lt;&#x2F;td&gt;&lt;td&gt;显示浮盈&#x2F;浮亏&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;🔵&lt;&#x2F;td&gt;&lt;td&gt;自选&lt;&#x2F;td&gt;&lt;td&gt;SQLite&lt;&#x2F;td&gt;&lt;td&gt;备注关注原因&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;⚪&lt;&#x2F;td&gt;&lt;td&gt;热门&lt;&#x2F;td&gt;&lt;td&gt;硬编码 8 赛道 70 只&lt;&#x2F;td&gt;&lt;td&gt;覆盖主要行业&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;p&gt;三级去重，并发 5 线程拉 K 线 + 技术评分，5 分钟缓存。73 只股票，约 26 秒跑完。&lt;&#x2F;p&gt;
-&lt;p&gt;小龙虾 Review 时提了个好问题：&amp;quot;持仓三只全看空，但广泰浮盈 +21%，这不矛盾吗？&amp;quot;——于是加了 &lt;code&gt;context&lt;&#x2F;code&gt; 字段：&amp;quot;技术面弱但仍在盈利区，可考虑设置移动止盈&amp;quot;。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;dashboard-300-xing-html-zhi-diao-mcp&quot;&gt;Dashboard：300 行 HTML 直调 MCP&lt;&#x2F;h2&gt;
-&lt;p&gt;参考了我博客上另一个页面 &lt;code&gt;chat_observatory.html&lt;&#x2F;code&gt; 的模式——单文件 HTML，CSS+JS 内联，前端直接 &lt;code&gt;fetch&lt;&#x2F;code&gt; 后端 API。&lt;&#x2F;p&gt;
-&lt;p&gt;区别在于 chat_observatory 调的是 REST API，而 TideWatch 是 MCP JSON-RPC。封装了一个 &lt;code&gt;mcpCall()&lt;&#x2F;code&gt; 函数：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;javascript&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-javascript &quot;&gt;&lt;code class=&quot;language-javascript&quot; data-lang=&quot;javascript&quot;&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;async function &lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;mcpCall&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;tool&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;args &lt;&#x2F;span&gt;&lt;span&gt;= {}) {
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;const &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;resp &lt;&#x2F;span&gt;&lt;span&gt;= &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;await &lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;fetch&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;CONFIG&lt;&#x2F;span&gt;&lt;span&gt;.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;mcpUrl&lt;&#x2F;span&gt;&lt;span&gt;, {
-&lt;&#x2F;span&gt;&lt;span&gt;    method: &amp;#39;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;POST&lt;&#x2F;span&gt;&lt;span&gt;&amp;#39;,
-&lt;&#x2F;span&gt;&lt;span&gt;    headers: {
-&lt;&#x2F;span&gt;&lt;span&gt;      &amp;#39;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;Content-Type&lt;&#x2F;span&gt;&lt;span&gt;&amp;#39;: &amp;#39;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;application&#x2F;json&lt;&#x2F;span&gt;&lt;span&gt;&amp;#39;,
-&lt;&#x2F;span&gt;&lt;span&gt;      &amp;#39;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;Accept&lt;&#x2F;span&gt;&lt;span&gt;&amp;#39;: &amp;#39;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;application&#x2F;json&lt;&#x2F;span&gt;&lt;span&gt;&amp;#39;,
-&lt;&#x2F;span&gt;&lt;span&gt;      &amp;#39;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;X-API-Key&lt;&#x2F;span&gt;&lt;span&gt;&amp;#39;: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;CONFIG&lt;&#x2F;span&gt;&lt;span&gt;.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;apiKey&lt;&#x2F;span&gt;&lt;span&gt;,
-&lt;&#x2F;span&gt;&lt;span&gt;    },
-&lt;&#x2F;span&gt;&lt;span&gt;    body: JSON.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;stringify&lt;&#x2F;span&gt;&lt;span&gt;({
-&lt;&#x2F;span&gt;&lt;span&gt;      jsonrpc: &amp;#39;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;2.0&lt;&#x2F;span&gt;&lt;span&gt;&amp;#39;, id: ++&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;rpcId&lt;&#x2F;span&gt;&lt;span&gt;,
-&lt;&#x2F;span&gt;&lt;span&gt;      method: &amp;#39;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;tools&#x2F;call&lt;&#x2F;span&gt;&lt;span&gt;&amp;#39;,
-&lt;&#x2F;span&gt;&lt;span&gt;      params: { name: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;tool&lt;&#x2F;span&gt;&lt;span&gt;, arguments: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;args &lt;&#x2F;span&gt;&lt;span&gt;}
-&lt;&#x2F;span&gt;&lt;span&gt;    })
-&lt;&#x2F;span&gt;&lt;span&gt;  });
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;const &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;data &lt;&#x2F;span&gt;&lt;span&gt;= &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;await &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;resp&lt;&#x2F;span&gt;&lt;span&gt;.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;json&lt;&#x2F;span&gt;&lt;span&gt;();
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;return &lt;&#x2F;span&gt;&lt;span&gt;JSON.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;parse&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;data&lt;&#x2F;span&gt;&lt;span&gt;.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;result&lt;&#x2F;span&gt;&lt;span&gt;.content[&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;0&lt;&#x2F;span&gt;&lt;span&gt;].text);
-&lt;&#x2F;span&gt;&lt;span&gt;}
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;&lt;code&gt;stateless_http=True&lt;&#x2F;code&gt; 模式下直接 &lt;code&gt;POST &#x2F;mcp&lt;&#x2F;code&gt; 调 &lt;code&gt;tools&#x2F;call&lt;&#x2F;code&gt;，不需要先 &lt;code&gt;initialize&lt;&#x2F;code&gt;。&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;strong&gt;两阶段加载&lt;&#x2F;strong&gt;是杀手功能——点击个股卡片时，先从 scan 缓存秒出快速视图（名称&#x2F;价格&#x2F;评分&#x2F;多空理由），然后异步调 &lt;code&gt;analyze_stock&lt;&#x2F;code&gt; 加载冲突检测和 LLM 叙事。用户看到的是&amp;quot;一闪就有数据，然后叙事渐渐出来&amp;quot;，而不是&amp;quot;空白转圈 20 秒&amp;quot;。&lt;&#x2F;p&gt;
-&lt;p&gt;文件带 API Key 所以 git-ignored，只在本地 &lt;code&gt;zola serve&lt;&#x2F;code&gt; 使用。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;ge-gu-xiang-qing-shuang-lan-bu-ju-jian-jin-jia-zai&quot;&gt;个股详情：双栏布局 + 渐进加载&lt;&#x2F;h2&gt;
-&lt;p&gt;点击主页卡片，弹出 1060px 宽的详情面板，左右双栏：&lt;&#x2F;p&gt;
+        <content type="html" xml:base="https://baoli.wang/tidewatch-dashboard-and-signals/">&lt;p&gt;接上回：&lt;a href=&quot;/tidewatch-cloud-deployment&quot;&gt;观潮进化记&lt;/a&gt;——24 commits 从本地到云端。&lt;/p&gt;
+&lt;p&gt;那篇文章结尾我说了，下一步是&quot;先停下来用&quot;。用了一周，该交作业了。&lt;/p&gt;
+&lt;h2 id=&quot;scan-market-v2-dang-suo-you-ban-kuai-jie-kou-du-bei-feng&quot;&gt;scan_market v2：当所有板块接口都被封&lt;/h2&gt;
+&lt;p&gt;上一篇留了个伏笔：以为部署到 Azure VM 就能解决 &lt;code&gt;push2.eastmoney.com&lt;/code&gt; 的反爬问题。结果——VM 上也一样空回复。&lt;/p&gt;
+&lt;p&gt;更惨的是，我原本计划用板块接口（&lt;code&gt;stock_board_industry_name_em&lt;/code&gt;）获取行业成分股做扫描——&lt;strong&gt;同样被封&lt;/strong&gt;。东方财富的 &lt;code&gt;push2&lt;/code&gt; 系列 API 对所有非浏览器环境一视同仁地返回 Empty reply，跟 DNS、地域、Headers 都无关。&lt;/p&gt;
+&lt;p&gt;唯一活着的是 &lt;code&gt;stock_zh_a_hist&lt;/code&gt;（日 K 线，走 &lt;code&gt;finance.eastmoney.com&lt;/code&gt;），每只约 1.8s。&lt;/p&gt;
+&lt;p&gt;于是方案从&quot;动态板块扫描&quot;变成了&lt;strong&gt;三级股票池&lt;/strong&gt;：&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;优先级&lt;/th&gt;&lt;th&gt;池子&lt;/th&gt;&lt;th&gt;来源&lt;/th&gt;&lt;th&gt;特殊处理&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;⭐ 最高&lt;/td&gt;&lt;td&gt;持仓&lt;/td&gt;&lt;td&gt;SQLite + 真实成本价&lt;/td&gt;&lt;td&gt;显示浮盈/浮亏&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;🔵&lt;/td&gt;&lt;td&gt;自选&lt;/td&gt;&lt;td&gt;SQLite&lt;/td&gt;&lt;td&gt;备注关注原因&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;⚪&lt;/td&gt;&lt;td&gt;热门&lt;/td&gt;&lt;td&gt;硬编码 8 赛道 70 只&lt;/td&gt;&lt;td&gt;覆盖主要行业&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;三级去重，并发 5 线程拉 K 线 + 技术评分，5 分钟缓存。73 只股票，约 26 秒跑完。&lt;/p&gt;
+&lt;p&gt;小龙虾 Review 时提了个好问题：&quot;持仓三只全看空，但广泰浮盈 +21%，这不矛盾吗？&quot;——于是加了 &lt;code&gt;context&lt;/code&gt; 字段：&quot;技术面弱但仍在盈利区，可考虑设置移动止盈&quot;。&lt;/p&gt;
+&lt;h2 id=&quot;dashboard-300-xing-html-zhi-diao-mcp&quot;&gt;Dashboard：300 行 HTML 直调 MCP&lt;/h2&gt;
+&lt;p&gt;参考了我博客上另一个页面 &lt;code&gt;chat_observatory.html&lt;/code&gt; 的模式——单文件 HTML，CSS+JS 内联，前端直接 &lt;code&gt;fetch&lt;/code&gt; 后端 API。&lt;/p&gt;
+&lt;p&gt;区别在于 chat_observatory 调的是 REST API，而 TideWatch 是 MCP JSON-RPC。封装了一个 &lt;code&gt;mcpCall()&lt;/code&gt; 函数：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;javascript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;async function&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; mcpCall&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;tool&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt; args&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span&gt; {}) {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;  const&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; resp&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; = await&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; fetch&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;CONFIG&lt;/span&gt;&lt;span&gt;.mcpUrl, {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    method:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;#39;POST&amp;#39;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    headers: {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;      &amp;#39;Content-Type&amp;#39;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;#39;application/json&amp;#39;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;      &amp;#39;Accept&amp;#39;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;#39;application/json&amp;#39;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;      &amp;#39;X-API-Key&amp;#39;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; CONFIG&lt;/span&gt;&lt;span&gt;.apiKey,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    },&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    body:&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; JSON&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;stringify&lt;/span&gt;&lt;span&gt;({&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;      jsonrpc:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;#39;2.0&amp;#39;&lt;/span&gt;&lt;span&gt;, id:&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; ++&lt;/span&gt;&lt;span&gt;rpcId,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;      method:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;#39;tools/call&amp;#39;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;      params: { name: tool, arguments: args }&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    })&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  });&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;  const&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; data&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; = await&lt;/span&gt;&lt;span&gt; resp.&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;json&lt;/span&gt;&lt;span&gt;();&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;  return&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; JSON&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;parse&lt;/span&gt;&lt;span&gt;(data.result.content[&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;0&lt;/span&gt;&lt;span&gt;].text);&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;code&gt;stateless_http=True&lt;/code&gt; 模式下直接 &lt;code&gt;POST /mcp&lt;/code&gt; 调 &lt;code&gt;tools/call&lt;/code&gt;，不需要先 &lt;code&gt;initialize&lt;/code&gt;。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;两阶段加载&lt;/strong&gt;是杀手功能——点击个股卡片时，先从 scan 缓存秒出快速视图（名称/价格/评分/多空理由），然后异步调 &lt;code&gt;analyze_stock&lt;/code&gt; 加载冲突检测和 LLM 叙事。用户看到的是&quot;一闪就有数据，然后叙事渐渐出来&quot;，而不是&quot;空白转圈 20 秒&quot;。&lt;/p&gt;
+&lt;p&gt;文件带 API Key 所以 git-ignored，只在本地 &lt;code&gt;zola serve&lt;/code&gt; 使用。&lt;/p&gt;
+&lt;h2 id=&quot;ge-gu-xiang-qing-shuang-lan-bu-ju-jian-jin-jia-zai&quot;&gt;个股详情：双栏布局 + 渐进加载&lt;/h2&gt;
+&lt;p&gt;点击主页卡片，弹出 1060px 宽的详情面板，左右双栏：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;左列&lt;&#x2F;strong&gt;：四维分析卡片（技术面&#x2F;资金面&#x2F;消息面&#x2F;市场体制）+ 冲突检测 + 建议仓位&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;右列&lt;&#x2F;strong&gt;：🤖 AI 深度分析（LLM 叙事）&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;p&gt;加载分三阶段：&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;strong&gt;左列&lt;/strong&gt;：四维分析卡片（技术面/资金面/消息面/市场体制）+ 冲突检测 + 建议仓位&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;右列&lt;/strong&gt;：🤖 AI 深度分析（LLM 叙事）&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;加载分三阶段：&lt;/p&gt;
 &lt;ol&gt;
-&lt;li&gt;&lt;strong&gt;Phase 1 (0ms)&lt;&#x2F;strong&gt;：从 scan 缓存即时显示头部（名称&#x2F;价格&#x2F;评分）&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;Phase 2 (~2-8s)&lt;&#x2F;strong&gt;：&lt;code&gt;analyze_stock(skip_llm=true)&lt;&#x2F;code&gt; 跳过 LLM 秒出四维数据&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;Phase 3 (异步)&lt;&#x2F;strong&gt;：&lt;code&gt;polish_narrative_llm&lt;&#x2F;code&gt; 火并忘——LLM 完成后直接显示最终版&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;p&gt;休盘期间（周末 + 15:05 后）有 &lt;code&gt;detailCache&lt;&#x2F;code&gt; 内存缓存，点过的股票再次打开 0ms 秒出。&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;tidewatch-dashboard-and-signals&#x2F;detail-panel.png&quot; alt=&quot;威海广泰个股详情面板：左列四维分析 + 右列 AI 深度分析&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;yun-wei-zhan-cors-wu-mu-ju&quot;&gt;运维战：CORS 五幕剧&lt;&#x2F;h2&gt;
-&lt;p&gt;Dashboard 上线后踩了一个巨坎——点击个股永远显示“Failed to fetch”或 CORS 错误。从息到完整解决经历了五幕：&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;strong&gt;第一幕：FastMCP 不处理 OPTIONS&lt;&#x2F;strong&gt;
-浏览器发 CORS preflight（OPTIONS 请求），FastMCP 完全不响应，Nginx 等 300 秒超时。解决：Nginx 拦截 OPTIONS 返回 204。&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;strong&gt;第二幕：进程僵死&lt;&#x2F;strong&gt;
-Python 进程端口在监听但不响应请求。&lt;code&gt;systemctl restart&lt;&#x2F;code&gt; 卡在 &lt;code&gt;stop-sigterm&lt;&#x2F;code&gt; 90 秒。解决：&lt;code&gt;TimeoutStopSec=10&lt;&#x2F;code&gt; + &lt;code&gt;RuntimeMaxSec=4h&lt;&#x2F;code&gt;。&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;strong&gt;第三幕：预热与分析抢资源&lt;&#x2F;strong&gt;
-后台预热线程 &lt;code&gt;ThreadPoolExecutor(5)&lt;&#x2F;code&gt; 和 &lt;code&gt;analyze_stock&lt;&#x2F;code&gt; 的 &lt;code&gt;ThreadPoolExecutor(4)&lt;&#x2F;code&gt; 同时抢 AKShare HTTP 连接——两边都慢到 4-5 分钟。解决：&lt;code&gt;threading.Event&lt;&#x2F;code&gt; 标志，analyze_stock 等预热完成再跑。&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;strong&gt;第四幕：asyncio 事件循环阻塞&lt;&#x2F;strong&gt;
-&lt;code&gt;async def analyze_stock&lt;&#x2F;code&gt; 内部用 &lt;code&gt;ThreadPoolExecutor&lt;&#x2F;code&gt; + &lt;code&gt;.result()&lt;&#x2F;code&gt; 同步阻塞，卡死了整个 asyncio 事件循环，其他请求全部排队。解决：&lt;code&gt;asyncio.to_thread()&lt;&#x2F;code&gt; 把同步代码包装到独立线程。&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;strong&gt;第五幕：Nginx if is evil&lt;&#x2F;strong&gt;
-Nginx 的 &lt;code&gt;if&lt;&#x2F;code&gt; 块 + &lt;code&gt;add_header&lt;&#x2F;code&gt; 有经典冲突——&lt;code&gt;if&lt;&#x2F;code&gt; 存在时外层 &lt;code&gt;add_header&lt;&#x2F;code&gt; 失效。POST 响应没有 CORS 头，浏览器拒绝。解决：拆成独立 &lt;code&gt;location = &#x2F;mcp_preflight&lt;&#x2F;code&gt; + &lt;code&gt;rewrite&lt;&#x2F;code&gt; 跳转，不再用 &lt;code&gt;if&lt;&#x2F;code&gt; 加头。&lt;&#x2F;p&gt;
-&lt;p&gt;从第一幕到第五幕，关键误判是：以为 &lt;code&gt;CORSMiddleware&lt;&#x2F;code&gt; 能搞定一切，实际上 FastMCP 的 &lt;code&gt;CORSMiddleware&lt;&#x2F;code&gt; 对 POST 响应不加 CORS 头。教训：&lt;strong&gt;永远不要相信中间件的文档，用 curl 验证 HTTP 头。&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;hou-tai-yu-re-dui-leng-qi-dong-shuo-zai-jian&quot;&gt;后台预热：对冷启动说再见&lt;&#x2F;h2&gt;
-&lt;p&gt;scan_market 扫描 58 只股票约需 30 秒，如果用户打开 Dashboard 时还没扫完，就是白屏 30 秒。&lt;&#x2F;p&gt;
-&lt;p&gt;解决方案：后台 daemon 线程，服务启动 3 秒后自动预热：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span&gt;_warmup_thread = threading.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;Thread&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;target&lt;&#x2F;span&gt;&lt;span&gt;=_warmup_loop, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;daemon&lt;&#x2F;span&gt;&lt;span&gt;=&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;True&lt;&#x2F;span&gt;&lt;span&gt;)
-&lt;&#x2F;span&gt;&lt;span&gt;_warmup_thread.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;start&lt;&#x2F;span&gt;&lt;span&gt;()
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;盘中每 5 分钟自动刷新，盘后不刷新。Dashboard 永远命中热缓存，用户体验从“等 30 秒”变成“秒开”。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;liang-ge-you-hua-tong-vm-he-bi-rao-gong-wang&quot;&gt;两个优化：同 VM 何必绕公网&lt;&#x2F;h2&gt;
-&lt;h3 id=&quot;copilotx-ben-di-diao-yong&quot;&gt;CopilotX 本地调用&lt;&#x2F;h3&gt;
-&lt;p&gt;观潮的 LLM 叙事润色调 CopilotX API。之前链路是：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;VM 上观潮 → HTTPS → api.polly.wang → Nginx → 127.0.0.1:24680
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;CopilotX 就跑在同一台 VM 上。改成 &lt;code&gt;.env&lt;&#x2F;code&gt; 里覆盖 &lt;code&gt;COPILOTX_API_BASE=http:&#x2F;&#x2F;127.0.0.1:24680&#x2F;v1&lt;&#x2F;code&gt;，省掉 SSL 握手 + DNS + 外网往返。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;bing-fa-shu-ju-la-qu&quot;&gt;并发数据拉取&lt;&#x2F;h3&gt;
-&lt;p&gt;&lt;code&gt;analyze_stock&lt;&#x2F;code&gt; 原来是串行的：K 线 → 技术分析 → 资金流向 → 新闻。但后三个跟 K 线完全没依赖。&lt;&#x2F;p&gt;
-&lt;p&gt;改成 &lt;code&gt;ThreadPoolExecutor(max_workers=4)&lt;&#x2F;code&gt; 四路并发，K 线拿到后立即做技术分析，资金和新闻已经在旁边跑完了。小龙虾 Review 给了 9.5&#x2F;10：&amp;quot;−4 行改动，+0 新依赖，逻辑等价，性能提升 ~37%。&amp;quot;&lt;&#x2F;p&gt;
-&lt;hr &#x2F;&gt;
-&lt;p&gt;以上是 3&#x2F;13 那天完成的全部工作。接下来是用了一周之后发生的事。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;yi-zhou-hou-cong-akshare-dao-baostock&quot;&gt;一周后：从 AKShare 到 baostock&lt;&#x2F;h2&gt;
-&lt;p&gt;用了几天，最大的痛点出现了：&lt;strong&gt;scan_market 偶尔超时&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
-&lt;p&gt;Dashboard 的 &lt;code&gt;mcpCall&lt;&#x2F;code&gt; 有 60 秒超时。扫描 73 只股票，每只用 AKShare 的 &lt;code&gt;stock_zh_a_hist&lt;&#x2F;code&gt; 拉日K线需要 1.8 秒，5 线程并发约 26 秒——正常情况勉强跑完，但网络稍有波动就 timeout，前端弹出一个大红 Toast。&lt;&#x2F;p&gt;
-&lt;p&gt;然后我发现了 &lt;strong&gt;baostock&lt;&#x2F;strong&gt;——一个基于 TCP 长连接的 A 股数据源。单只 K 线查询 &lt;strong&gt;0.28 秒&lt;&#x2F;strong&gt;，是 AKShare 的&lt;strong&gt;六分之一&lt;&#x2F;strong&gt;。零反爬，无 IP 限制。&lt;&#x2F;p&gt;
-&lt;p&gt;迁移很干脆：&lt;code&gt;data.py&lt;&#x2F;code&gt; 的日K线全部切到 baostock，AKShare 只保留资金流向、新闻、龙虎榜、北向资金这些 baostock 没有的接口。&lt;&#x2F;p&gt;
-&lt;p&gt;但新问题马上来了。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;jiang-shi-tcp-san-ceng-bao-hu-de-dan-sheng&quot;&gt;僵尸 TCP：三层保护的诞生&lt;&#x2F;h2&gt;
-&lt;p&gt;baostock 比 AKShare 快六倍，代价是它的&lt;strong&gt;单连接架构&lt;&#x2F;strong&gt;——整个进程共享一个 TCP session，所有查询排队走同一个 socket。&lt;&#x2F;p&gt;
-&lt;p&gt;某天晚上 Dashboard 又白屏了。SSH 上去一看：进程还活着，端口还在监听，但所有请求卡死不响应。&lt;&#x2F;p&gt;
-&lt;p&gt;跟踪发现 &lt;code&gt;recv()&lt;&#x2F;code&gt; 系统调用挂起——baostock 的 socket 在等一个永远不会来的回复。连接早断了，但 Python 侧不知道，没有超时，就这么&lt;strong&gt;永远等下去&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
-&lt;p&gt;僵尸 TCP。最恶心的是：不报错、不断开、不崩溃，就是&lt;strong&gt;看起来一切正常但什么都不干&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
-&lt;p&gt;修了三轮，每轮都以为搞定了，结果下一次又复现。最终方案是&lt;strong&gt;三层超时保护&lt;&#x2F;strong&gt;，小龙虾 Review 给了 🦞9.0&#x2F;10：&lt;&#x2F;p&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;层&lt;&#x2F;th&gt;&lt;th&gt;机制&lt;&#x2F;th&gt;&lt;th&gt;作用&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;第1层&lt;&#x2F;td&gt;&lt;td&gt;monkey-patch &lt;code&gt;bs.connect()&lt;&#x2F;code&gt; 注入 &lt;code&gt;socket.settimeout(10)&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;td&gt;连接阶段超时&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;第2层&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;_bs_login()&lt;&#x2F;code&gt; 成功后再加一次 &lt;code&gt;settimeout(10)&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;td&gt;覆盖 baostock 内部可能的重设&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;第3层&lt;&#x2F;td&gt;&lt;td&gt;异常统一走 &lt;code&gt;_force_close_bs_socket()&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;td&gt;直接关 socket + 标记 session 失效&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;p&gt;核心是第一层——baostock 源码里 &lt;code&gt;connect()&lt;&#x2F;code&gt; 创建 socket 后不设超时，默认跟着 OS 的 TCP keep-alive（几分钟到十几分钟）。monkey-patch 注入 10 秒超时后，卡死最多 10 秒就能发现并重连：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span&gt;_original_connect = bs._connect
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;def &lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;_patched_connect&lt;&#x2F;span&gt;&lt;span&gt;():
-&lt;&#x2F;span&gt;&lt;span&gt;    result = &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;_original_connect&lt;&#x2F;span&gt;&lt;span&gt;()
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;if &lt;&#x2F;span&gt;&lt;span&gt;bs._bs_socket:
-&lt;&#x2F;span&gt;&lt;span&gt;        bs._bs_socket.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;settimeout&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;10&lt;&#x2F;span&gt;&lt;span&gt;)
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;return &lt;&#x2F;span&gt;&lt;span&gt;result
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;bs._connect = _patched_connect
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;加上 &lt;code&gt;threading.Lock(acquire timeout=15s)&lt;&#x2F;code&gt; 保护线程安全 + 30 秒无活动自动重连。僵尸 TCP 问题根治。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;chi-zi-shou-shen-76-24&quot;&gt;池子瘦身：76 → 24&lt;&#x2F;h2&gt;
-&lt;p&gt;baostock 解决了单只速度，三层保护解决了连接可靠性。但——&lt;strong&gt;76 只股票还是太多了&lt;&#x2F;strong&gt;。加上技术分析计算开销，在 Azure VM 上仍然偶尔踩 60 秒线。&lt;&#x2F;p&gt;
-&lt;p&gt;这时面临一个选择：&lt;strong&gt;把前端超时从 60 秒加到 120 秒？&lt;&#x2F;strong&gt; 还是&lt;strong&gt;把池子从 76 只减到能舒服跑完？&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;strong&gt;Phase 1 (0ms)&lt;/strong&gt;：从 scan 缓存即时显示头部（名称/价格/评分）&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Phase 2 (~2-8s)&lt;/strong&gt;：&lt;code&gt;analyze_stock(skip_llm=true)&lt;/code&gt; 跳过 LLM 秒出四维数据&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Phase 3 (异步)&lt;/strong&gt;：&lt;code&gt;polish_narrative_llm&lt;/code&gt; 火并忘——LLM 完成后直接显示最终版&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;休盘期间（周末 + 15:05 后）有 &lt;code&gt;detailCache&lt;/code&gt; 内存缓存，点过的股票再次打开 0ms 秒出。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://baoli.wang/tidewatch-dashboard-and-signals/detail-panel.png&quot; alt=&quot;威海广泰个股详情面板：左列四维分析 + 右列 AI 深度分析&quot; /&gt;&lt;/p&gt;
+&lt;h2 id=&quot;yun-wei-zhan-cors-wu-mu-ju&quot;&gt;运维战：CORS 五幕剧&lt;/h2&gt;
+&lt;p&gt;Dashboard 上线后踩了一个巨坎——点击个股永远显示“Failed to fetch”或 CORS 错误。从息到完整解决经历了五幕：&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;第一幕：FastMCP 不处理 OPTIONS&lt;/strong&gt;
+浏览器发 CORS preflight（OPTIONS 请求），FastMCP 完全不响应，Nginx 等 300 秒超时。解决：Nginx 拦截 OPTIONS 返回 204。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;第二幕：进程僵死&lt;/strong&gt;
+Python 进程端口在监听但不响应请求。&lt;code&gt;systemctl restart&lt;/code&gt; 卡在 &lt;code&gt;stop-sigterm&lt;/code&gt; 90 秒。解决：&lt;code&gt;TimeoutStopSec=10&lt;/code&gt; + &lt;code&gt;RuntimeMaxSec=4h&lt;/code&gt;。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;第三幕：预热与分析抢资源&lt;/strong&gt;
+后台预热线程 &lt;code&gt;ThreadPoolExecutor(5)&lt;/code&gt; 和 &lt;code&gt;analyze_stock&lt;/code&gt; 的 &lt;code&gt;ThreadPoolExecutor(4)&lt;/code&gt; 同时抢 AKShare HTTP 连接——两边都慢到 4-5 分钟。解决：&lt;code&gt;threading.Event&lt;/code&gt; 标志，analyze_stock 等预热完成再跑。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;第四幕：asyncio 事件循环阻塞&lt;/strong&gt;
+&lt;code&gt;async def analyze_stock&lt;/code&gt; 内部用 &lt;code&gt;ThreadPoolExecutor&lt;/code&gt; + &lt;code&gt;.result()&lt;/code&gt; 同步阻塞，卡死了整个 asyncio 事件循环，其他请求全部排队。解决：&lt;code&gt;asyncio.to_thread()&lt;/code&gt; 把同步代码包装到独立线程。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;第五幕：Nginx if is evil&lt;/strong&gt;
+Nginx 的 &lt;code&gt;if&lt;/code&gt; 块 + &lt;code&gt;add_header&lt;/code&gt; 有经典冲突——&lt;code&gt;if&lt;/code&gt; 存在时外层 &lt;code&gt;add_header&lt;/code&gt; 失效。POST 响应没有 CORS 头，浏览器拒绝。解决：拆成独立 &lt;code&gt;location = /mcp_preflight&lt;/code&gt; + &lt;code&gt;rewrite&lt;/code&gt; 跳转，不再用 &lt;code&gt;if&lt;/code&gt; 加头。&lt;/p&gt;
+&lt;p&gt;从第一幕到第五幕，关键误判是：以为 &lt;code&gt;CORSMiddleware&lt;/code&gt; 能搞定一切，实际上 FastMCP 的 &lt;code&gt;CORSMiddleware&lt;/code&gt; 对 POST 响应不加 CORS 头。教训：&lt;strong&gt;永远不要相信中间件的文档，用 curl 验证 HTTP 头。&lt;/strong&gt;&lt;/p&gt;
+&lt;h2 id=&quot;hou-tai-yu-re-dui-leng-qi-dong-shuo-zai-jian&quot;&gt;后台预热：对冷启动说再见&lt;/h2&gt;
+&lt;p&gt;scan_market 扫描 58 只股票约需 30 秒，如果用户打开 Dashboard 时还没扫完，就是白屏 30 秒。&lt;/p&gt;
+&lt;p&gt;解决方案：后台 daemon 线程，服务启动 3 秒后自动预热：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;_warmup_thread&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span&gt; threading.Thread(&lt;/span&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;target&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span&gt;_warmup_loop,&lt;/span&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt; daemon&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;True&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;_warmup_thread.start()&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;盘中每 5 分钟自动刷新，盘后不刷新。Dashboard 永远命中热缓存，用户体验从“等 30 秒”变成“秒开”。&lt;/p&gt;
+&lt;h2 id=&quot;liang-ge-you-hua-tong-vm-he-bi-rao-gong-wang&quot;&gt;两个优化：同 VM 何必绕公网&lt;/h2&gt;
+&lt;h3 id=&quot;copilotx-ben-di-diao-yong&quot;&gt;CopilotX 本地调用&lt;/h3&gt;
+&lt;p&gt;观潮的 LLM 叙事润色调 CopilotX API。之前链路是：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;VM 上观潮 → HTTPS → api.polly.wang → Nginx → 127.0.0.1:24680&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;CopilotX 就跑在同一台 VM 上。改成 &lt;code&gt;.env&lt;/code&gt; 里覆盖 &lt;code&gt;COPILOTX_API_BASE=http://127.0.0.1:24680/v1&lt;/code&gt;，省掉 SSL 握手 + DNS + 外网往返。&lt;/p&gt;
+&lt;h3 id=&quot;bing-fa-shu-ju-la-qu&quot;&gt;并发数据拉取&lt;/h3&gt;
+&lt;p&gt;&lt;code&gt;analyze_stock&lt;/code&gt; 原来是串行的：K 线 → 技术分析 → 资金流向 → 新闻。但后三个跟 K 线完全没依赖。&lt;/p&gt;
+&lt;p&gt;改成 &lt;code&gt;ThreadPoolExecutor(max_workers=4)&lt;/code&gt; 四路并发，K 线拿到后立即做技术分析，资金和新闻已经在旁边跑完了。小龙虾 Review 给了 9.5/10：&quot;−4 行改动，+0 新依赖，逻辑等价，性能提升 ~37%。&quot;&lt;/p&gt;
+&lt;hr /&gt;
+&lt;p&gt;以上是 3/13 那天完成的全部工作。接下来是用了一周之后发生的事。&lt;/p&gt;
+&lt;h2 id=&quot;yi-zhou-hou-cong-akshare-dao-baostock&quot;&gt;一周后：从 AKShare 到 baostock&lt;/h2&gt;
+&lt;p&gt;用了几天，最大的痛点出现了：&lt;strong&gt;scan_market 偶尔超时&lt;/strong&gt;。&lt;/p&gt;
+&lt;p&gt;Dashboard 的 &lt;code&gt;mcpCall&lt;/code&gt; 有 60 秒超时。扫描 73 只股票，每只用 AKShare 的 &lt;code&gt;stock_zh_a_hist&lt;/code&gt; 拉日K线需要 1.8 秒，5 线程并发约 26 秒——正常情况勉强跑完，但网络稍有波动就 timeout，前端弹出一个大红 Toast。&lt;/p&gt;
+&lt;p&gt;然后我发现了 &lt;strong&gt;baostock&lt;/strong&gt;——一个基于 TCP 长连接的 A 股数据源。单只 K 线查询 &lt;strong&gt;0.28 秒&lt;/strong&gt;，是 AKShare 的&lt;strong&gt;六分之一&lt;/strong&gt;。零反爬，无 IP 限制。&lt;/p&gt;
+&lt;p&gt;迁移很干脆：&lt;code&gt;data.py&lt;/code&gt; 的日K线全部切到 baostock，AKShare 只保留资金流向、新闻、龙虎榜、北向资金这些 baostock 没有的接口。&lt;/p&gt;
+&lt;p&gt;但新问题马上来了。&lt;/p&gt;
+&lt;h2 id=&quot;jiang-shi-tcp-san-ceng-bao-hu-de-dan-sheng&quot;&gt;僵尸 TCP：三层保护的诞生&lt;/h2&gt;
+&lt;p&gt;baostock 比 AKShare 快六倍，代价是它的&lt;strong&gt;单连接架构&lt;/strong&gt;——整个进程共享一个 TCP session，所有查询排队走同一个 socket。&lt;/p&gt;
+&lt;p&gt;某天晚上 Dashboard 又白屏了。SSH 上去一看：进程还活着，端口还在监听，但所有请求卡死不响应。&lt;/p&gt;
+&lt;p&gt;跟踪发现 &lt;code&gt;recv()&lt;/code&gt; 系统调用挂起——baostock 的 socket 在等一个永远不会来的回复。连接早断了，但 Python 侧不知道，没有超时，就这么&lt;strong&gt;永远等下去&lt;/strong&gt;。&lt;/p&gt;
+&lt;p&gt;僵尸 TCP。最恶心的是：不报错、不断开、不崩溃，就是&lt;strong&gt;看起来一切正常但什么都不干&lt;/strong&gt;。&lt;/p&gt;
+&lt;p&gt;修了三轮，每轮都以为搞定了，结果下一次又复现。最终方案是&lt;strong&gt;三层超时保护&lt;/strong&gt;，小龙虾 Review 给了 🦞9.0/10：&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;层&lt;/th&gt;&lt;th&gt;机制&lt;/th&gt;&lt;th&gt;作用&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;第1层&lt;/td&gt;&lt;td&gt;monkey-patch &lt;code&gt;bs.connect()&lt;/code&gt; 注入 &lt;code&gt;socket.settimeout(10)&lt;/code&gt;&lt;/td&gt;&lt;td&gt;连接阶段超时&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;第2层&lt;/td&gt;&lt;td&gt;&lt;code&gt;_bs_login()&lt;/code&gt; 成功后再加一次 &lt;code&gt;settimeout(10)&lt;/code&gt;&lt;/td&gt;&lt;td&gt;覆盖 baostock 内部可能的重设&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;第3层&lt;/td&gt;&lt;td&gt;异常统一走 &lt;code&gt;_force_close_bs_socket()&lt;/code&gt;&lt;/td&gt;&lt;td&gt;直接关 socket + 标记 session 失效&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;核心是第一层——baostock 源码里 &lt;code&gt;connect()&lt;/code&gt; 创建 socket 后不设超时，默认跟着 OS 的 TCP keep-alive（几分钟到十几分钟）。monkey-patch 注入 10 秒超时后，卡死最多 10 秒就能发现并重连：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;_original_connect&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span&gt; bs._connect&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;def&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; _patched_connect&lt;/span&gt;&lt;span&gt;():&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    result&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span&gt; _original_connect()&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;    if&lt;/span&gt;&lt;span&gt; bs._bs_socket:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;        bs._bs_socket.settimeout(&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;10&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;    return&lt;/span&gt;&lt;span&gt; result&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;bs._connect&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span&gt; _patched_connect&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;加上 &lt;code&gt;threading.Lock(acquire timeout=15s)&lt;/code&gt; 保护线程安全 + 30 秒无活动自动重连。僵尸 TCP 问题根治。&lt;/p&gt;
+&lt;h2 id=&quot;chi-zi-shou-shen-76-24&quot;&gt;池子瘦身：76 → 24&lt;/h2&gt;
+&lt;p&gt;baostock 解决了单只速度，三层保护解决了连接可靠性。但——&lt;strong&gt;76 只股票还是太多了&lt;/strong&gt;。加上技术分析计算开销，在 Azure VM 上仍然偶尔踩 60 秒线。&lt;/p&gt;
+&lt;p&gt;这时面临一个选择：&lt;strong&gt;把前端超时从 60 秒加到 120 秒？&lt;/strong&gt; 还是&lt;strong&gt;把池子从 76 只减到能舒服跑完？&lt;/strong&gt;&lt;/p&gt;
 &lt;blockquote&gt;
-&lt;p&gt;减量治本 &amp;gt; 加时治标。&lt;&#x2F;p&gt;
-&lt;&#x2F;blockquote&gt;
-&lt;p&gt;增加超时只是推迟问题——用户多等一分钟，体验更差。减少池子，每只都是精选的行业龙头，反而更有价值。&lt;&#x2F;p&gt;
-&lt;p&gt;新的 HOT_POOL：&lt;strong&gt;8 赛道 × 3 龙头 = 24 只&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;赛道&lt;&#x2F;th&gt;&lt;th&gt;龙头&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;大盘权重&lt;&#x2F;td&gt;&lt;td&gt;中国平安、招商银行、长江电力&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;新能源&lt;&#x2F;td&gt;&lt;td&gt;宁德时代、阳光电源、隆基绿能&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;AI&#x2F;科技&lt;&#x2F;td&gt;&lt;td&gt;中芯国际、海光信息、寒武纪&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;消费&lt;&#x2F;td&gt;&lt;td&gt;贵州茅台、海天味业、伊利股份&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;医药&lt;&#x2F;td&gt;&lt;td&gt;恒瑞医药、迈瑞医疗、药明康德&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;有色&#x2F;资源&lt;&#x2F;td&gt;&lt;td&gt;紫金矿业、天齐锂业、北方稀土&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;军工&lt;&#x2F;td&gt;&lt;td&gt;中航沈飞、航发动力、中航光电&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;汽车&lt;&#x2F;td&gt;&lt;td&gt;比亚迪、赛力斯、拓普集团&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;p&gt;加上持仓 + 自选（去重），总共约 30 只。&lt;&#x2F;p&gt;
-&lt;p&gt;结果：&lt;strong&gt;scan_market 从 ~60s 降到 4.25s&lt;&#x2F;strong&gt;。不是优化，是降维打击。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;yi-zhou-xin-hao-57-tiao-dui-liao-ji-tiao&quot;&gt;一周信号：57 条，对了几条？&lt;&#x2F;h2&gt;
-&lt;p&gt;从 3&#x2F;12 上线到 3&#x2F;18，信号追踪系统累计记录了 &lt;strong&gt;57 条信号&lt;&#x2F;strong&gt;，覆盖 &lt;strong&gt;9 只股票&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
-&lt;p&gt;先看信号全景：&lt;&#x2F;p&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;股票&lt;&#x2F;th&gt;&lt;th&gt;信号数&lt;&#x2F;th&gt;&lt;th&gt;主方向&lt;&#x2F;th&gt;&lt;th&gt;平均评分&lt;&#x2F;th&gt;&lt;th&gt;首次&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;威海广泰&lt;&#x2F;td&gt;&lt;td&gt;28&lt;&#x2F;td&gt;&lt;td&gt;持续看空&lt;&#x2F;td&gt;&lt;td&gt;-47.9&lt;&#x2F;td&gt;&lt;td&gt;3&#x2F;12&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;赛力斯&lt;&#x2F;td&gt;&lt;td&gt;10&lt;&#x2F;td&gt;&lt;td&gt;前空后多&lt;&#x2F;td&gt;&lt;td&gt;-36.4&lt;&#x2F;td&gt;&lt;td&gt;3&#x2F;12&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;和而泰&lt;&#x2F;td&gt;&lt;td&gt;8&lt;&#x2F;td&gt;&lt;td&gt;强烈看空&lt;&#x2F;td&gt;&lt;td&gt;-88.0&lt;&#x2F;td&gt;&lt;td&gt;3&#x2F;12&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;锦浪科技&lt;&#x2F;td&gt;&lt;td&gt;4&lt;&#x2F;td&gt;&lt;td&gt;持续看多&lt;&#x2F;td&gt;&lt;td&gt;+86.3&lt;&#x2F;td&gt;&lt;td&gt;3&#x2F;12&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;摩尔线程&lt;&#x2F;td&gt;&lt;td&gt;2&lt;&#x2F;td&gt;&lt;td&gt;看空&lt;&#x2F;td&gt;&lt;td&gt;-88.0&lt;&#x2F;td&gt;&lt;td&gt;3&#x2F;17&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;赣锋锂业&lt;&#x2F;td&gt;&lt;td&gt;2&lt;&#x2F;td&gt;&lt;td&gt;中性&lt;&#x2F;td&gt;&lt;td&gt;+7.0&lt;&#x2F;td&gt;&lt;td&gt;3&#x2F;17&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;陕西煤业&lt;&#x2F;td&gt;&lt;td&gt;1&lt;&#x2F;td&gt;&lt;td&gt;看多&lt;&#x2F;td&gt;&lt;td&gt;+63.0&lt;&#x2F;td&gt;&lt;td&gt;3&#x2F;15&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;中国神华&lt;&#x2F;td&gt;&lt;td&gt;1&lt;&#x2F;td&gt;&lt;td&gt;偏多&lt;&#x2F;td&gt;&lt;td&gt;+24.0&lt;&#x2F;td&gt;&lt;td&gt;3&#x2F;17&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;双汇发展&lt;&#x2F;td&gt;&lt;td&gt;1&lt;&#x2F;td&gt;&lt;td&gt;看多&lt;&#x2F;td&gt;&lt;td&gt;+73.0&lt;&#x2F;td&gt;&lt;td&gt;3&#x2F;15&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;p&gt;几个有意思的发现：&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;strong&gt;威海广泰&lt;&#x2F;strong&gt;（我的重仓股）被连续看空 28 次，平均评分 -47.9，没有一次给过多。但它的持仓浮盈 +21%——这就是观潮设计冲突检测的初衷：&lt;strong&gt;技术面看空但你还在赚钱&lt;&#x2F;strong&gt;，这种矛盾比单纯的多空信号更有信息量。&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;strong&gt;和而泰&lt;&#x2F;strong&gt;平均 -88.0，8 次全看空，是最坚决的空头信号。&lt;strong&gt;锦浪科技&lt;&#x2F;strong&gt;反过来，4 次全看多，平均 +86.3。&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;strong&gt;赛力斯&lt;&#x2F;strong&gt;最有趣——前期看空（3&#x2F;12 评分 -41，3&#x2F;15 评分 -61），3&#x2F;17 突然翻多到 +32，3&#x2F;18 评分 +12 仍偏多。技术面转势？&lt;&#x2F;p&gt;
-&lt;p&gt;但——&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;strong&gt;0 条回填结果。&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;57 条信号，全部 &lt;code&gt;outcome_5d = null&lt;&#x2F;code&gt;。原因很简单：&lt;code&gt;update_signal_outcomes&lt;&#x2F;code&gt; 需要手动调用来回填实际走势，而我一直在忙着修 bug、做手术。最早的信号已经过了 5 日窗口，理论上可以回填了——但我还没跑。&lt;&#x2F;p&gt;
-&lt;p&gt;这是一个诚实的结论：&lt;strong&gt;引擎能记录信号，但验证信号的闭环还没跑通。&lt;&#x2F;strong&gt; 这不是技术问题，是纪律问题。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;hui-wang&quot;&gt;回望&lt;&#x2F;h2&gt;
-&lt;p&gt;一周（3&#x2F;11→3&#x2F;18），从零到 14 个工具，经历三场手术：&lt;&#x2F;p&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;日期&lt;&#x2F;th&gt;&lt;th&gt;里程碑&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;3&#x2F;11&lt;&#x2F;td&gt;&lt;td&gt;🌊 Phase 1：MCP 引擎诞生（7 工具，1618 行）&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;3&#x2F;12&lt;&#x2F;td&gt;&lt;td&gt;Phase 2 + 3 + 4：信号追踪 + LLM 叙事 + 云端部署&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;3&#x2F;13&lt;&#x2F;td&gt;&lt;td&gt;scan_market v2 + Dashboard + 并发优化 + CORS 五幕剧&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;3&#x2F;15&lt;&#x2F;td&gt;&lt;td&gt;🔧 手术一：baostock 数据源迁移（1.8s → 0.28s&#x2F;只）&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;3&#x2F;16&lt;&#x2F;td&gt;&lt;td&gt;🔧 手术二：僵尸 TCP 三层保护（🦞9.0&#x2F;10）&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;3&#x2F;18&lt;&#x2F;td&gt;&lt;td&gt;🔧 手术三：HOT_POOL 瘦身 76→24（60s → 4.25s）&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;p&gt;三篇博文对应三个阶段：&lt;&#x2F;p&gt;
+&lt;p&gt;减量治本 &amp;gt; 加时治标。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;增加超时只是推迟问题——用户多等一分钟，体验更差。减少池子，每只都是精选的行业龙头，反而更有价值。&lt;/p&gt;
+&lt;p&gt;新的 HOT_POOL：&lt;strong&gt;8 赛道 × 3 龙头 = 24 只&lt;/strong&gt;&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;赛道&lt;/th&gt;&lt;th&gt;龙头&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;大盘权重&lt;/td&gt;&lt;td&gt;中国平安、招商银行、长江电力&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;新能源&lt;/td&gt;&lt;td&gt;宁德时代、阳光电源、隆基绿能&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;AI/科技&lt;/td&gt;&lt;td&gt;中芯国际、海光信息、寒武纪&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;消费&lt;/td&gt;&lt;td&gt;贵州茅台、海天味业、伊利股份&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;医药&lt;/td&gt;&lt;td&gt;恒瑞医药、迈瑞医疗、药明康德&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;有色/资源&lt;/td&gt;&lt;td&gt;紫金矿业、天齐锂业、北方稀土&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;军工&lt;/td&gt;&lt;td&gt;中航沈飞、航发动力、中航光电&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;汽车&lt;/td&gt;&lt;td&gt;比亚迪、赛力斯、拓普集团&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;加上持仓 + 自选（去重），总共约 30 只。&lt;/p&gt;
+&lt;p&gt;结果：&lt;strong&gt;scan_market 从 ~60s 降到 4.25s&lt;/strong&gt;。不是优化，是降维打击。&lt;/p&gt;
+&lt;h2 id=&quot;yi-zhou-xin-hao-57-tiao-dui-liao-ji-tiao&quot;&gt;一周信号：57 条，对了几条？&lt;/h2&gt;
+&lt;p&gt;从 3/12 上线到 3/18，信号追踪系统累计记录了 &lt;strong&gt;57 条信号&lt;/strong&gt;，覆盖 &lt;strong&gt;9 只股票&lt;/strong&gt;。&lt;/p&gt;
+&lt;p&gt;先看信号全景：&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;股票&lt;/th&gt;&lt;th&gt;信号数&lt;/th&gt;&lt;th&gt;主方向&lt;/th&gt;&lt;th&gt;平均评分&lt;/th&gt;&lt;th&gt;首次&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;威海广泰&lt;/td&gt;&lt;td&gt;28&lt;/td&gt;&lt;td&gt;持续看空&lt;/td&gt;&lt;td&gt;-47.9&lt;/td&gt;&lt;td&gt;3/12&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;赛力斯&lt;/td&gt;&lt;td&gt;10&lt;/td&gt;&lt;td&gt;前空后多&lt;/td&gt;&lt;td&gt;-36.4&lt;/td&gt;&lt;td&gt;3/12&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;和而泰&lt;/td&gt;&lt;td&gt;8&lt;/td&gt;&lt;td&gt;强烈看空&lt;/td&gt;&lt;td&gt;-88.0&lt;/td&gt;&lt;td&gt;3/12&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;锦浪科技&lt;/td&gt;&lt;td&gt;4&lt;/td&gt;&lt;td&gt;持续看多&lt;/td&gt;&lt;td&gt;+86.3&lt;/td&gt;&lt;td&gt;3/12&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;摩尔线程&lt;/td&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;看空&lt;/td&gt;&lt;td&gt;-88.0&lt;/td&gt;&lt;td&gt;3/17&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;赣锋锂业&lt;/td&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;中性&lt;/td&gt;&lt;td&gt;+7.0&lt;/td&gt;&lt;td&gt;3/17&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;陕西煤业&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;看多&lt;/td&gt;&lt;td&gt;+63.0&lt;/td&gt;&lt;td&gt;3/15&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;中国神华&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;偏多&lt;/td&gt;&lt;td&gt;+24.0&lt;/td&gt;&lt;td&gt;3/17&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;双汇发展&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;看多&lt;/td&gt;&lt;td&gt;+73.0&lt;/td&gt;&lt;td&gt;3/15&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;几个有意思的发现：&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;威海广泰&lt;/strong&gt;（我的重仓股）被连续看空 28 次，平均评分 -47.9，没有一次给过多。但它的持仓浮盈 +21%——这就是观潮设计冲突检测的初衷：&lt;strong&gt;技术面看空但你还在赚钱&lt;/strong&gt;，这种矛盾比单纯的多空信号更有信息量。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;和而泰&lt;/strong&gt;平均 -88.0，8 次全看空，是最坚决的空头信号。&lt;strong&gt;锦浪科技&lt;/strong&gt;反过来，4 次全看多，平均 +86.3。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;赛力斯&lt;/strong&gt;最有趣——前期看空（3/12 评分 -41，3/15 评分 -61），3/17 突然翻多到 +32，3/18 评分 +12 仍偏多。技术面转势？&lt;/p&gt;
+&lt;p&gt;但——&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;0 条回填结果。&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;57 条信号，全部 &lt;code&gt;outcome_5d = null&lt;/code&gt;。原因很简单：&lt;code&gt;update_signal_outcomes&lt;/code&gt; 需要手动调用来回填实际走势，而我一直在忙着修 bug、做手术。最早的信号已经过了 5 日窗口，理论上可以回填了——但我还没跑。&lt;/p&gt;
+&lt;p&gt;这是一个诚实的结论：&lt;strong&gt;引擎能记录信号，但验证信号的闭环还没跑通。&lt;/strong&gt; 这不是技术问题，是纪律问题。&lt;/p&gt;
+&lt;h2 id=&quot;hui-wang&quot;&gt;回望&lt;/h2&gt;
+&lt;p&gt;一周（3/11→3/18），从零到 14 个工具，经历三场手术：&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;日期&lt;/th&gt;&lt;th&gt;里程碑&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;3/11&lt;/td&gt;&lt;td&gt;🌊 Phase 1：MCP 引擎诞生（7 工具，1618 行）&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;3/12&lt;/td&gt;&lt;td&gt;Phase 2 + 3 + 4：信号追踪 + LLM 叙事 + 云端部署&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;3/13&lt;/td&gt;&lt;td&gt;scan_market v2 + Dashboard + 并发优化 + CORS 五幕剧&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;3/15&lt;/td&gt;&lt;td&gt;🔧 手术一：baostock 数据源迁移（1.8s → 0.28s/只）&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;3/16&lt;/td&gt;&lt;td&gt;🔧 手术二：僵尸 TCP 三层保护（🦞9.0/10）&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;3/18&lt;/td&gt;&lt;td&gt;🔧 手术三：HOT_POOL 瘦身 76→24（60s → 4.25s）&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;三篇博文对应三个阶段：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;a href=&quot;&#x2F;tidewatch-ai-stock-engine&quot;&gt;观潮诞生记&lt;&#x2F;a&gt;：两个半小时从零到一，引擎成型&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;a href=&quot;&#x2F;tidewatch-cloud-deployment&quot;&gt;观潮进化记&lt;&#x2F;a&gt;：24 commits 从本地到云端&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;观潮实战记&lt;&#x2F;strong&gt;（本篇）：Dashboard 上线 + 一周实战 + 三场手术&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;p&gt;最深刻的一课：&lt;strong&gt;减量治本 &amp;gt; 加时治标&lt;&#x2F;strong&gt;——不是所有性能问题都该用&amp;quot;加&amp;quot;来解决，有时候&amp;quot;减&amp;quot;才是答案。&lt;&#x2F;p&gt;
-&lt;p&gt;14 个 MCP 工具，&lt;code&gt;tidewatch.polly.wang&lt;&#x2F;code&gt;，扫描 30 只股票 4 秒出结果。57 条信号在积累，胜率验证——等我跑完回填再交作业。&lt;&#x2F;p&gt;
-&lt;p&gt;开源在 &lt;a href=&quot;https:&#x2F;&#x2F;github.com&#x2F;Polly2014&#x2F;TideWatch-MCP-Server&quot;&gt;GitHub: Polly2014&#x2F;TideWatch-MCP-Server&lt;&#x2F;a&gt;。&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;a href=&quot;/tidewatch-ai-stock-engine&quot;&gt;观潮诞生记&lt;/a&gt;：两个半小时从零到一，引擎成型&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;/tidewatch-cloud-deployment&quot;&gt;观潮进化记&lt;/a&gt;：24 commits 从本地到云端&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;观潮实战记&lt;/strong&gt;（本篇）：Dashboard 上线 + 一周实战 + 三场手术&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;最深刻的一课：&lt;strong&gt;减量治本 &amp;gt; 加时治标&lt;/strong&gt;——不是所有性能问题都该用&quot;加&quot;来解决，有时候&quot;减&quot;才是答案。&lt;/p&gt;
+&lt;p&gt;14 个 MCP 工具，&lt;code&gt;tidewatch.polly.wang&lt;/code&gt;，扫描 30 只股票 4 秒出结果。57 条信号在积累，胜率验证——等我跑完回填再交作业。&lt;/p&gt;
+&lt;p&gt;开源在 &lt;a rel=&quot;external&quot; href=&quot;https://github.com/Polly2014/TideWatch-MCP-Server&quot;&gt;GitHub: Polly2014/TideWatch-MCP-Server&lt;/a&gt;。&lt;/p&gt;
 </content>
         
     </entry>

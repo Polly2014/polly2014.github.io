@@ -13,94 +13,90 @@
         <updated>2026-10-11T00:00:00+00:00</updated>
         
         <author>
-          <name>
-            
-              Unknown
-            
-          </name>
+          <name>Unknown</name>
         </author>
         
         <link rel="alternate" type="text/html" href="https://baoli.wang/single-agent-vs-multi-agents/"/>
         <id>https://baoli.wang/single-agent-vs-multi-agents/</id>
         
-        <content type="html" xml:base="https://baoli.wang/single-agent-vs-multi-agents/">&lt;p&gt;最近总听到 Herdr，我的第一个问题很实际：它是什么，值不值得把现在的工作方式搬过去？&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;a href=&quot;https:&#x2F;&#x2F;herdr.dev&#x2F;docs&#x2F;concepts&#x2F;&quot;&gt;Herdr&lt;&#x2F;a&gt; 管理运行在终端里的编码 Agent，把工作区、面板和任务状态组织起来。一个助手查资料，一个改代码，另一个等授权，不必逐个切过去确认。这确实有吸引力。&lt;&#x2F;p&gt;
-&lt;p&gt;但了解它以后，另一个问题浮了出来：&lt;strong&gt;同时使用多个 Agent，和让多个 Agent 协作解决一个问题，是同一件事吗？&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;显然不是。几个助手分别做几个项目，管理成本可能很低；几个助手共同修改一个项目，则要处理信息交接、状态冲突和最终责任。前者的便利，并不能直接证明后者的优势。&lt;&#x2F;p&gt;
-&lt;p&gt;我没有因为看到更多并行面板，就决定把每个任务都变成团队项目。我的选择是：&lt;strong&gt;单 Agent 优先，只有分工收益明确时，才增加独立的执行者。&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;xian-shuo-qing-chu-wo-men-zai-bi-jiao-shen-me&quot;&gt;先说清楚，我们在比较什么&lt;&#x2F;h2&gt;
-&lt;p&gt;“多 Agent”经常被用来描述几种不同的东西。&lt;&#x2F;p&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;组织方式&lt;&#x2F;th&gt;&lt;th&gt;实际发生的事情&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;单 Agent＋工具&lt;&#x2F;td&gt;&lt;td&gt;一个决策循环，根据工具结果继续行动，也可以并行发起互不依赖的工具调用&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;主 Agent＋子 Agent&lt;&#x2F;td&gt;&lt;td&gt;主 Agent 委派任务，子 Agent 在自己的上下文中探索，再返回结果&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;多 Agent 团队&lt;&#x2F;td&gt;&lt;td&gt;多个执行者持续沟通、协调依赖，共同推进目标&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;多会话并行&lt;&#x2F;td&gt;&lt;td&gt;人分别给几个助手布置任务，它们未必互相协作&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;p&gt;严格来说，第二种已经是多 Agent。调用同一个模型，也不妨碍多个实例组成多 Agent 系统；换了几个不同模型，也不自动构成有效协作。&lt;&#x2F;p&gt;
-&lt;p&gt;因此，我支持的不是“永远只有一个实例”，而是&lt;strong&gt;默认保持简单，按任务需要增加独立上下文和执行循环&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
-&lt;p&gt;这里也需要修正我之前的表述。在&lt;a href=&quot;&#x2F;claude-code-agent-orchestration&quot;&gt;拆解 Claude Code 并行模式&lt;&#x2F;a&gt;时，我把单 Agent 描述得过于串行。单 Agent 不等于一次回答，也不意味着所有工具调用必须排队。它可以循环、检索、保存状态、并行调用工具，再根据测试结果改变下一步。&lt;&#x2F;p&gt;
-&lt;p&gt;如果瓶颈只是几次互不依赖的查询，先让工具并行，未必需要再请来几位“专家”。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;yan-jiu-mei-you-xuan-bu-ying-jia-er-shi-hua-chu-liao-bian-jie&quot;&gt;研究没有宣布赢家，而是划出了边界&lt;&#x2F;h2&gt;
-&lt;h3 id=&quot;xiang-tong-de-duo-agent-ke-yi-ti-sheng-ye-ke-yi-tuo-hou-tui&quot;&gt;相同的“多 Agent”，可以提升，也可以拖后腿&lt;&#x2F;h3&gt;
-&lt;p&gt;Yubin Kim 等人的 &lt;a href=&quot;https:&#x2F;&#x2F;arxiv.org&#x2F;abs&#x2F;2512.08296v3&quot;&gt;《Towards a Science of Scaling Agent Systems》&lt;&#x2F;a&gt;提供了一组有价值的对照。本文采用的是 &lt;strong&gt;2026 年 4 月 8 日修订的 v3&lt;&#x2F;strong&gt;：研究覆盖 260 种配置、6 个基准，比较单 Agent 与四种多 Agent 架构，并对工具、提示和计算资源进行标准化控制。&lt;&#x2F;p&gt;
-&lt;p&gt;其报告的相对性能变化，从可拆分金融推理上的 &lt;strong&gt;+80.8%&lt;&#x2F;strong&gt;，到顺序规划上的 &lt;strong&gt;−70.0%&lt;&#x2F;strong&gt;。这里是相对单 Agent 基线的变化，不是准确率增加或减少了多少个百分点。&lt;&#x2F;p&gt;
-&lt;p&gt;最值得带走的不是两个极值，而是它们同时存在：在这些基准中，可独立展开的金融分析受益，而强顺序依赖的规划受到拖累。它提示我们检查任务的依赖结构，却没有证明所有顺序任务都不适合多 Agent。&lt;&#x2F;p&gt;
-&lt;p&gt;这仍然是特定模型、任务和实验设置下的证据，不能据此给所有系统划一条通用分界线。新模型和新工具出现后，具体选择仍需要重测。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;yan-jiu-xing-agent-de-cheng-gong-bu-deng-yu-suo-you-ren-wu-du-gai-zu-dui&quot;&gt;研究型 Agent 的成功，不等于所有任务都该组队&lt;&#x2F;h3&gt;
-&lt;p&gt;Jeremy Hadfield 等人在 Anthropic 的&lt;a href=&quot;https:&#x2F;&#x2F;www.anthropic.com&#x2F;engineering&#x2F;multi-agent-research-system&quot;&gt;多 Agent 研究系统复盘&lt;&#x2F;a&gt;中，报告了另一种成功：以 Claude Opus 4 为主 Agent、Sonnet 4 为子 Agent 的系统，在其内部研究评测中，相比单独使用 Opus 4 提升了 90.2%。&lt;&#x2F;p&gt;
-&lt;p&gt;广度搜索很适合这种组织方式。几个子 Agent 分别追踪不同线索，用各自的上下文处理资料，再把关键证据返回主线程。主 Agent 不必把每个网页的全部内容都装进同一个对话。&lt;&#x2F;p&gt;
-&lt;p&gt;但这项结果不是“同等预算下，任何问题都提升 90.2%”的证明。文章同时披露：其数据中，Agent 通常消耗约为普通聊天 4 倍的 token，多 Agent 系统约为普通聊天的 15 倍。&lt;strong&gt;15 倍的比较对象是聊天，不是单 Agent&lt;&#x2F;strong&gt;；这些也是该系统的经验数据，不是固定成本倍率，原文并未把前一个 4 倍明确限定为单 Agent。&lt;&#x2F;p&gt;
-&lt;p&gt;这更像是在回答：当问题足够有价值时，怎样把更多计算资源有效投入探索？而不是证明多 Agent 天然更省。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;bian-ma-tuan-dui-de-nan-dian-wang-wang-zai-tuan-dui-er-zi&quot;&gt;编码团队的难点，往往在“团队”二字&lt;&#x2F;h3&gt;
-&lt;p&gt;Wilson Lin 在 Cursor 的&lt;a href=&quot;https:&#x2F;&#x2F;cursor.com&#x2F;blog&#x2F;scaling-agents&quot;&gt;长期自主编码实验&lt;&#x2F;a&gt;中描述过一种失败：让地位相同的 Agent 通过共享文件自行协调，结果出现锁竞争、等待，以及没有执行者承担端到端难题的情况。&lt;&#x2F;p&gt;
-&lt;p&gt;后来，他们区分了规划者和执行者，并在周期结束时判断是否继续，协调情况得到改善。但文章也提到，额外设置的集成者反而成了瓶颈，最终被移除。&lt;&#x2F;p&gt;
-&lt;p&gt;这不是一场能证明通用优越性的同预算对照实验，却说明了一个关键点：&lt;strong&gt;多 Agent 的能力不是人数相加，组织结构也需要删减和验证。&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;duo-chu-lai-de-agent-jiu-jing-dai-lai-liao-shen-me&quot;&gt;多出来的 Agent，究竟带来了什么？&lt;&#x2F;h2&gt;
-&lt;p&gt;增加一个 Agent，最直接增加的是一份独立上下文和一条探索路径。它可能带来新证据，也可能只是重复劳动。&lt;&#x2F;p&gt;
-&lt;p&gt;例如，让一个 Agent 独立调查数据库行为，另一个查看客户端日志，最后对照时间线，这种分工有明确的信息收益。让三个 Agent 阅读同一段错误描述，再投票判断原因，收益就没有那么确定。&lt;&#x2F;p&gt;
-&lt;p&gt;同一种模型、同一批资料、同一个最初假设，可能产生高度相关的错误。独立上下文不等于统计意义上的独立判断，换模型也不能保证错误互不相关。&lt;strong&gt;三个助手同意一个结论，不等于三份独立证据。&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;另一笔容易漏算的成本是交接。一个子 Agent 读完长文档，汇报“选项有证据支持”，主 Agent 接受了结论，却没收到原文中的时间限制或例外条款。消息变短了，决定结论是否成立的条件也可能丢了。&lt;&#x2F;p&gt;
-&lt;p&gt;有效交付应该包含原文位置、限定条件、尚未解决的矛盾，而不只是流畅的总结。代码任务同样如此：交回补丁、测试结果和未覆盖路径，比一句“已经完成”更有用。&lt;&#x2F;p&gt;
-&lt;p&gt;到了写入阶段，问题还会从信息变成状态：两个 Agent 改同一份配置，分别通过局部测试，合起来却不成立。Worktree 能分开工作副本，却不会自动解决语义冲突，也不是权限沙箱。&lt;&#x2F;p&gt;
-&lt;p&gt;所以，&lt;strong&gt;上下文隔离、文件隔离、权限隔离和结果验收，是四件不同的事&lt;&#x2F;strong&gt;。不能因为开了几个独立面板，就假定它们一起解决了。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;wo-de-mo-ren-jia-gou-yi-ge-fu-ze-ren-bu-shi-yi-ceng-ceng-shen-pi&quot;&gt;我的默认架构：一个负责人，不是一层层审批&lt;&#x2F;h2&gt;
-&lt;p&gt;在&lt;a href=&quot;&#x2F;loop-graph-engineering&quot;&gt;《Loop &amp;amp; Graph Engineering 浅析》&lt;&#x2F;a&gt;里，我讨论过先建立反馈闭环，再增加并行。现在更想补上的，是每一次扩展的理由。&lt;&#x2F;p&gt;
-&lt;p&gt;默认情况下，由一个主 Agent 维护目标、约束、当前假设和最终交付。只有发现可独立推进的部分，才委派给子 Agent。主 Agent 也可以亲自执行，不必先变成一个只会分配工作的经理。&lt;&#x2F;p&gt;
-&lt;p&gt;我最愿意增加的两类角色是：&lt;&#x2F;p&gt;
+        <content type="html" xml:base="https://baoli.wang/single-agent-vs-multi-agents/">&lt;p&gt;最近总听到 Herdr，我的第一个问题很实际：它是什么，值不值得把现在的工作方式搬过去？&lt;/p&gt;
+&lt;p&gt;&lt;a rel=&quot;external&quot; href=&quot;https://herdr.dev/docs/concepts/&quot;&gt;Herdr&lt;/a&gt; 管理运行在终端里的编码 Agent，把工作区、面板和任务状态组织起来。一个助手查资料，一个改代码，另一个等授权，不必逐个切过去确认。这确实有吸引力。&lt;/p&gt;
+&lt;p&gt;但了解它以后，另一个问题浮了出来：&lt;strong&gt;同时使用多个 Agent，和让多个 Agent 协作解决一个问题，是同一件事吗？&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;显然不是。几个助手分别做几个项目，管理成本可能很低；几个助手共同修改一个项目，则要处理信息交接、状态冲突和最终责任。前者的便利，并不能直接证明后者的优势。&lt;/p&gt;
+&lt;p&gt;我没有因为看到更多并行面板，就决定把每个任务都变成团队项目。我的选择是：&lt;strong&gt;单 Agent 优先，只有分工收益明确时，才增加独立的执行者。&lt;/strong&gt;&lt;/p&gt;
+&lt;h2 id=&quot;xian-shuo-qing-chu-wo-men-zai-bi-jiao-shen-me&quot;&gt;先说清楚，我们在比较什么&lt;/h2&gt;
+&lt;p&gt;“多 Agent”经常被用来描述几种不同的东西。&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;组织方式&lt;/th&gt;&lt;th&gt;实际发生的事情&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;单 Agent＋工具&lt;/td&gt;&lt;td&gt;一个决策循环，根据工具结果继续行动，也可以并行发起互不依赖的工具调用&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;主 Agent＋子 Agent&lt;/td&gt;&lt;td&gt;主 Agent 委派任务，子 Agent 在自己的上下文中探索，再返回结果&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;多 Agent 团队&lt;/td&gt;&lt;td&gt;多个执行者持续沟通、协调依赖，共同推进目标&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;多会话并行&lt;/td&gt;&lt;td&gt;人分别给几个助手布置任务，它们未必互相协作&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;严格来说，第二种已经是多 Agent。调用同一个模型，也不妨碍多个实例组成多 Agent 系统；换了几个不同模型，也不自动构成有效协作。&lt;/p&gt;
+&lt;p&gt;因此，我支持的不是“永远只有一个实例”，而是&lt;strong&gt;默认保持简单，按任务需要增加独立上下文和执行循环&lt;/strong&gt;。&lt;/p&gt;
+&lt;p&gt;这里也需要修正我之前的表述。在&lt;a href=&quot;/claude-code-agent-orchestration&quot;&gt;拆解 Claude Code 并行模式&lt;/a&gt;时，我把单 Agent 描述得过于串行。单 Agent 不等于一次回答，也不意味着所有工具调用必须排队。它可以循环、检索、保存状态、并行调用工具，再根据测试结果改变下一步。&lt;/p&gt;
+&lt;p&gt;如果瓶颈只是几次互不依赖的查询，先让工具并行，未必需要再请来几位“专家”。&lt;/p&gt;
+&lt;h2 id=&quot;yan-jiu-mei-you-xuan-bu-ying-jia-er-shi-hua-chu-liao-bian-jie&quot;&gt;研究没有宣布赢家，而是划出了边界&lt;/h2&gt;
+&lt;h3 id=&quot;xiang-tong-de-duo-agent-ke-yi-ti-sheng-ye-ke-yi-tuo-hou-tui&quot;&gt;相同的“多 Agent”，可以提升，也可以拖后腿&lt;/h3&gt;
+&lt;p&gt;Yubin Kim 等人的 &lt;a rel=&quot;external&quot; href=&quot;https://arxiv.org/abs/2512.08296v3&quot;&gt;《Towards a Science of Scaling Agent Systems》&lt;/a&gt;提供了一组有价值的对照。本文采用的是 &lt;strong&gt;2026 年 4 月 8 日修订的 v3&lt;/strong&gt;：研究覆盖 260 种配置、6 个基准，比较单 Agent 与四种多 Agent 架构，并对工具、提示和计算资源进行标准化控制。&lt;/p&gt;
+&lt;p&gt;其报告的相对性能变化，从可拆分金融推理上的 &lt;strong&gt;+80.8%&lt;/strong&gt;，到顺序规划上的 &lt;strong&gt;−70.0%&lt;/strong&gt;。这里是相对单 Agent 基线的变化，不是准确率增加或减少了多少个百分点。&lt;/p&gt;
+&lt;p&gt;最值得带走的不是两个极值，而是它们同时存在：在这些基准中，可独立展开的金融分析受益，而强顺序依赖的规划受到拖累。它提示我们检查任务的依赖结构，却没有证明所有顺序任务都不适合多 Agent。&lt;/p&gt;
+&lt;p&gt;这仍然是特定模型、任务和实验设置下的证据，不能据此给所有系统划一条通用分界线。新模型和新工具出现后，具体选择仍需要重测。&lt;/p&gt;
+&lt;h3 id=&quot;yan-jiu-xing-agent-de-cheng-gong-bu-deng-yu-suo-you-ren-wu-du-gai-zu-dui&quot;&gt;研究型 Agent 的成功，不等于所有任务都该组队&lt;/h3&gt;
+&lt;p&gt;Jeremy Hadfield 等人在 Anthropic 的&lt;a rel=&quot;external&quot; href=&quot;https://www.anthropic.com/engineering/multi-agent-research-system&quot;&gt;多 Agent 研究系统复盘&lt;/a&gt;中，报告了另一种成功：以 Claude Opus 4 为主 Agent、Sonnet 4 为子 Agent 的系统，在其内部研究评测中，相比单独使用 Opus 4 提升了 90.2%。&lt;/p&gt;
+&lt;p&gt;广度搜索很适合这种组织方式。几个子 Agent 分别追踪不同线索，用各自的上下文处理资料，再把关键证据返回主线程。主 Agent 不必把每个网页的全部内容都装进同一个对话。&lt;/p&gt;
+&lt;p&gt;但这项结果不是“同等预算下，任何问题都提升 90.2%”的证明。文章同时披露：其数据中，Agent 通常消耗约为普通聊天 4 倍的 token，多 Agent 系统约为普通聊天的 15 倍。&lt;strong&gt;15 倍的比较对象是聊天，不是单 Agent&lt;/strong&gt;；这些也是该系统的经验数据，不是固定成本倍率，原文并未把前一个 4 倍明确限定为单 Agent。&lt;/p&gt;
+&lt;p&gt;这更像是在回答：当问题足够有价值时，怎样把更多计算资源有效投入探索？而不是证明多 Agent 天然更省。&lt;/p&gt;
+&lt;h3 id=&quot;bian-ma-tuan-dui-de-nan-dian-wang-wang-zai-tuan-dui-er-zi&quot;&gt;编码团队的难点，往往在“团队”二字&lt;/h3&gt;
+&lt;p&gt;Wilson Lin 在 Cursor 的&lt;a rel=&quot;external&quot; href=&quot;https://cursor.com/blog/scaling-agents&quot;&gt;长期自主编码实验&lt;/a&gt;中描述过一种失败：让地位相同的 Agent 通过共享文件自行协调，结果出现锁竞争、等待，以及没有执行者承担端到端难题的情况。&lt;/p&gt;
+&lt;p&gt;后来，他们区分了规划者和执行者，并在周期结束时判断是否继续，协调情况得到改善。但文章也提到，额外设置的集成者反而成了瓶颈，最终被移除。&lt;/p&gt;
+&lt;p&gt;这不是一场能证明通用优越性的同预算对照实验，却说明了一个关键点：&lt;strong&gt;多 Agent 的能力不是人数相加，组织结构也需要删减和验证。&lt;/strong&gt;&lt;/p&gt;
+&lt;h2 id=&quot;duo-chu-lai-de-agent-jiu-jing-dai-lai-liao-shen-me&quot;&gt;多出来的 Agent，究竟带来了什么？&lt;/h2&gt;
+&lt;p&gt;增加一个 Agent，最直接增加的是一份独立上下文和一条探索路径。它可能带来新证据，也可能只是重复劳动。&lt;/p&gt;
+&lt;p&gt;例如，让一个 Agent 独立调查数据库行为，另一个查看客户端日志，最后对照时间线，这种分工有明确的信息收益。让三个 Agent 阅读同一段错误描述，再投票判断原因，收益就没有那么确定。&lt;/p&gt;
+&lt;p&gt;同一种模型、同一批资料、同一个最初假设，可能产生高度相关的错误。独立上下文不等于统计意义上的独立判断，换模型也不能保证错误互不相关。&lt;strong&gt;三个助手同意一个结论，不等于三份独立证据。&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;另一笔容易漏算的成本是交接。一个子 Agent 读完长文档，汇报“选项有证据支持”，主 Agent 接受了结论，却没收到原文中的时间限制或例外条款。消息变短了，决定结论是否成立的条件也可能丢了。&lt;/p&gt;
+&lt;p&gt;有效交付应该包含原文位置、限定条件、尚未解决的矛盾，而不只是流畅的总结。代码任务同样如此：交回补丁、测试结果和未覆盖路径，比一句“已经完成”更有用。&lt;/p&gt;
+&lt;p&gt;到了写入阶段，问题还会从信息变成状态：两个 Agent 改同一份配置，分别通过局部测试，合起来却不成立。Worktree 能分开工作副本，却不会自动解决语义冲突，也不是权限沙箱。&lt;/p&gt;
+&lt;p&gt;所以，&lt;strong&gt;上下文隔离、文件隔离、权限隔离和结果验收，是四件不同的事&lt;/strong&gt;。不能因为开了几个独立面板，就假定它们一起解决了。&lt;/p&gt;
+&lt;h2 id=&quot;wo-de-mo-ren-jia-gou-yi-ge-fu-ze-ren-bu-shi-yi-ceng-ceng-shen-pi&quot;&gt;我的默认架构：一个负责人，不是一层层审批&lt;/h2&gt;
+&lt;p&gt;在&lt;a href=&quot;/loop-graph-engineering&quot;&gt;《Loop &amp;amp; Graph Engineering 浅析》&lt;/a&gt;里，我讨论过先建立反馈闭环，再增加并行。现在更想补上的，是每一次扩展的理由。&lt;/p&gt;
+&lt;p&gt;默认情况下，由一个主 Agent 维护目标、约束、当前假设和最终交付。只有发现可独立推进的部分，才委派给子 Agent。主 Agent 也可以亲自执行，不必先变成一个只会分配工作的经理。&lt;/p&gt;
+&lt;p&gt;我最愿意增加的两类角色是：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;独立探索者&lt;&#x2F;strong&gt;：调查一个边界清楚的问题，交回证据、结论和不确定性。&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;独立审查者&lt;&#x2F;strong&gt;：直接看需求、变更和原始材料，尝试找出反例，而不是先接受实现者的解释。&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;p&gt;审查者也不是必设岗位。小改动可以直接测试；高风险变更，才更值得支付额外审查成本。能由类型检查、测试、文件校验或业务规则判断的部分，优先交给这些机制。Agent 审查补充它们，不能替代它们。&lt;&#x2F;p&gt;
-&lt;p&gt;举几个任务选择的例子，而不是把它们当作已做过的对照实验：&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;strong&gt;独立探索者&lt;/strong&gt;：调查一个边界清楚的问题，交回证据、结论和不确定性。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;独立审查者&lt;/strong&gt;：直接看需求、变更和原始材料，尝试找出反例，而不是先接受实现者的解释。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;审查者也不是必设岗位。小改动可以直接测试；高风险变更，才更值得支付额外审查成本。能由类型检查、测试、文件校验或业务规则判断的部分，优先交给这些机制。Agent 审查补充它们，不能替代它们。&lt;/p&gt;
+&lt;p&gt;举几个任务选择的例子，而不是把它们当作已做过的对照实验：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;定位一个紧密耦合的 bug&lt;&#x2F;strong&gt;：先单 Agent，保持完整的问题理解；需要时委派独立取证。&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;调研几个技术方向&lt;&#x2F;strong&gt;：并行探索，约定统一的证据格式，再比较结果。&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;修改核心架构&lt;&#x2F;strong&gt;：先明确接口和依赖；没有分清之前，不急着让多个执行者同时写。&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;同时推进不同项目&lt;&#x2F;strong&gt;：可以直接多会话并行，不必强行建立 Agent 之间的通信。&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;p&gt;“一个负责人”也不意味着所有动作都要等它审批。局部任务可以自治；汇合应该发生在确实需要全局信息的地方。否则只是把原来的串行执行，换成了串行等待经理。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;bie-zhi-bi-jiao-zui-hao-de-yi-ci-da-an&quot;&gt;别只比较最好的一次答案&lt;&#x2F;h2&gt;
-&lt;p&gt;架构选择最终要落到评测。我希望比较的是三条线：&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;strong&gt;定位一个紧密耦合的 bug&lt;/strong&gt;：先单 Agent，保持完整的问题理解；需要时委派独立取证。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;调研几个技术方向&lt;/strong&gt;：并行探索，约定统一的证据格式，再比较结果。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;修改核心架构&lt;/strong&gt;：先明确接口和依赖；没有分清之前，不急着让多个执行者同时写。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;同时推进不同项目&lt;/strong&gt;：可以直接多会话并行，不必强行建立 Agent 之间的通信。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;“一个负责人”也不意味着所有动作都要等它审批。局部任务可以自治；汇合应该发生在确实需要全局信息的地方。否则只是把原来的串行执行，换成了串行等待经理。&lt;/p&gt;
+&lt;h2 id=&quot;bie-zhi-bi-jiao-zui-hao-de-yi-ci-da-an&quot;&gt;别只比较最好的一次答案&lt;/h2&gt;
+&lt;p&gt;架构选择最终要落到评测。我希望比较的是三条线：&lt;/p&gt;
 &lt;ol&gt;
-&lt;li&gt;&lt;strong&gt;同等预算下，谁完成得更好？&lt;&#x2F;strong&gt; 把主 Agent、子 Agent、审查和重试的费用都算进去，而不是只看最后一次调用。&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;达到相同质量，谁总成本更低？&lt;&#x2F;strong&gt; 纳入工具费用、合并冲突和人工返工，token 数也不直接等于账单金额。&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;在各自资源投入下，谁更快交付可用结果？&lt;&#x2F;strong&gt; 从接到任务计时到验收完成，而不是到某个 Agent 停止输出。&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;p&gt;单 Agent 基线也必须认真做好：合理的工具、足够的上下文、反馈循环，以及必要的工具并行。拿一个裸提示词，对比一套精心设计、花费更多资源的团队，只能说明整套方案有差异，不能单独归功于 Agent 数量。&lt;&#x2F;p&gt;
-&lt;p&gt;同一批有代表性的任务应重复运行，观察平均表现、波动和失败类型；还要留出没有参与调优的任务，避免只适配熟悉样例。必要时把单 Agent 的多次尝试也加入对照，区分收益来自协作，还是仅仅来自更多尝试。&lt;&#x2F;p&gt;
-&lt;p&gt;最后做一个简单的删减实验：去掉某个子 Agent，质量、耗时和返工是否变差？如果没有，就很难说这个角色值得长期保留。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;mei-yi-ci-fen-gong-du-ying-gai-you-li-you&quot;&gt;每一次分工，都应该有理由&lt;&#x2F;h2&gt;
-&lt;p&gt;我并不认为单 Agent 能包办一切。长时间探索会积累上下文负担，单一路径会形成盲点，真正可拆分的工作也没有必要强行串行。多 Agent 的价值就在这些具体位置，而不是一张看起来更热闹的架构图里。&lt;&#x2F;p&gt;
-&lt;p&gt;增加一个 Agent 之前，我会先问三个问题：&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;strong&gt;同等预算下，谁完成得更好？&lt;/strong&gt; 把主 Agent、子 Agent、审查和重试的费用都算进去，而不是只看最后一次调用。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;达到相同质量，谁总成本更低？&lt;/strong&gt; 纳入工具费用、合并冲突和人工返工，token 数也不直接等于账单金额。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;在各自资源投入下，谁更快交付可用结果？&lt;/strong&gt; 从接到任务计时到验收完成，而不是到某个 Agent 停止输出。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;单 Agent 基线也必须认真做好：合理的工具、足够的上下文、反馈循环，以及必要的工具并行。拿一个裸提示词，对比一套精心设计、花费更多资源的团队，只能说明整套方案有差异，不能单独归功于 Agent 数量。&lt;/p&gt;
+&lt;p&gt;同一批有代表性的任务应重复运行，观察平均表现、波动和失败类型；还要留出没有参与调优的任务，避免只适配熟悉样例。必要时把单 Agent 的多次尝试也加入对照，区分收益来自协作，还是仅仅来自更多尝试。&lt;/p&gt;
+&lt;p&gt;最后做一个简单的删减实验：去掉某个子 Agent，质量、耗时和返工是否变差？如果没有，就很难说这个角色值得长期保留。&lt;/p&gt;
+&lt;h2 id=&quot;mei-yi-ci-fen-gong-du-ying-gai-you-li-you&quot;&gt;每一次分工，都应该有理由&lt;/h2&gt;
+&lt;p&gt;我并不认为单 Agent 能包办一切。长时间探索会积累上下文负担，单一路径会形成盲点，真正可拆分的工作也没有必要强行串行。多 Agent 的价值就在这些具体位置，而不是一张看起来更热闹的架构图里。&lt;/p&gt;
+&lt;p&gt;增加一个 Agent 之前，我会先问三个问题：&lt;/p&gt;
 &lt;blockquote&gt;
-&lt;p&gt;它能否不反复询问主 Agent，就独立推进？&lt;&#x2F;p&gt;
-&lt;p&gt;它能否交回可核验的产物，而不只是一段结论？&lt;&#x2F;p&gt;
-&lt;p&gt;新增的信息、质量或速度，能否覆盖交接与协调成本？&lt;&#x2F;p&gt;
-&lt;&#x2F;blockquote&gt;
-&lt;p&gt;这三个问题答不清，先改善当前 Agent 的工具、上下文和反馈闭环。答清楚了，再让它分工。&lt;&#x2F;p&gt;
-&lt;p&gt;回到最初的 Herdr：我看重的，是不必逐个寻找正在等待的助手，而不是让每个面板都坐满。它能降低管理多个会话的摩擦，却不能替我判断一个问题该怎样拆。&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;strong&gt;我的选择仍然是单 Agent 优先。不是反对团队，而是不让团队成为默认成本。&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
+&lt;p&gt;它能否不反复询问主 Agent，就独立推进？&lt;/p&gt;
+&lt;p&gt;它能否交回可核验的产物，而不只是一段结论？&lt;/p&gt;
+&lt;p&gt;新增的信息、质量或速度，能否覆盖交接与协调成本？&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;这三个问题答不清，先改善当前 Agent 的工具、上下文和反馈闭环。答清楚了，再让它分工。&lt;/p&gt;
+&lt;p&gt;回到最初的 Herdr：我看重的，是不必逐个寻找正在等待的助手，而不是让每个面板都坐满。它能降低管理多个会话的摩擦，却不能替我判断一个问题该怎样拆。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;我的选择仍然是单 Agent 优先。不是反对团队，而是不让团队成为默认成本。&lt;/strong&gt;&lt;/p&gt;
 </content>
         
     </entry>
@@ -110,90 +106,79 @@
         <updated>2026-03-04T00:00:00+00:00</updated>
         
         <author>
-          <name>
-            
-              Unknown
-            
-          </name>
+          <name>Unknown</name>
         </author>
         
         <link rel="alternate" type="text/html" href="https://baoli.wang/jarvis-phase45-context-window/"/>
         <id>https://baoli.wang/jarvis-phase45-context-window/</id>
         
-        <content type="html" xml:base="https://baoli.wang/jarvis-phase45-context-window/">&lt;p&gt;Jarvis 聊到第 20 轮就崩了。&lt;&#x2F;p&gt;
-&lt;p&gt;不是偶尔崩——是&lt;strong&gt;必然崩&lt;&#x2F;strong&gt;。越活跃的用户越快触发，因为根因藏在一行看起来人畜无害的代码里：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span&gt;request_messages = [system_msg] + messages[-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;20&lt;&#x2F;span&gt;&lt;span&gt;:]
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;取最后 20 条消息。就这么简单。问题是：&lt;&#x2F;p&gt;
+        <content type="html" xml:base="https://baoli.wang/jarvis-phase45-context-window/">&lt;p&gt;Jarvis 聊到第 20 轮就崩了。&lt;/p&gt;
+&lt;p&gt;不是偶尔崩——是&lt;strong&gt;必然崩&lt;/strong&gt;。越活跃的用户越快触发，因为根因藏在一行看起来人畜无害的代码里：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;request_messages&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span&gt; [system_msg]&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; +&lt;/span&gt;&lt;span&gt; messages[&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;-&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;20&lt;/span&gt;&lt;span&gt;:]&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;取最后 20 条消息。就这么简单。问题是：&lt;/p&gt;
 &lt;ol&gt;
-&lt;li&gt;&lt;strong&gt;20 条消息 ≠ 安全的 token 数&lt;&#x2F;strong&gt; — 如果某个 tool call 返回了一大坨文件内容，20 条可能就爆了上下文窗口&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;前面的对话直接丢弃&lt;&#x2F;strong&gt; — 没有摘要，没有压缩，聊过的就没了&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;API 报 400 → 直接崩溃&lt;&#x2F;strong&gt; — 没有 fallback，用户看到一个红色 RuntimeError&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;p&gt;Claude、GitHub Copilot 这些产品遇到长对话时会自动压缩前文。Jarvis 也该有这个能力。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;san-ceng-fang-yu&quot;&gt;三层防御&lt;&#x2F;h2&gt;
-&lt;p&gt;小龙虾看完代码后，画了个分层策略：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;Layer 1: Token-aware 窗口    — 按 token 预算从后往前填充
-&lt;&#x2F;span&gt;&lt;span&gt;Layer 2: Compaction（压缩）   — 超限时 LLM 摘要早期对话
-&lt;&#x2F;span&gt;&lt;span&gt;Layer 3: Graceful fallback   — API 报 context 错误时自动重试
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;三层互不依赖——任何一层单独都能改善现状，叠加起来就是完整的防御。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;layer-1-bu-zai-shu-xiao-xi-shu-token&quot;&gt;Layer 1: 不再数消息，数 token&lt;&#x2F;h3&gt;
-&lt;p&gt;替代 &lt;code&gt;messages[-20:]&lt;&#x2F;code&gt;，改成按 token 预算从后往前填充：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;def &lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;_fit_messages_to_window&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;self&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;messages&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;max_tokens&lt;&#x2F;span&gt;&lt;span&gt;):
-&lt;&#x2F;span&gt;&lt;span&gt;    budget = max_tokens - &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;RESPONSE_RESERVE &lt;&#x2F;span&gt;&lt;span&gt;- &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;SYSTEM_RESERVE
-&lt;&#x2F;span&gt;&lt;span&gt;    fitted = []
-&lt;&#x2F;span&gt;&lt;span&gt;    used = &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;0
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;for &lt;&#x2F;span&gt;&lt;span&gt;msg &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;in &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;reversed&lt;&#x2F;span&gt;&lt;span&gt;(messages):
-&lt;&#x2F;span&gt;&lt;span&gt;        msg_tokens = &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;self&lt;&#x2F;span&gt;&lt;span&gt;.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;_estimate_tokens&lt;&#x2F;span&gt;&lt;span&gt;(msg.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;get&lt;&#x2F;span&gt;&lt;span&gt;(&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;content&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;, &amp;quot;&amp;quot;))
-&lt;&#x2F;span&gt;&lt;span&gt;        &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;if &lt;&#x2F;span&gt;&lt;span&gt;used + msg_tokens &amp;gt; budget:
-&lt;&#x2F;span&gt;&lt;span&gt;            &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;break
-&lt;&#x2F;span&gt;&lt;span&gt;        fitted.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;insert&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;0&lt;&#x2F;span&gt;&lt;span&gt;, msg)
-&lt;&#x2F;span&gt;&lt;span&gt;        used += msg_tokens
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;return &lt;&#x2F;span&gt;&lt;span&gt;fitted
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;核心区别：以前是&amp;quot;最多 20 条&amp;quot;，现在是&amp;quot;最多 N 个 token&amp;quot;。一条消息如果很长（比如 tool 返回了一整个文件），它占的 token 多，能装的消息就少。反过来，如果都是短消息，可以装远超 20 条。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;layer-2-ya-suo-er-fei-diu-qi&quot;&gt;Layer 2: 压缩而非丢弃&lt;&#x2F;h3&gt;
-&lt;p&gt;当消息总 token 超过 70% 限制时，主动触发压缩：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;async def &lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;_compact_messages&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;self&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;messages&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;keep_recent&lt;&#x2F;span&gt;&lt;span&gt;=&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;6&lt;&#x2F;span&gt;&lt;span&gt;):
-&lt;&#x2F;span&gt;&lt;span&gt;    old = messages[:-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;6&lt;&#x2F;span&gt;&lt;span&gt;]    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 需要压缩的部分
-&lt;&#x2F;span&gt;&lt;span&gt;    recent = messages[-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;6&lt;&#x2F;span&gt;&lt;span&gt;:]  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 保留最近 3 轮原始对话
-&lt;&#x2F;span&gt;&lt;span&gt;    
-&lt;&#x2F;span&gt;&lt;span&gt;    summary = &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;await &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;self&lt;&#x2F;span&gt;&lt;span&gt;.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;_compact_summarize&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;...&lt;&#x2F;span&gt;&lt;span&gt;)  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# LLM 生成摘要
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;return &lt;&#x2F;span&gt;&lt;span&gt;[{&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;role&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;system&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;, &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;content&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;f&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;[对话摘要] &lt;&#x2F;span&gt;&lt;span&gt;{summary}&amp;quot;}] + recent
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;&lt;strong&gt;关键设计&lt;&#x2F;strong&gt;：摘要调用用的是 &lt;code&gt;_compact_summarize&lt;&#x2F;code&gt;，一个&lt;strong&gt;独立的轻量 LLM 调用&lt;&#x2F;strong&gt;，不走 &lt;code&gt;chat_with_tools&lt;&#x2F;code&gt;。为什么？因为 &lt;code&gt;chat_with_tools&lt;&#x2F;code&gt; 本身可能触发压缩——如果摘要请求也走同一个通道，就会无限递归。小龙虾在 Review 时抓到了这个隐患。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;layer-3-bei-dong-dou-di&quot;&gt;Layer 3: 被动兜底&lt;&#x2F;h3&gt;
-&lt;p&gt;即使前两层都没阻止 context 溢出（比如估算误差），API 返回 400 时也能优雅处理：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;if &lt;&#x2F;span&gt;&lt;span&gt;response.status_code == &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;400 &lt;&#x2F;span&gt;&lt;span&gt;and &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;context&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot; in error_body.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;lower&lt;&#x2F;span&gt;&lt;span&gt;():
-&lt;&#x2F;span&gt;&lt;span&gt;    messages[:] = &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;await &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;self&lt;&#x2F;span&gt;&lt;span&gt;.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;_compact_messages&lt;&#x2F;span&gt;&lt;span&gt;(messages)
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;continue  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 压缩后重试当前 round
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;不崩溃，不丢消息，压缩后重试。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;cjk-token-gu-suan&quot;&gt;CJK Token 估算&lt;&#x2F;h2&gt;
-&lt;p&gt;一个有趣的细节：中文和英文的 token 密度完全不同。&lt;code&gt;len(text) &#x2F;&#x2F; 2&lt;&#x2F;code&gt; 对英文偏保守但对中文偏激进——中文一个字 &lt;code&gt;len()&lt;&#x2F;code&gt; 返回 1，除以 2 得 0.5，但实际中文每字约 1-2 个 token。&lt;&#x2F;p&gt;
-&lt;p&gt;小龙虾建议分开算：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;def &lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;_estimate_tokens&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;self&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;text&lt;&#x2F;span&gt;&lt;span&gt;):
-&lt;&#x2F;span&gt;&lt;span&gt;    cjk = &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;sum&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;1 &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;for &lt;&#x2F;span&gt;&lt;span&gt;c &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;in &lt;&#x2F;span&gt;&lt;span&gt;text &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;if &lt;&#x2F;span&gt;&lt;span&gt;&amp;#39;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;\u4e00&lt;&#x2F;span&gt;&lt;span&gt;&amp;#39; &amp;lt;= c &amp;lt;= &amp;#39;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;\u9fff&lt;&#x2F;span&gt;&lt;span&gt;&amp;#39;)
-&lt;&#x2F;span&gt;&lt;span&gt;    ascii_chars = &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;len&lt;&#x2F;span&gt;&lt;span&gt;(text) - cjk
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;return &lt;&#x2F;span&gt;&lt;span&gt;cjk + ascii_chars &#x2F;&#x2F; &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;4  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 中文 1:1，英文 4:1
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;不需要 tiktoken 那么精确——估算的目的是&lt;strong&gt;比 messages[-20:] 好&lt;&#x2F;strong&gt;，不是完美。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;gai-dong-fan-wei&quot;&gt;改动范围&lt;&#x2F;h2&gt;
-&lt;p&gt;只改了两个文件：&lt;&#x2F;p&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;文件&lt;&#x2F;th&gt;&lt;th&gt;改动&lt;&#x2F;th&gt;&lt;th&gt;行数&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;&lt;code&gt;src&#x2F;llm&#x2F;__init__.py&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;td&gt;5 个新方法 + &lt;code&gt;chat_with_tools&lt;&#x2F;code&gt; 集成三层防御&lt;&#x2F;td&gt;&lt;td&gt;+120 行&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;code&gt;src&#x2F;cli&#x2F;chat.py&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;on_compaction&lt;&#x2F;code&gt; 回调 + 📦 压缩提示&lt;&#x2F;td&gt;&lt;td&gt;+6 行&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;p&gt;压缩发生时，用户会看到：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;  📦 对话已压缩，早期内容已摘要
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;就像 Claude 的&amp;quot;context compressed&amp;quot;提示，让用户知道发生了什么。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;ce-shi&quot;&gt;测试&lt;&#x2F;h2&gt;
-&lt;p&gt;跑了一遍 Phase 4 的 9 个测试，全部通过，无回归。Phase 4.5 的定位跟 Phase 2.5 一样——&lt;strong&gt;基础设施修复&lt;&#x2F;strong&gt;，改动小但影响大。不加新功能，而是让现有功能在边界条件下不会崩溃。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;wei-shen-me-pai-zai-phase-5-zhi-qian&quot;&gt;为什么排在 Phase 5 之前&lt;&#x2F;h2&gt;
-&lt;p&gt;Phase 5（Skill Evolution Observer）会让 daemon 的 think loop 产生更多 LLM 调用——如果 context window 管理没有搞定，Phase 5 的额外调用量只会让崩溃更频繁。所以 4.5 是 5 的&lt;strong&gt;前置基础设施&lt;&#x2F;strong&gt;，必须先做。&lt;&#x2F;p&gt;
-&lt;p&gt;从 &lt;code&gt;messages[-20:]&lt;&#x2F;code&gt; 到三层防御，Jarvis 终于学会了一件事：&lt;strong&gt;有时候，优雅地遗忘比拼命记住更重要。&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;strong&gt;20 条消息 ≠ 安全的 token 数&lt;/strong&gt; — 如果某个 tool call 返回了一大坨文件内容，20 条可能就爆了上下文窗口&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;前面的对话直接丢弃&lt;/strong&gt; — 没有摘要，没有压缩，聊过的就没了&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;API 报 400 → 直接崩溃&lt;/strong&gt; — 没有 fallback，用户看到一个红色 RuntimeError&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;Claude、GitHub Copilot 这些产品遇到长对话时会自动压缩前文。Jarvis 也该有这个能力。&lt;/p&gt;
+&lt;h2 id=&quot;san-ceng-fang-yu&quot;&gt;三层防御&lt;/h2&gt;
+&lt;p&gt;小龙虾看完代码后，画了个分层策略：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Layer 1: Token-aware 窗口    — 按 token 预算从后往前填充&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Layer 2: Compaction（压缩）   — 超限时 LLM 摘要早期对话&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Layer 3: Graceful fallback   — API 报 context 错误时自动重试&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;三层互不依赖——任何一层单独都能改善现状，叠加起来就是完整的防御。&lt;/p&gt;
+&lt;h3 id=&quot;layer-1-bu-zai-shu-xiao-xi-shu-token&quot;&gt;Layer 1: 不再数消息，数 token&lt;/h3&gt;
+&lt;p&gt;替代 &lt;code&gt;messages[-20:]&lt;/code&gt;，改成按 token 预算从后往前填充：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;def&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; _fit_messages_to_window&lt;/span&gt;&lt;span&gt;(self, messages, max_tokens):&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    budget&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span&gt; max_tokens&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; -&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; RESPONSE_RESERVE&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; -&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; SYSTEM_RESERVE&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    fitted&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span&gt; []&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    used&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 0&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;    for&lt;/span&gt;&lt;span&gt; msg&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; in&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; reversed&lt;/span&gt;&lt;span&gt;(messages):&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;        msg_tokens&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; self&lt;/span&gt;&lt;span&gt;._estimate_tokens(msg.get(&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;content&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;&amp;quot;&lt;/span&gt;&lt;span&gt;))&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;        if&lt;/span&gt;&lt;span&gt; used&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; +&lt;/span&gt;&lt;span&gt; msg_tokens&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; &amp;gt;&lt;/span&gt;&lt;span&gt; budget:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;            break&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;        fitted.insert(&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;0&lt;/span&gt;&lt;span&gt;, msg)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;        used&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; +=&lt;/span&gt;&lt;span&gt; msg_tokens&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;    return&lt;/span&gt;&lt;span&gt; fitted&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;核心区别：以前是&quot;最多 20 条&quot;，现在是&quot;最多 N 个 token&quot;。一条消息如果很长（比如 tool 返回了一整个文件），它占的 token 多，能装的消息就少。反过来，如果都是短消息，可以装远超 20 条。&lt;/p&gt;
+&lt;h3 id=&quot;layer-2-ya-suo-er-fei-diu-qi&quot;&gt;Layer 2: 压缩而非丢弃&lt;/h3&gt;
+&lt;p&gt;当消息总 token 超过 70% 限制时，主动触发压缩：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;async def&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; _compact_messages&lt;/span&gt;&lt;span&gt;(self, messages, keep_recent&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;6&lt;/span&gt;&lt;span&gt;):&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    old&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span&gt; messages[:&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;-&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;6&lt;/span&gt;&lt;span&gt;]&lt;/span&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;    # 需要压缩的部分&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    recent&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span&gt; messages[&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;-&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;6&lt;/span&gt;&lt;span&gt;:]&lt;/span&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;  # 保留最近 3 轮原始对话&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    summary&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; = await&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; self&lt;/span&gt;&lt;span&gt;._compact_summarize(&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;...&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;  # LLM 生成摘要&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;    return&lt;/span&gt;&lt;span&gt; [{&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;role&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;system&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;content&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; f&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;[对话摘要] &lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;{&lt;/span&gt;&lt;span&gt;summary&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;}&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;}]&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; +&lt;/span&gt;&lt;span&gt; recent&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;关键设计&lt;/strong&gt;：摘要调用用的是 &lt;code&gt;_compact_summarize&lt;/code&gt;，一个&lt;strong&gt;独立的轻量 LLM 调用&lt;/strong&gt;，不走 &lt;code&gt;chat_with_tools&lt;/code&gt;。为什么？因为 &lt;code&gt;chat_with_tools&lt;/code&gt; 本身可能触发压缩——如果摘要请求也走同一个通道，就会无限递归。小龙虾在 Review 时抓到了这个隐患。&lt;/p&gt;
+&lt;h3 id=&quot;layer-3-bei-dong-dou-di&quot;&gt;Layer 3: 被动兜底&lt;/h3&gt;
+&lt;p&gt;即使前两层都没阻止 context 溢出（比如估算误差），API 返回 400 时也能优雅处理：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;if&lt;/span&gt;&lt;span&gt; response.status_code&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; ==&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 400&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; and&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;context&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; in&lt;/span&gt;&lt;span&gt; error_body.lower():&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    messages[:]&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; = await&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; self&lt;/span&gt;&lt;span&gt;._compact_messages(messages)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;    continue&lt;/span&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;  # 压缩后重试当前 round&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;不崩溃，不丢消息，压缩后重试。&lt;/p&gt;
+&lt;h2 id=&quot;cjk-token-gu-suan&quot;&gt;CJK Token 估算&lt;/h2&gt;
+&lt;p&gt;一个有趣的细节：中文和英文的 token 密度完全不同。&lt;code&gt;len(text) // 2&lt;/code&gt; 对英文偏保守但对中文偏激进——中文一个字 &lt;code&gt;len()&lt;/code&gt; 返回 1，除以 2 得 0.5，但实际中文每字约 1-2 个 token。&lt;/p&gt;
+&lt;p&gt;小龙虾建议分开算：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;def&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; _estimate_tokens&lt;/span&gt;&lt;span&gt;(self, text):&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    cjk&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; sum&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;1&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; for&lt;/span&gt;&lt;span&gt; c&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; in&lt;/span&gt;&lt;span&gt; text&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; if&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;#39;&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;\u4e00&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;#39;&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; &amp;lt;=&lt;/span&gt;&lt;span&gt; c&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; &amp;lt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;#39;&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;\u9fff&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;#39;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    ascii_chars&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; len&lt;/span&gt;&lt;span&gt;(text)&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; -&lt;/span&gt;&lt;span&gt; cjk&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;    return&lt;/span&gt;&lt;span&gt; cjk&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; +&lt;/span&gt;&lt;span&gt; ascii_chars&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; //&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 4&lt;/span&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;  # 中文 1:1，英文 4:1&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;不需要 tiktoken 那么精确——估算的目的是&lt;strong&gt;比 messages[-20:] 好&lt;/strong&gt;，不是完美。&lt;/p&gt;
+&lt;h2 id=&quot;gai-dong-fan-wei&quot;&gt;改动范围&lt;/h2&gt;
+&lt;p&gt;只改了两个文件：&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;文件&lt;/th&gt;&lt;th&gt;改动&lt;/th&gt;&lt;th&gt;行数&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;&lt;code&gt;src/llm/__init__.py&lt;/code&gt;&lt;/td&gt;&lt;td&gt;5 个新方法 + &lt;code&gt;chat_with_tools&lt;/code&gt; 集成三层防御&lt;/td&gt;&lt;td&gt;+120 行&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;code&gt;src/cli/chat.py&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;on_compaction&lt;/code&gt; 回调 + 📦 压缩提示&lt;/td&gt;&lt;td&gt;+6 行&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;压缩发生时，用户会看到：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  📦 对话已压缩，早期内容已摘要&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;就像 Claude 的&quot;context compressed&quot;提示，让用户知道发生了什么。&lt;/p&gt;
+&lt;h2 id=&quot;ce-shi&quot;&gt;测试&lt;/h2&gt;
+&lt;p&gt;跑了一遍 Phase 4 的 9 个测试，全部通过，无回归。Phase 4.5 的定位跟 Phase 2.5 一样——&lt;strong&gt;基础设施修复&lt;/strong&gt;，改动小但影响大。不加新功能，而是让现有功能在边界条件下不会崩溃。&lt;/p&gt;
+&lt;h2 id=&quot;wei-shen-me-pai-zai-phase-5-zhi-qian&quot;&gt;为什么排在 Phase 5 之前&lt;/h2&gt;
+&lt;p&gt;Phase 5（Skill Evolution Observer）会让 daemon 的 think loop 产生更多 LLM 调用——如果 context window 管理没有搞定，Phase 5 的额外调用量只会让崩溃更频繁。所以 4.5 是 5 的&lt;strong&gt;前置基础设施&lt;/strong&gt;，必须先做。&lt;/p&gt;
+&lt;p&gt;从 &lt;code&gt;messages[-20:]&lt;/code&gt; 到三层防御，Jarvis 终于学会了一件事：&lt;strong&gt;有时候，优雅地遗忘比拼命记住更重要。&lt;/strong&gt;&lt;/p&gt;
 </content>
         
     </entry>
@@ -203,309 +188,286 @@
         <updated>2026-01-28T00:00:00+00:00</updated>
         
         <author>
-          <name>
-            
-              Unknown
-            
-          </name>
+          <name>Unknown</name>
         </author>
         
         <link rel="alternate" type="text/html" href="https://baoli.wang/agent-architecture-instructions-prompts-skills-tools/"/>
         <id>https://baoli.wang/agent-architecture-instructions-prompts-skills-tools/</id>
         
-        <content type="html" xml:base="https://baoli.wang/agent-architecture-instructions-prompts-skills-tools/">&lt;p&gt;&amp;quot;CLAUDE.md 是什么？跟 .github&#x2F;prompts 有什么区别？Skills 又是什么？&amp;quot;&lt;&#x2F;p&gt;
-&lt;p&gt;当我第一次尝试配置 GitHub Copilot 和 Claude Code 时，面对这些散落在不同目录的配置文件，一度非常困惑。官方文档各讲各的，很少有人把它们放在一起对比。&lt;&#x2F;p&gt;
-&lt;p&gt;直到我把自己的博客项目完整配置了一遍，才终于理清了这四个概念的关系。今天把这个梳理过程记录下来，希望能帮到同样困惑的你。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;xian-kan-quan-jing-si-ceng-jia-gou&quot;&gt;先看全景：四层架构&lt;&#x2F;h2&gt;
-&lt;p&gt;在动手配置之前，先建立一个整体认知。我把 AI Agent 的&amp;quot;知识体系&amp;quot;分为四层：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;┌─────────────────────────────────────────────────────────────────────────┐
-&lt;&#x2F;span&gt;&lt;span&gt;│                           用户请求                                       │
-&lt;&#x2F;span&gt;&lt;span&gt;│                    &amp;quot;帮我写一篇关于 MCP 的博客&amp;quot;                            │
-&lt;&#x2F;span&gt;&lt;span&gt;└─────────────────────────────────────────────────────────────────────────┘
-&lt;&#x2F;span&gt;&lt;span&gt;                                    │
-&lt;&#x2F;span&gt;&lt;span&gt;                                    ▼
-&lt;&#x2F;span&gt;&lt;span&gt;┌─────────────────────────────────────────────────────────────────────────┐
-&lt;&#x2F;span&gt;&lt;span&gt;│  📋 INSTRUCTIONS (项目上下文)                                            │
-&lt;&#x2F;span&gt;&lt;span&gt;│  • 每次请求自动加载 • 告诉 AI：项目结构、命令、约定                        │
-&lt;&#x2F;span&gt;&lt;span&gt;└─────────────────────────────────────────────────────────────────────────┘
-&lt;&#x2F;span&gt;&lt;span&gt;                                    │
-&lt;&#x2F;span&gt;&lt;span&gt;                                    ▼
-&lt;&#x2F;span&gt;&lt;span&gt;┌─────────────────────────────────────────────────────────────────────────┐
-&lt;&#x2F;span&gt;&lt;span&gt;│  📝 PROMPTS (任务模板)                                                   │
-&lt;&#x2F;span&gt;&lt;span&gt;│  • 手动调用 • 告诉 AI：这个任务怎么做、输出格式                            │
-&lt;&#x2F;span&gt;&lt;span&gt;└─────────────────────────────────────────────────────────────────────────┘
-&lt;&#x2F;span&gt;&lt;span&gt;                                    │
-&lt;&#x2F;span&gt;&lt;span&gt;                                    ▼
-&lt;&#x2F;span&gt;&lt;span&gt;┌─────────────────────────────────────────────────────────────────────────┐
-&lt;&#x2F;span&gt;&lt;span&gt;│  🎯 SKILLS (能力模块)                                                    │
-&lt;&#x2F;span&gt;&lt;span&gt;│  • AI 自动识别 • 包含：知识 + 流程 + 工具使用指南                          │
-&lt;&#x2F;span&gt;&lt;span&gt;└─────────────────────────────────────────────────────────────────────────┘
-&lt;&#x2F;span&gt;&lt;span&gt;                                    │
-&lt;&#x2F;span&gt;&lt;span&gt;                                    ▼
-&lt;&#x2F;span&gt;&lt;span&gt;┌─────────────────────────────────────────────────────────────────────────┐
-&lt;&#x2F;span&gt;&lt;span&gt;│  🔧 TOOLS (执行能力)                                                     │
-&lt;&#x2F;span&gt;&lt;span&gt;│  • AI 按需调用 • 实际执行：读写文件、运行命令、调用 API                     │
-&lt;&#x2F;span&gt;&lt;span&gt;└─────────────────────────────────────────────────────────────────────────┘
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;用一个类比来理解：&lt;&#x2F;p&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;层级&lt;&#x2F;th&gt;&lt;th&gt;类比&lt;&#x2F;th&gt;&lt;th&gt;作用&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;Instructions&lt;&#x2F;td&gt;&lt;td&gt;员工入职手册&lt;&#x2F;td&gt;&lt;td&gt;了解公司基本情况&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;Prompts&lt;&#x2F;td&gt;&lt;td&gt;工作 SOP 流程&lt;&#x2F;td&gt;&lt;td&gt;具体任务怎么做&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;Skills&lt;&#x2F;td&gt;&lt;td&gt;专业技能认证&lt;&#x2F;td&gt;&lt;td&gt;我擅长什么领域&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;Tools&lt;&#x2F;td&gt;&lt;td&gt;工具箱&lt;&#x2F;td&gt;&lt;td&gt;锤子、螺丝刀等执行工具&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;h2 id=&quot;di-yi-ceng-instructions-xiang-mu-de-ru-zhi-shou-ce&quot;&gt;第一层：Instructions — 项目的&amp;quot;入职手册&amp;quot;&lt;&#x2F;h2&gt;
-&lt;h3 id=&quot;shi-shen-me&quot;&gt;是什么？&lt;&#x2F;h3&gt;
-&lt;p&gt;Instructions 是&lt;strong&gt;项目级的上下文信息&lt;&#x2F;strong&gt;，告诉 AI：&lt;&#x2F;p&gt;
+        <content type="html" xml:base="https://baoli.wang/agent-architecture-instructions-prompts-skills-tools/">&lt;p&gt;&quot;CLAUDE.md 是什么？跟 .github/prompts 有什么区别？Skills 又是什么？&quot;&lt;/p&gt;
+&lt;p&gt;当我第一次尝试配置 GitHub Copilot 和 Claude Code 时，面对这些散落在不同目录的配置文件，一度非常困惑。官方文档各讲各的，很少有人把它们放在一起对比。&lt;/p&gt;
+&lt;p&gt;直到我把自己的博客项目完整配置了一遍，才终于理清了这四个概念的关系。今天把这个梳理过程记录下来，希望能帮到同样困惑的你。&lt;/p&gt;
+&lt;h2 id=&quot;xian-kan-quan-jing-si-ceng-jia-gou&quot;&gt;先看全景：四层架构&lt;/h2&gt;
+&lt;p&gt;在动手配置之前，先建立一个整体认知。我把 AI Agent 的&quot;知识体系&quot;分为四层：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;┌─────────────────────────────────────────────────────────────────────────┐&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                           用户请求                                       │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                    &amp;quot;帮我写一篇关于 MCP 的博客&amp;quot;                            │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└─────────────────────────────────────────────────────────────────────────┘&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;                                    │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;                                    ▼&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;┌─────────────────────────────────────────────────────────────────────────┐&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  📋 INSTRUCTIONS (项目上下文)                                            │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  • 每次请求自动加载 • 告诉 AI：项目结构、命令、约定                        │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└─────────────────────────────────────────────────────────────────────────┘&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;                                    │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;                                    ▼&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;┌─────────────────────────────────────────────────────────────────────────┐&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  📝 PROMPTS (任务模板)                                                   │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  • 手动调用 • 告诉 AI：这个任务怎么做、输出格式                            │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└─────────────────────────────────────────────────────────────────────────┘&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;                                    │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;                                    ▼&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;┌─────────────────────────────────────────────────────────────────────────┐&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  🎯 SKILLS (能力模块)                                                    │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  • AI 自动识别 • 包含：知识 + 流程 + 工具使用指南                          │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└─────────────────────────────────────────────────────────────────────────┘&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;                                    │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;                                    ▼&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;┌─────────────────────────────────────────────────────────────────────────┐&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  🔧 TOOLS (执行能力)                                                     │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  • AI 按需调用 • 实际执行：读写文件、运行命令、调用 API                     │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└─────────────────────────────────────────────────────────────────────────┘&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;用一个类比来理解：&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;层级&lt;/th&gt;&lt;th&gt;类比&lt;/th&gt;&lt;th&gt;作用&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;Instructions&lt;/td&gt;&lt;td&gt;员工入职手册&lt;/td&gt;&lt;td&gt;了解公司基本情况&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Prompts&lt;/td&gt;&lt;td&gt;工作 SOP 流程&lt;/td&gt;&lt;td&gt;具体任务怎么做&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Skills&lt;/td&gt;&lt;td&gt;专业技能认证&lt;/td&gt;&lt;td&gt;我擅长什么领域&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Tools&lt;/td&gt;&lt;td&gt;工具箱&lt;/td&gt;&lt;td&gt;锤子、螺丝刀等执行工具&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;h2 id=&quot;di-yi-ceng-instructions-xiang-mu-de-ru-zhi-shou-ce&quot;&gt;第一层：Instructions — 项目的&quot;入职手册&quot;&lt;/h2&gt;
+&lt;h3 id=&quot;shi-shen-me&quot;&gt;是什么？&lt;/h3&gt;
+&lt;p&gt;Instructions 是&lt;strong&gt;项目级的上下文信息&lt;/strong&gt;，告诉 AI：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;这是什么项目？&lt;&#x2F;li&gt;
-&lt;li&gt;用什么技术栈？&lt;&#x2F;li&gt;
-&lt;li&gt;有哪些常用命令？&lt;&#x2F;li&gt;
-&lt;li&gt;代码&#x2F;文件组织有什么约定？&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;h3 id=&quot;zai-na-li-pei-zhi&quot;&gt;在哪里配置？&lt;&#x2F;h3&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;工具&lt;&#x2F;th&gt;&lt;th&gt;配置文件&lt;&#x2F;th&gt;&lt;th&gt;加载方式&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;Claude Code&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;CLAUDE.md&lt;&#x2F;code&gt;（项目根目录）&lt;&#x2F;td&gt;&lt;td&gt;自动加载&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;GitHub Copilot&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;.github&#x2F;copilot-instructions.md&lt;&#x2F;code&gt; 或 &lt;code&gt;settings.json&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;td&gt;自动加载&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;Cursor&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;.cursorrules&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;td&gt;自动加载&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;h3 id=&quot;wo-de-pei-zhi-shi-li&quot;&gt;我的配置示例&lt;&#x2F;h3&gt;
-&lt;p&gt;我的博客项目 &lt;code&gt;CLAUDE.md&lt;&#x2F;code&gt; 长这样：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;markdown&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-markdown &quot;&gt;&lt;code class=&quot;language-markdown&quot; data-lang=&quot;markdown&quot;&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;# CLAUDE.md
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;## Project Overview
-&lt;&#x2F;span&gt;&lt;span&gt;Personal website&#x2F;portfolio built with &lt;&#x2F;span&gt;&lt;span style=&quot;font-weight:bold;color:#ebcb8b;&quot;&gt;**Zola**&lt;&#x2F;span&gt;&lt;span&gt; (Rust-based static site generator).
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;## Commands
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;- &lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;`zola serve`&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; — 本地开发服务器
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;- &lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;`zola build`&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; — 构建静态站点
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;## Content Conventions
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;- Blog posts: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;`content&#x2F;blog&#x2F;YYYYMMDD-{slug}&#x2F;index.md`
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;- Images for posts go in the same directory as &lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;`index.md`
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;guan-jian-te-dian&quot;&gt;关键特点&lt;&#x2F;h3&gt;
+&lt;li&gt;这是什么项目？&lt;/li&gt;
+&lt;li&gt;用什么技术栈？&lt;/li&gt;
+&lt;li&gt;有哪些常用命令？&lt;/li&gt;
+&lt;li&gt;代码/文件组织有什么约定？&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;zai-na-li-pei-zhi&quot;&gt;在哪里配置？&lt;/h3&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;工具&lt;/th&gt;&lt;th&gt;配置文件&lt;/th&gt;&lt;th&gt;加载方式&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;Claude Code&lt;/td&gt;&lt;td&gt;&lt;code&gt;CLAUDE.md&lt;/code&gt;（项目根目录）&lt;/td&gt;&lt;td&gt;自动加载&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;GitHub Copilot&lt;/td&gt;&lt;td&gt;&lt;code&gt;.github/copilot-instructions.md&lt;/code&gt; 或 &lt;code&gt;settings.json&lt;/code&gt;&lt;/td&gt;&lt;td&gt;自动加载&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Cursor&lt;/td&gt;&lt;td&gt;&lt;code&gt;.cursorrules&lt;/code&gt;&lt;/td&gt;&lt;td&gt;自动加载&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;h3 id=&quot;wo-de-pei-zhi-shi-li&quot;&gt;我的配置示例&lt;/h3&gt;
+&lt;p&gt;我的博客项目 &lt;code&gt;CLAUDE.md&lt;/code&gt; 长这样：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;markdown&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;font-weight: bold;&quot;&gt;# CLAUDE.md&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;font-weight: bold;&quot;&gt;## Project Overview&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Personal website/portfolio built with &lt;/span&gt;&lt;span style=&quot;font-weight: bold;&quot;&gt;**Zola**&lt;/span&gt;&lt;span&gt; (Rust-based static site generator).&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;font-weight: bold;&quot;&gt;## Commands&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;-&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; `zola serve`&lt;/span&gt;&lt;span&gt; — 本地开发服务器&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;-&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; `zola build`&lt;/span&gt;&lt;span&gt; — 构建静态站点&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;font-weight: bold;&quot;&gt;## Content Conventions&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;-&lt;/span&gt;&lt;span&gt; Blog posts: &lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;`content/blog/YYYYMMDD-{slug}/index.md`&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;-&lt;/span&gt;&lt;span&gt; Images for posts go in the same directory as &lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;`index.md`&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;guan-jian-te-dian&quot;&gt;关键特点&lt;/h3&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;每次请求都会加载&lt;&#x2F;strong&gt;：无论你问什么，这些内容都会被注入到 System Prompt&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;Token 消耗&lt;&#x2F;strong&gt;：内容越多，每次请求消耗的 token 越多&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;建议精简&lt;&#x2F;strong&gt;：只放真正全局需要的信息&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;h3 id=&quot;xiao-ji-qiao-rang-copilot-fu-yong-claude-md&quot;&gt;小技巧：让 Copilot 复用 CLAUDE.md&lt;&#x2F;h3&gt;
-&lt;p&gt;如果你同时用 Claude Code 和 GitHub Copilot，不想维护两份文件，可以在 &lt;code&gt;.vscode&#x2F;settings.json&lt;&#x2F;code&gt; 中配置：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;json&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-json &quot;&gt;&lt;code class=&quot;language-json&quot; data-lang=&quot;json&quot;&gt;&lt;span&gt;{
-&lt;&#x2F;span&gt;&lt;span&gt;  &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;github.copilot.chat.codeGeneration.instructions&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: [
-&lt;&#x2F;span&gt;&lt;span&gt;    { &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;file&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;CLAUDE.md&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot; }
-&lt;&#x2F;span&gt;&lt;span&gt;  ]
-&lt;&#x2F;span&gt;&lt;span&gt;}
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;这样 Copilot 也会读取 &lt;code&gt;CLAUDE.md&lt;&#x2F;code&gt;，一处维护，两边生效。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;di-er-ceng-prompts-ren-wu-de-sop-liu-cheng&quot;&gt;第二层：Prompts — 任务的&amp;quot;SOP 流程&amp;quot;&lt;&#x2F;h2&gt;
-&lt;h3 id=&quot;shi-shen-me-1&quot;&gt;是什么？&lt;&#x2F;h3&gt;
-&lt;p&gt;Prompts 是&lt;strong&gt;任务级的模板&lt;&#x2F;strong&gt;，当你需要执行特定任务时调用。比如：&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;strong&gt;每次请求都会加载&lt;/strong&gt;：无论你问什么，这些内容都会被注入到 System Prompt&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Token 消耗&lt;/strong&gt;：内容越多，每次请求消耗的 token 越多&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;建议精简&lt;/strong&gt;：只放真正全局需要的信息&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;xiao-ji-qiao-rang-copilot-fu-yong-claude-md&quot;&gt;小技巧：让 Copilot 复用 CLAUDE.md&lt;/h3&gt;
+&lt;p&gt;如果你同时用 Claude Code 和 GitHub Copilot，不想维护两份文件，可以在 &lt;code&gt;.vscode/settings.json&lt;/code&gt; 中配置：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;json&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;{&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;  &amp;quot;github.copilot.chat.codeGeneration.instructions&amp;quot;&lt;/span&gt;&lt;span&gt;: [&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    {&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; &amp;quot;file&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;CLAUDE.md&amp;quot;&lt;/span&gt;&lt;span&gt; }&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;这样 Copilot 也会读取 &lt;code&gt;CLAUDE.md&lt;/code&gt;，一处维护，两边生效。&lt;/p&gt;
+&lt;h2 id=&quot;di-er-ceng-prompts-ren-wu-de-sop-liu-cheng&quot;&gt;第二层：Prompts — 任务的&quot;SOP 流程&quot;&lt;/h2&gt;
+&lt;h3 id=&quot;shi-shen-me-1&quot;&gt;是什么？&lt;/h3&gt;
+&lt;p&gt;Prompts 是&lt;strong&gt;任务级的模板&lt;/strong&gt;，当你需要执行特定任务时调用。比如：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;写博客有固定格式要求&lt;&#x2F;li&gt;
-&lt;li&gt;写专利有特定结构&lt;&#x2F;li&gt;
-&lt;li&gt;代码审查有标准流程&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;h3 id=&quot;zai-na-li-pei-zhi-1&quot;&gt;在哪里配置？&lt;&#x2F;h3&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;工具&lt;&#x2F;th&gt;&lt;th&gt;配置位置&lt;&#x2F;th&gt;&lt;th&gt;调用方式&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;GitHub Copilot&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;.github&#x2F;prompts&#x2F;*.prompt.md&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;#文件名&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;Claude Code&lt;&#x2F;td&gt;&lt;td&gt;不直接支持，用 Skills 替代&lt;&#x2F;td&gt;&lt;td&gt;—&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;h3 id=&quot;wo-de-pei-zhi-shi-li-1&quot;&gt;我的配置示例&lt;&#x2F;h3&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;.github&#x2F;prompts&#x2F;
-&lt;&#x2F;span&gt;&lt;span&gt;├── BlogWriter.prompt.md      # 写博客
-&lt;&#x2F;span&gt;&lt;span&gt;├── PatentWriter.prompt.md    # 写专利
-&lt;&#x2F;span&gt;&lt;span&gt;├── PaperWriter.prompt.md     # 写论文
-&lt;&#x2F;span&gt;&lt;span&gt;└── BlogToWechat.prompt.md    # 博客转微信格式
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;&lt;code&gt;BlogWriter.prompt.md&lt;&#x2F;code&gt; 片段：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;markdown&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-markdown &quot;&gt;&lt;code class=&quot;language-markdown&quot; data-lang=&quot;markdown&quot;&gt;&lt;span style=&quot;background-color:#4f5b66;color:#c0c5ce;&quot;&gt;---
-&lt;&#x2F;span&gt;&lt;span&gt;agent: &amp;#39;agent&amp;#39;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;---
-&lt;&#x2F;span&gt;&lt;span&gt;你是 Polly 的博文写作助手...
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;&amp;lt;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;CONTENT_STRUCTURE&lt;&#x2F;span&gt;&lt;span&gt;&amp;gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;* 开篇吸引：以引人入胜的问题、案例或现象开始
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;* 明确主题：在开头部分清晰表达核心议题
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;* 内容层次：使用清晰的标题组织内容
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;...
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;&amp;lt;&#x2F;CONTENT_STRUCTURE&amp;gt;
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;diao-yong-fang-shi&quot;&gt;调用方式&lt;&#x2F;h3&gt;
-&lt;p&gt;在 Copilot Chat 中输入 &lt;code&gt;#BlogWriter&lt;&#x2F;code&gt;，就会加载这个模板：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;你：#BlogWriter 帮我写一篇关于 MCP Server 的博客
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;Copilot 收到：
-&lt;&#x2F;span&gt;&lt;span&gt;├── Instructions（CLAUDE.md）     ← 自动加载
-&lt;&#x2F;span&gt;&lt;span&gt;├── BlogWriter.prompt.md 全文    ← #触发加载
-&lt;&#x2F;span&gt;&lt;span&gt;└── 你的问题
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;guan-jian-te-dian-1&quot;&gt;关键特点&lt;&#x2F;h3&gt;
+&lt;li&gt;写博客有固定格式要求&lt;/li&gt;
+&lt;li&gt;写专利有特定结构&lt;/li&gt;
+&lt;li&gt;代码审查有标准流程&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;zai-na-li-pei-zhi-1&quot;&gt;在哪里配置？&lt;/h3&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;工具&lt;/th&gt;&lt;th&gt;配置位置&lt;/th&gt;&lt;th&gt;调用方式&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;GitHub Copilot&lt;/td&gt;&lt;td&gt;&lt;code&gt;.github/prompts/*.prompt.md&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;#文件名&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Claude Code&lt;/td&gt;&lt;td&gt;不直接支持，用 Skills 替代&lt;/td&gt;&lt;td&gt;—&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;h3 id=&quot;wo-de-pei-zhi-shi-li-1&quot;&gt;我的配置示例&lt;/h3&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;.github/prompts/&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── BlogWriter.prompt.md      # 写博客&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── PatentWriter.prompt.md    # 写专利&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── PaperWriter.prompt.md     # 写论文&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└── BlogToWechat.prompt.md    # 博客转微信格式&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;code&gt;BlogWriter.prompt.md&lt;/code&gt; 片段：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;markdown&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;---&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;agent&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;#39;agent&amp;#39;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;---&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;你是 Polly 的博文写作助手...&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;&amp;lt;&lt;/span&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;CONTENT_STRUCTURE&lt;/span&gt;&lt;span&gt;&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;*&lt;/span&gt;&lt;span&gt; 开篇吸引：以引人入胜的问题、案例或现象开始&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;*&lt;/span&gt;&lt;span&gt; 明确主题：在开头部分清晰表达核心议题&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;*&lt;/span&gt;&lt;span&gt; 内容层次：使用清晰的标题组织内容&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;...&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;&amp;lt;/&lt;/span&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;CONTENT_STRUCTURE&lt;/span&gt;&lt;span&gt;&amp;gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;diao-yong-fang-shi&quot;&gt;调用方式&lt;/h3&gt;
+&lt;p&gt;在 Copilot Chat 中输入 &lt;code&gt;#BlogWriter&lt;/code&gt;，就会加载这个模板：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;你：#BlogWriter 帮我写一篇关于 MCP Server 的博客&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Copilot 收到：&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── Instructions（CLAUDE.md）     ← 自动加载&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── BlogWriter.prompt.md 全文    ← #触发加载&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└── 你的问题&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;guan-jian-te-dian-1&quot;&gt;关键特点&lt;/h3&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;手动触发&lt;&#x2F;strong&gt;：只在需要时加载，不浪费 token&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;任务专用&lt;&#x2F;strong&gt;：每个 prompt 针对一种任务类型&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;平台限定&lt;&#x2F;strong&gt;：目前主要是 GitHub Copilot 支持这种语法&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;h2 id=&quot;di-san-ceng-skills-zhuan-ye-de-ji-neng-ren-zheng&quot;&gt;第三层：Skills — 专业的&amp;quot;技能认证&amp;quot;&lt;&#x2F;h2&gt;
-&lt;h3 id=&quot;shi-shen-me-2&quot;&gt;是什么？&lt;&#x2F;h3&gt;
-&lt;p&gt;Skills 是 &lt;strong&gt;Claude Code 特有的概念&lt;&#x2F;strong&gt;，比 Prompts 更进一步：&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;strong&gt;手动触发&lt;/strong&gt;：只在需要时加载，不浪费 token&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;任务专用&lt;/strong&gt;：每个 prompt 针对一种任务类型&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;平台限定&lt;/strong&gt;：目前主要是 GitHub Copilot 支持这种语法&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;di-san-ceng-skills-zhuan-ye-de-ji-neng-ren-zheng&quot;&gt;第三层：Skills — 专业的&quot;技能认证&quot;&lt;/h2&gt;
+&lt;h3 id=&quot;shi-shen-me-2&quot;&gt;是什么？&lt;/h3&gt;
+&lt;p&gt;Skills 是 &lt;strong&gt;Claude Code 特有的概念&lt;/strong&gt;，比 Prompts 更进一步：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;不只是文字模板，还可以包含&lt;strong&gt;参考资料、脚本、工具使用指南&lt;&#x2F;strong&gt;&lt;&#x2F;li&gt;
-&lt;li&gt;AI 会根据用户意图&lt;strong&gt;自动识别&lt;&#x2F;strong&gt;并调用合适的 skill&lt;&#x2F;li&gt;
-&lt;li&gt;类似于&amp;quot;专家模块&amp;quot;——写博客找博客专家，写代码找代码专家&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;h3 id=&quot;zai-na-li-pei-zhi-2&quot;&gt;在哪里配置？&lt;&#x2F;h3&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;.claude&#x2F;skills&#x2F;
-&lt;&#x2F;span&gt;&lt;span&gt;├── blog-writer&#x2F;
-&lt;&#x2F;span&gt;&lt;span&gt;│   ├── SKILL.md              # 技能定义
-&lt;&#x2F;span&gt;&lt;span&gt;│   ├── references&#x2F;           # 参考资料
-&lt;&#x2F;span&gt;&lt;span&gt;│   │   └── common-tags.md    # 常用标签
-&lt;&#x2F;span&gt;&lt;span&gt;│   └── scripts&#x2F;              # 辅助脚本
-&lt;&#x2F;span&gt;&lt;span&gt;│       └── generate_cover.py # 封面图生成
-&lt;&#x2F;span&gt;&lt;span&gt;├── blog-dev&#x2F;
-&lt;&#x2F;span&gt;&lt;span&gt;│   └── SKILL.md              # 博客开发技能
-&lt;&#x2F;span&gt;&lt;span&gt;└── brainstorming&#x2F;
-&lt;&#x2F;span&gt;&lt;span&gt;    └── SKILL.md              # 头脑风暴技能
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;wo-de-pei-zhi-shi-li-2&quot;&gt;我的配置示例&lt;&#x2F;h3&gt;
-&lt;p&gt;&lt;code&gt;blog-writer&#x2F;SKILL.md&lt;&#x2F;code&gt; 片段：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;markdown&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-markdown &quot;&gt;&lt;code class=&quot;language-markdown&quot; data-lang=&quot;markdown&quot;&gt;&lt;span style=&quot;background-color:#4f5b66;color:#c0c5ce;&quot;&gt;---
-&lt;&#x2F;span&gt;&lt;span&gt;name: blog-writer
-&lt;&#x2F;span&gt;&lt;span&gt;description: Polly 个人博客写作助手。Triggers on keywords 
-&lt;&#x2F;span&gt;&lt;span&gt;like &amp;quot;写博文&amp;quot;, &amp;quot;blog post&amp;quot;, &amp;quot;写一篇&amp;quot;, &amp;quot;发布文章&amp;quot;.
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;---
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;# Blog Writer
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;## 核心原则
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;1. &lt;&#x2F;span&gt;&lt;span style=&quot;font-weight:bold;color:#ebcb8b;&quot;&gt;**第一人称叙述**&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;: 始终使用&amp;quot;我&amp;quot;进行叙述
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;2. &lt;&#x2F;span&gt;&lt;span style=&quot;font-weight:bold;color:#ebcb8b;&quot;&gt;**语言匹配**&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;: 根据用户输入语言选择中文或英文
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;3. &lt;&#x2F;span&gt;&lt;span style=&quot;font-weight:bold;color:#ebcb8b;&quot;&gt;**技术准确**&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;: 代码、工具名称必须准确
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;## 写作工作流
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;### Phase 1: 理解需求
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;### Phase 2: 生成大纲
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;### Phase 3: 撰写正文
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;### Phase 4: 生成完整文件
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;### Phase 5: 生成封面图（可选）
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;hong-fa-fang-shi&quot;&gt;触发方式&lt;&#x2F;h3&gt;
-&lt;p&gt;当我说&amp;quot;帮我写一篇博客&amp;quot;时，Claude Code 会：&lt;&#x2F;p&gt;
+&lt;li&gt;不只是文字模板，还可以包含&lt;strong&gt;参考资料、脚本、工具使用指南&lt;/strong&gt;&lt;/li&gt;
+&lt;li&gt;AI 会根据用户意图&lt;strong&gt;自动识别&lt;/strong&gt;并调用合适的 skill&lt;/li&gt;
+&lt;li&gt;类似于&quot;专家模块&quot;——写博客找博客专家，写代码找代码专家&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;zai-na-li-pei-zhi-2&quot;&gt;在哪里配置？&lt;/h3&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;.claude/skills/&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── blog-writer/&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│   ├── SKILL.md              # 技能定义&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│   ├── references/           # 参考资料&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│   │   └── common-tags.md    # 常用标签&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│   └── scripts/              # 辅助脚本&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│       └── generate_cover.py # 封面图生成&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── blog-dev/&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│   └── SKILL.md              # 博客开发技能&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└── brainstorming/&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    └── SKILL.md              # 头脑风暴技能&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;wo-de-pei-zhi-shi-li-2&quot;&gt;我的配置示例&lt;/h3&gt;
+&lt;p&gt;&lt;code&gt;blog-writer/SKILL.md&lt;/code&gt; 片段：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;markdown&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;---&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;name&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; blog-writer&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;description&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; Polly 个人博客写作助手。Triggers on keywords&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;like &amp;quot;写博文&amp;quot;, &amp;quot;blog post&amp;quot;, &amp;quot;写一篇&amp;quot;, &amp;quot;发布文章&amp;quot;.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;---&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;font-weight: bold;&quot;&gt;# Blog Writer&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;font-weight: bold;&quot;&gt;## 核心原则&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;1.&lt;/span&gt;&lt;span style=&quot;font-weight: bold;&quot;&gt; **第一人称叙述**&lt;/span&gt;&lt;span&gt;: 始终使用&amp;quot;我&amp;quot;进行叙述&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;2.&lt;/span&gt;&lt;span style=&quot;font-weight: bold;&quot;&gt; **语言匹配**&lt;/span&gt;&lt;span&gt;: 根据用户输入语言选择中文或英文&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;3.&lt;/span&gt;&lt;span style=&quot;font-weight: bold;&quot;&gt; **技术准确**&lt;/span&gt;&lt;span&gt;: 代码、工具名称必须准确&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;font-weight: bold;&quot;&gt;## 写作工作流&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;font-weight: bold;&quot;&gt;### Phase 1: 理解需求&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;font-weight: bold;&quot;&gt;### Phase 2: 生成大纲&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;font-weight: bold;&quot;&gt;### Phase 3: 撰写正文&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;font-weight: bold;&quot;&gt;### Phase 4: 生成完整文件&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;font-weight: bold;&quot;&gt;### Phase 5: 生成封面图（可选）&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;hong-fa-fang-shi&quot;&gt;触发方式&lt;/h3&gt;
+&lt;p&gt;当我说&quot;帮我写一篇博客&quot;时，Claude Code 会：&lt;/p&gt;
 &lt;ol&gt;
-&lt;li&gt;扫描 &lt;code&gt;.claude&#x2F;skills&#x2F;&lt;&#x2F;code&gt; 目录&lt;&#x2F;li&gt;
-&lt;li&gt;匹配到 &lt;code&gt;blog-writer&lt;&#x2F;code&gt; 的触发词&lt;&#x2F;li&gt;
-&lt;li&gt;自动读取 &lt;code&gt;SKILL.md&lt;&#x2F;code&gt; 及相关资源&lt;&#x2F;li&gt;
-&lt;li&gt;按 skill 定义的流程执行&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;h3 id=&quot;skills-vs-prompts-dui-bi&quot;&gt;Skills vs Prompts 对比&lt;&#x2F;h3&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;维度&lt;&#x2F;th&gt;&lt;th&gt;Prompts&lt;&#x2F;th&gt;&lt;th&gt;Skills&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;平台&lt;&#x2F;td&gt;&lt;td&gt;GitHub Copilot&lt;&#x2F;td&gt;&lt;td&gt;Claude Code&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;触发&lt;&#x2F;td&gt;&lt;td&gt;手动 &lt;code&gt;#名称&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;td&gt;AI 自动识别&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;内容&lt;&#x2F;td&gt;&lt;td&gt;单个 .md 文件&lt;&#x2F;td&gt;&lt;td&gt;目录结构（可含脚本、资料）&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;智能度&lt;&#x2F;td&gt;&lt;td&gt;被动模板&lt;&#x2F;td&gt;&lt;td&gt;主动能力模块&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;p&gt;&lt;strong&gt;它们是不同平台的类似概念，不是一起使用的关系。&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;di-si-ceng-tools-shi-ji-de-gong-ju-xiang&quot;&gt;第四层：Tools — 实际的&amp;quot;工具箱&amp;quot;&lt;&#x2F;h2&gt;
-&lt;h3 id=&quot;shi-shen-me-3&quot;&gt;是什么？&lt;&#x2F;h3&gt;
-&lt;p&gt;前三层都是&amp;quot;告诉 AI 怎么想&amp;quot;，而 Tools 是&amp;quot;让 AI 能做事&amp;quot;：&lt;&#x2F;p&gt;
+&lt;li&gt;扫描 &lt;code&gt;.claude/skills/&lt;/code&gt; 目录&lt;/li&gt;
+&lt;li&gt;匹配到 &lt;code&gt;blog-writer&lt;/code&gt; 的触发词&lt;/li&gt;
+&lt;li&gt;自动读取 &lt;code&gt;SKILL.md&lt;/code&gt; 及相关资源&lt;/li&gt;
+&lt;li&gt;按 skill 定义的流程执行&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3 id=&quot;skills-vs-prompts-dui-bi&quot;&gt;Skills vs Prompts 对比&lt;/h3&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;维度&lt;/th&gt;&lt;th&gt;Prompts&lt;/th&gt;&lt;th&gt;Skills&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;平台&lt;/td&gt;&lt;td&gt;GitHub Copilot&lt;/td&gt;&lt;td&gt;Claude Code&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;触发&lt;/td&gt;&lt;td&gt;手动 &lt;code&gt;#名称&lt;/code&gt;&lt;/td&gt;&lt;td&gt;AI 自动识别&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;内容&lt;/td&gt;&lt;td&gt;单个 .md 文件&lt;/td&gt;&lt;td&gt;目录结构（可含脚本、资料）&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;智能度&lt;/td&gt;&lt;td&gt;被动模板&lt;/td&gt;&lt;td&gt;主动能力模块&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;&lt;strong&gt;它们是不同平台的类似概念，不是一起使用的关系。&lt;/strong&gt;&lt;/p&gt;
+&lt;h2 id=&quot;di-si-ceng-tools-shi-ji-de-gong-ju-xiang&quot;&gt;第四层：Tools — 实际的&quot;工具箱&quot;&lt;/h2&gt;
+&lt;h3 id=&quot;shi-shen-me-3&quot;&gt;是什么？&lt;/h3&gt;
+&lt;p&gt;前三层都是&quot;告诉 AI 怎么想&quot;，而 Tools 是&quot;让 AI 能做事&quot;：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;读写文件&lt;&#x2F;li&gt;
-&lt;li&gt;执行终端命令&lt;&#x2F;li&gt;
-&lt;li&gt;调用外部 API&lt;&#x2F;li&gt;
-&lt;li&gt;操作数据库&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;h3 id=&quot;chang-jian-de-tools&quot;&gt;常见的 Tools&lt;&#x2F;h3&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;类型&lt;&#x2F;th&gt;&lt;th&gt;示例&lt;&#x2F;th&gt;&lt;th&gt;来源&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;内置工具&lt;&#x2F;td&gt;&lt;td&gt;文件读写、终端执行、代码搜索&lt;&#x2F;td&gt;&lt;td&gt;AI 工具自带&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;MCP Tools&lt;&#x2F;td&gt;&lt;td&gt;翻译服务、数据库操作、自定义 API&lt;&#x2F;td&gt;&lt;td&gt;MCP Server 提供&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;VS Code API&lt;&#x2F;td&gt;&lt;td&gt;编辑器操作、调试控制&lt;&#x2F;td&gt;&lt;td&gt;扩展提供&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;h3 id=&quot;mcp-tools-shi-li&quot;&gt;MCP Tools 示例&lt;&#x2F;h3&gt;
-&lt;p&gt;我开发的翻译 MCP Server 提供了这些 Tools：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span&gt;@mcp.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;tool&lt;&#x2F;span&gt;&lt;span&gt;()
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;async def &lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;translate_document&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;file_path&lt;&#x2F;span&gt;&lt;span&gt;: str, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;target_lang&lt;&#x2F;span&gt;&lt;span&gt;: str):
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;&amp;quot;&amp;quot;&amp;quot;翻译整篇文档&amp;quot;&amp;quot;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;...
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;@mcp.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;tool&lt;&#x2F;span&gt;&lt;span&gt;()
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;async def &lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;extract_terminology&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;file_path&lt;&#x2F;span&gt;&lt;span&gt;: str):
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;&amp;quot;&amp;quot;&amp;quot;提取术语表&amp;quot;&amp;quot;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;...
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;当 AI 需要翻译文档时，会自动调用这些 tools。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;tools-yu-qi-ta-ceng-de-guan-xi&quot;&gt;Tools 与其他层的关系&lt;&#x2F;h3&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;Instructions → 告诉 AI 项目背景
-&lt;&#x2F;span&gt;&lt;span&gt;Prompts&#x2F;Skills → 告诉 AI 任务流程
-&lt;&#x2F;span&gt;&lt;span&gt;Tools → 让 AI 实际执行操作
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;Tools 是执行层，前三层是知识层。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;ping-tai-chai-yi-claude-code-vs-github-copilot&quot;&gt;平台差异：Claude Code vs GitHub Copilot&lt;&#x2F;h2&gt;
-&lt;p&gt;理解完四层架构后，再看两个主流工具的差异就清晰了：&lt;&#x2F;p&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;特性&lt;&#x2F;th&gt;&lt;th&gt;Claude Code&lt;&#x2F;th&gt;&lt;th&gt;GitHub Copilot&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;Instructions&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;CLAUDE.md&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;settings.json&lt;&#x2F;code&gt; 配置&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;Prompts&lt;&#x2F;td&gt;&lt;td&gt;❌ 不支持&lt;&#x2F;td&gt;&lt;td&gt;✅ &lt;code&gt;.github&#x2F;prompts&#x2F;&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;Skills&lt;&#x2F;td&gt;&lt;td&gt;✅ &lt;code&gt;.claude&#x2F;skills&#x2F;&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;td&gt;❌ 不支持&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;Tools&lt;&#x2F;td&gt;&lt;td&gt;MCP Tools&lt;&#x2F;td&gt;&lt;td&gt;VS Code 内置 + MCP&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;自动识别能力&lt;&#x2F;td&gt;&lt;td&gt;✅ 强（会自动选 skill）&lt;&#x2F;td&gt;&lt;td&gt;⚠️ 弱（需手动 #调用）&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;h3 id=&quot;wo-de-pei-zhi-ce-lue&quot;&gt;我的配置策略&lt;&#x2F;h3&gt;
-&lt;p&gt;同时使用两个工具时，我的策略是：&lt;&#x2F;p&gt;
+&lt;li&gt;读写文件&lt;/li&gt;
+&lt;li&gt;执行终端命令&lt;/li&gt;
+&lt;li&gt;调用外部 API&lt;/li&gt;
+&lt;li&gt;操作数据库&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;chang-jian-de-tools&quot;&gt;常见的 Tools&lt;/h3&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;类型&lt;/th&gt;&lt;th&gt;示例&lt;/th&gt;&lt;th&gt;来源&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;内置工具&lt;/td&gt;&lt;td&gt;文件读写、终端执行、代码搜索&lt;/td&gt;&lt;td&gt;AI 工具自带&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;MCP Tools&lt;/td&gt;&lt;td&gt;翻译服务、数据库操作、自定义 API&lt;/td&gt;&lt;td&gt;MCP Server 提供&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;VS Code API&lt;/td&gt;&lt;td&gt;编辑器操作、调试控制&lt;/td&gt;&lt;td&gt;扩展提供&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;h3 id=&quot;mcp-tools-shi-li&quot;&gt;MCP Tools 示例&lt;/h3&gt;
+&lt;p&gt;我开发的翻译 MCP Server 提供了这些 Tools：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;@mcp.tool&lt;/span&gt;&lt;span&gt;()&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;async def&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; translate_document&lt;/span&gt;&lt;span&gt;(file_path:&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; str&lt;/span&gt;&lt;span&gt;, target_lang:&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; str&lt;/span&gt;&lt;span&gt;):&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;    &amp;quot;&amp;quot;&amp;quot;翻译整篇文档&amp;quot;&amp;quot;&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    ...&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;@mcp.tool&lt;/span&gt;&lt;span&gt;()&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;async def&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; extract_terminology&lt;/span&gt;&lt;span&gt;(file_path:&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; str&lt;/span&gt;&lt;span&gt;):&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;    &amp;quot;&amp;quot;&amp;quot;提取术语表&amp;quot;&amp;quot;&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    ...&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;当 AI 需要翻译文档时，会自动调用这些 tools。&lt;/p&gt;
+&lt;h3 id=&quot;tools-yu-qi-ta-ceng-de-guan-xi&quot;&gt;Tools 与其他层的关系&lt;/h3&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Instructions → 告诉 AI 项目背景&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Prompts/Skills → 告诉 AI 任务流程&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Tools → 让 AI 实际执行操作&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Tools 是执行层，前三层是知识层。&lt;/p&gt;
+&lt;h2 id=&quot;ping-tai-chai-yi-claude-code-vs-github-copilot&quot;&gt;平台差异：Claude Code vs GitHub Copilot&lt;/h2&gt;
+&lt;p&gt;理解完四层架构后，再看两个主流工具的差异就清晰了：&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;特性&lt;/th&gt;&lt;th&gt;Claude Code&lt;/th&gt;&lt;th&gt;GitHub Copilot&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;Instructions&lt;/td&gt;&lt;td&gt;&lt;code&gt;CLAUDE.md&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;settings.json&lt;/code&gt; 配置&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Prompts&lt;/td&gt;&lt;td&gt;❌ 不支持&lt;/td&gt;&lt;td&gt;✅ &lt;code&gt;.github/prompts/&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Skills&lt;/td&gt;&lt;td&gt;✅ &lt;code&gt;.claude/skills/&lt;/code&gt;&lt;/td&gt;&lt;td&gt;❌ 不支持&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Tools&lt;/td&gt;&lt;td&gt;MCP Tools&lt;/td&gt;&lt;td&gt;VS Code 内置 + MCP&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;自动识别能力&lt;/td&gt;&lt;td&gt;✅ 强（会自动选 skill）&lt;/td&gt;&lt;td&gt;⚠️ 弱（需手动 #调用）&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;h3 id=&quot;wo-de-pei-zhi-ce-lue&quot;&gt;我的配置策略&lt;/h3&gt;
+&lt;p&gt;同时使用两个工具时，我的策略是：&lt;/p&gt;
 &lt;ol&gt;
-&lt;li&gt;&lt;strong&gt;Instructions 共用&lt;&#x2F;strong&gt;：&lt;code&gt;CLAUDE.md&lt;&#x2F;code&gt; 通过 settings.json 给 Copilot 用&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;任务模板分开&lt;&#x2F;strong&gt;：Copilot 用 prompts，Claude 用 skills&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;Tools 共用&lt;&#x2F;strong&gt;：MCP Server 两边都能调用&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;p&gt;文件结构：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;&#x2F;
-&lt;&#x2F;span&gt;&lt;span&gt;├── CLAUDE.md                    # 共用
-&lt;&#x2F;span&gt;&lt;span&gt;├── .vscode&#x2F;settings.json        # 让 Copilot 读 CLAUDE.md
-&lt;&#x2F;span&gt;&lt;span&gt;├── .github&#x2F;prompts&#x2F;             # Copilot 专用
-&lt;&#x2F;span&gt;&lt;span&gt;│   ├── BlogWriter.prompt.md
-&lt;&#x2F;span&gt;&lt;span&gt;│   └── ...
-&lt;&#x2F;span&gt;&lt;span&gt;├── .claude&#x2F;skills&#x2F;              # Claude Code 专用
-&lt;&#x2F;span&gt;&lt;span&gt;│   ├── blog-writer&#x2F;
-&lt;&#x2F;span&gt;&lt;span&gt;│   └── ...
-&lt;&#x2F;span&gt;&lt;span&gt;└── Master-Translator-MCP-Server&#x2F;  # MCP Tools，两边共用
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h2 id=&quot;shi-ji-gong-zuo-liu-shi-li&quot;&gt;实际工作流示例&lt;&#x2F;h2&gt;
-&lt;h3 id=&quot;chang-jing-xie-yi-pian-bo-ke&quot;&gt;场景：写一篇博客&lt;&#x2F;h3&gt;
-&lt;p&gt;&lt;strong&gt;用 GitHub Copilot：&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;我：#BlogWriter 帮我写一篇关于 MCP 的博客
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;System Prompt 包含：
-&lt;&#x2F;span&gt;&lt;span&gt;├── CLAUDE.md (Instructions)      ← 自动
-&lt;&#x2F;span&gt;&lt;span&gt;├── BlogWriter.prompt.md          ← #触发
-&lt;&#x2F;span&gt;&lt;span&gt;└── 我的问题
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;&lt;strong&gt;用 Claude Code：&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;我：帮我写一篇关于 MCP 的博客
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;System Prompt 包含：
-&lt;&#x2F;span&gt;&lt;span&gt;├── CLAUDE.md (Instructions)      ← 自动
-&lt;&#x2F;span&gt;&lt;span&gt;├── blog-writer&#x2F;SKILL.md          ← 自动识别
-&lt;&#x2F;span&gt;&lt;span&gt;└── 我的问题
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;效果类似，但 Claude Code 不需要手动指定 &lt;code&gt;#BlogWriter&lt;&#x2F;code&gt;。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;yi-zhang-biao-ge-zong-jie&quot;&gt;一张表格总结&lt;&#x2F;h2&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;&lt;&#x2F;th&gt;&lt;th&gt;Instructions&lt;&#x2F;th&gt;&lt;th&gt;Prompts&lt;&#x2F;th&gt;&lt;th&gt;Skills&lt;&#x2F;th&gt;&lt;th&gt;Tools&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;是什么&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;项目上下文&lt;&#x2F;td&gt;&lt;td&gt;任务模板&lt;&#x2F;td&gt;&lt;td&gt;能力模块&lt;&#x2F;td&gt;&lt;td&gt;执行工具&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;类比&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;入职手册&lt;&#x2F;td&gt;&lt;td&gt;SOP 流程&lt;&#x2F;td&gt;&lt;td&gt;技能认证&lt;&#x2F;td&gt;&lt;td&gt;工具箱&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;位置&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;CLAUDE.md&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;.github&#x2F;prompts&#x2F;&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;.claude&#x2F;skills&#x2F;&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;td&gt;MCP Server&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;加载方式&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;自动&lt;&#x2F;td&gt;&lt;td&gt;手动 &lt;code&gt;#&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;td&gt;自动识别&lt;&#x2F;td&gt;&lt;td&gt;按需调用&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Token 消耗&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;每次都消耗&lt;&#x2F;td&gt;&lt;td&gt;调用时消耗&lt;&#x2F;td&gt;&lt;td&gt;调用时消耗&lt;&#x2F;td&gt;&lt;td&gt;不消耗&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Copilot&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;✅&lt;&#x2F;td&gt;&lt;td&gt;✅&lt;&#x2F;td&gt;&lt;td&gt;❌&lt;&#x2F;td&gt;&lt;td&gt;✅&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Claude Code&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;✅&lt;&#x2F;td&gt;&lt;td&gt;❌&lt;&#x2F;td&gt;&lt;td&gt;✅&lt;&#x2F;td&gt;&lt;td&gt;✅&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;h2 id=&quot;xie-zai-zui-hou&quot;&gt;写在最后&lt;&#x2F;h2&gt;
-&lt;p&gt;理清这四层架构后，配置 AI 助手就不再是&amp;quot;试错&amp;quot;，而是有章可循：&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;strong&gt;Instructions 共用&lt;/strong&gt;：&lt;code&gt;CLAUDE.md&lt;/code&gt; 通过 settings.json 给 Copilot 用&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;任务模板分开&lt;/strong&gt;：Copilot 用 prompts，Claude 用 skills&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Tools 共用&lt;/strong&gt;：MCP Server 两边都能调用&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;文件结构：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;/&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── CLAUDE.md                    # 共用&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── .vscode/settings.json        # 让 Copilot 读 CLAUDE.md&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── .github/prompts/             # Copilot 专用&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│   ├── BlogWriter.prompt.md&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│   └── ...&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── .claude/skills/              # Claude Code 专用&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│   ├── blog-writer/&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│   └── ...&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└── Master-Translator-MCP-Server/  # MCP Tools，两边共用&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h2 id=&quot;shi-ji-gong-zuo-liu-shi-li&quot;&gt;实际工作流示例&lt;/h2&gt;
+&lt;h3 id=&quot;chang-jing-xie-yi-pian-bo-ke&quot;&gt;场景：写一篇博客&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;用 GitHub Copilot：&lt;/strong&gt;&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;我：#BlogWriter 帮我写一篇关于 MCP 的博客&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;System Prompt 包含：&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── CLAUDE.md (Instructions)      ← 自动&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── BlogWriter.prompt.md          ← #触发&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└── 我的问题&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;用 Claude Code：&lt;/strong&gt;&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;我：帮我写一篇关于 MCP 的博客&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;System Prompt 包含：&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── CLAUDE.md (Instructions)      ← 自动&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── blog-writer/SKILL.md          ← 自动识别&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└── 我的问题&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;效果类似，但 Claude Code 不需要手动指定 &lt;code&gt;#BlogWriter&lt;/code&gt;。&lt;/p&gt;
+&lt;h2 id=&quot;yi-zhang-biao-ge-zong-jie&quot;&gt;一张表格总结&lt;/h2&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;&lt;/th&gt;&lt;th&gt;Instructions&lt;/th&gt;&lt;th&gt;Prompts&lt;/th&gt;&lt;th&gt;Skills&lt;/th&gt;&lt;th&gt;Tools&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;是什么&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;项目上下文&lt;/td&gt;&lt;td&gt;任务模板&lt;/td&gt;&lt;td&gt;能力模块&lt;/td&gt;&lt;td&gt;执行工具&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;类比&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;入职手册&lt;/td&gt;&lt;td&gt;SOP 流程&lt;/td&gt;&lt;td&gt;技能认证&lt;/td&gt;&lt;td&gt;工具箱&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;位置&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;CLAUDE.md&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;.github/prompts/&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;.claude/skills/&lt;/code&gt;&lt;/td&gt;&lt;td&gt;MCP Server&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;加载方式&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;自动&lt;/td&gt;&lt;td&gt;手动 &lt;code&gt;#&lt;/code&gt;&lt;/td&gt;&lt;td&gt;自动识别&lt;/td&gt;&lt;td&gt;按需调用&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Token 消耗&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;每次都消耗&lt;/td&gt;&lt;td&gt;调用时消耗&lt;/td&gt;&lt;td&gt;调用时消耗&lt;/td&gt;&lt;td&gt;不消耗&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Copilot&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;✅&lt;/td&gt;&lt;td&gt;✅&lt;/td&gt;&lt;td&gt;❌&lt;/td&gt;&lt;td&gt;✅&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Claude Code&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;✅&lt;/td&gt;&lt;td&gt;❌&lt;/td&gt;&lt;td&gt;✅&lt;/td&gt;&lt;td&gt;✅&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;h2 id=&quot;xie-zai-zui-hou&quot;&gt;写在最后&lt;/h2&gt;
+&lt;p&gt;理清这四层架构后，配置 AI 助手就不再是&quot;试错&quot;，而是有章可循：&lt;/p&gt;
 &lt;ol&gt;
-&lt;li&gt;&lt;strong&gt;全局信息放 Instructions&lt;&#x2F;strong&gt;——项目结构、命令、约定&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;任务流程放 Prompts&#x2F;Skills&lt;&#x2F;strong&gt;——写博客、写专利的具体步骤&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;复杂能力做成 Tools&lt;&#x2F;strong&gt;——翻译服务、图像生成等&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;p&gt;配置的核心原则是：&lt;strong&gt;让 AI 在需要的时候获取需要的信息，而不是一股脑全塞给它。&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;如果你也在配置自己的 AI 工作流，希望这篇梳理能帮到你。有问题欢迎在评论区讨论！&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;strong&gt;全局信息放 Instructions&lt;/strong&gt;——项目结构、命令、约定&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;任务流程放 Prompts/Skills&lt;/strong&gt;——写博客、写专利的具体步骤&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;复杂能力做成 Tools&lt;/strong&gt;——翻译服务、图像生成等&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;配置的核心原则是：&lt;strong&gt;让 AI 在需要的时候获取需要的信息，而不是一股脑全塞给它。&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;如果你也在配置自己的 AI 工作流，希望这篇梳理能帮到你。有问题欢迎在评论区讨论！&lt;/p&gt;
 </content>
         
     </entry>

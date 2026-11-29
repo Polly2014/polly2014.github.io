@@ -13,125 +13,119 @@
         <updated>2025-03-04T00:00:00+00:00</updated>
         
         <author>
-          <name>
-            
-              Unknown
-            
-          </name>
+          <name>Unknown</name>
         </author>
         
         <link rel="alternate" type="text/html" href="https://baoli.wang/blog-automation-with-github-actions/"/>
         <id>https://baoli.wang/blog-automation-with-github-actions/</id>
         
-        <content type="html" xml:base="https://baoli.wang/blog-automation-with-github-actions/">&lt;p&gt;管理一个 Zola 博客是一件令人愉快的事情，但手动构建和部署博客的步骤可能会随着时间的推移变得繁琐。在本文中，我们将探讨如何利用 &lt;strong&gt;GitHub Actions&lt;&#x2F;strong&gt; 来完全自动化 Zola 博客的构建和部署过程。这种方法消除了手动干预的需要，使得工作流程更加高效且无错误。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;dang-qian-gong-zuo-liu-cheng-de-tiao-zhan&quot;&gt;当前工作流程的挑战&lt;&#x2F;h2&gt;
-&lt;p&gt;之前，管理 Zola 博客的工作流程包括以下步骤：&lt;&#x2F;p&gt;
+        <content type="html" xml:base="https://baoli.wang/blog-automation-with-github-actions/">&lt;p&gt;管理一个 Zola 博客是一件令人愉快的事情，但手动构建和部署博客的步骤可能会随着时间的推移变得繁琐。在本文中，我们将探讨如何利用 &lt;strong&gt;GitHub Actions&lt;/strong&gt; 来完全自动化 Zola 博客的构建和部署过程。这种方法消除了手动干预的需要，使得工作流程更加高效且无错误。&lt;/p&gt;
+&lt;h2 id=&quot;dang-qian-gong-zuo-liu-cheng-de-tiao-zhan&quot;&gt;当前工作流程的挑战&lt;/h2&gt;
+&lt;p&gt;之前，管理 Zola 博客的工作流程包括以下步骤：&lt;/p&gt;
 &lt;ol&gt;
-&lt;li&gt;在 &lt;code&gt;www.polly.com&lt;&#x2F;code&gt; 仓库中修改博客内容或配置。&lt;&#x2F;li&gt;
-&lt;li&gt;本地运行 &lt;code&gt;zola build&lt;&#x2F;code&gt; 生成 &lt;code&gt;public&lt;&#x2F;code&gt; 文件夹中的静态文件。&lt;&#x2F;li&gt;
-&lt;li&gt;手动将 &lt;code&gt;public&lt;&#x2F;code&gt; 文件夹的内容复制到 &lt;code&gt;polly2014.github.io&lt;&#x2F;code&gt; 仓库。&lt;&#x2F;li&gt;
-&lt;li&gt;将更改推送到 GitHub，从而触发 GitHub Pages 部署。&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;p&gt;虽然这种工作流程可以正常工作，但它耗时且容易出错，尤其是忘记构建或推送更改时。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;wei-shen-me-xuan-ze-github-actions&quot;&gt;为什么选择 GitHub Actions？&lt;&#x2F;h2&gt;
-&lt;p&gt;GitHub Actions 是一个强大的 CI&#x2F;CD 工具，允许直接在 GitHub 仓库中自动化任务。使用 GitHub Actions，可以：&lt;&#x2F;p&gt;
+&lt;li&gt;在 &lt;code&gt;www.polly.com&lt;/code&gt; 仓库中修改博客内容或配置。&lt;/li&gt;
+&lt;li&gt;本地运行 &lt;code&gt;zola build&lt;/code&gt; 生成 &lt;code&gt;public&lt;/code&gt; 文件夹中的静态文件。&lt;/li&gt;
+&lt;li&gt;手动将 &lt;code&gt;public&lt;/code&gt; 文件夹的内容复制到 &lt;code&gt;polly2014.github.io&lt;/code&gt; 仓库。&lt;/li&gt;
+&lt;li&gt;将更改推送到 GitHub，从而触发 GitHub Pages 部署。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;虽然这种工作流程可以正常工作，但它耗时且容易出错，尤其是忘记构建或推送更改时。&lt;/p&gt;
+&lt;h2 id=&quot;wei-shen-me-xuan-ze-github-actions&quot;&gt;为什么选择 GitHub Actions？&lt;/h2&gt;
+&lt;p&gt;GitHub Actions 是一个强大的 CI/CD 工具，允许直接在 GitHub 仓库中自动化任务。使用 GitHub Actions，可以：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;自动化构建和部署过程。&lt;&#x2F;li&gt;
-&lt;li&gt;确保部署管道的一致性。&lt;&#x2F;li&gt;
-&lt;li&gt;节省时间并减少人为错误的风险。&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;h2 id=&quot;github-pages-yu-github-actions-de-dui-bi&quot;&gt;GitHub Pages 与 GitHub Actions 的对比&lt;&#x2F;h2&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;特性&lt;&#x2F;th&gt;&lt;th&gt;GitHub Pages&lt;&#x2F;th&gt;&lt;th&gt;GitHub Actions&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;自动化程度&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;需要手动构建和推送&lt;&#x2F;td&gt;&lt;td&gt;完全自动化&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;灵活性&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;仅支持静态文件部署&lt;&#x2F;td&gt;&lt;td&gt;支持复杂的构建和部署逻辑&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;适用场景&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;简单的静态网站&lt;&#x2F;td&gt;&lt;td&gt;需要频繁更新或复杂流程的项目&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;集成能力&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;无法轻松集成其他工具&lt;&#x2F;td&gt;&lt;td&gt;可集成测试、代码检查等工具&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;学习成本&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;低&lt;&#x2F;td&gt;&lt;td&gt;需要编写和配置 Workflow 文件&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;p&gt;如果博客更新频率较低且不需要复杂的构建流程，GitHub Pages 是一个简单的选择。但如果希望提高效率并减少手动操作，GitHub Actions 是更好的选择。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;shi-yong-github-actions-she-zhi-zola-zi-dong-hua-bu-shu&quot;&gt;使用 GitHub Actions 设置 Zola 自动化部署&lt;&#x2F;h2&gt;
-&lt;p&gt;以下是设置 GitHub Actions 自动化部署 Zola 博客的步骤。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;di-yi-bu-chuang-jian-workflow-wen-jian&quot;&gt;第一步：创建 Workflow 文件&lt;&#x2F;h3&gt;
-&lt;p&gt;在 &lt;code&gt;www.polly.com&lt;&#x2F;code&gt; 仓库中，创建一个新文件 &lt;code&gt;.github&#x2F;workflows&#x2F;deploy.yml&lt;&#x2F;code&gt;，内容如下：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;yaml&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-yaml &quot;&gt;&lt;code class=&quot;language-yaml&quot; data-lang=&quot;yaml&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;name&lt;&#x2F;span&gt;&lt;span&gt;: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;Deploy Zola Blog
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;on&lt;&#x2F;span&gt;&lt;span&gt;:
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;push&lt;&#x2F;span&gt;&lt;span&gt;:
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;branches&lt;&#x2F;span&gt;&lt;span&gt;:
-&lt;&#x2F;span&gt;&lt;span&gt;      - &lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;main  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 监听 main 分支的提交
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;jobs&lt;&#x2F;span&gt;&lt;span&gt;:
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;build-and-deploy&lt;&#x2F;span&gt;&lt;span&gt;:
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;runs-on&lt;&#x2F;span&gt;&lt;span&gt;: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;ubuntu-latest
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;steps&lt;&#x2F;span&gt;&lt;span&gt;:
-&lt;&#x2F;span&gt;&lt;span&gt;    - &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;name&lt;&#x2F;span&gt;&lt;span&gt;: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;Checkout Source Code
-&lt;&#x2F;span&gt;&lt;span&gt;      &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;uses&lt;&#x2F;span&gt;&lt;span&gt;: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;actions&#x2F;checkout@v3
-&lt;&#x2F;span&gt;&lt;span&gt;      &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;with&lt;&#x2F;span&gt;&lt;span&gt;:
-&lt;&#x2F;span&gt;&lt;span&gt;        &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;fetch-depth&lt;&#x2F;span&gt;&lt;span&gt;: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;1
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;    - &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;name&lt;&#x2F;span&gt;&lt;span&gt;: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;Install Zola
-&lt;&#x2F;span&gt;&lt;span&gt;      &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;run&lt;&#x2F;span&gt;&lt;span&gt;: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;|
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;        curl -sSf https:&#x2F;&#x2F;sh.rustup.rs | sh -s -- -y
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;        export PATH=&amp;quot;$HOME&#x2F;.cargo&#x2F;bin:$PATH&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;        cargo install zola
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;    - &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;name&lt;&#x2F;span&gt;&lt;span&gt;: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;Build Zola Site
-&lt;&#x2F;span&gt;&lt;span&gt;      &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;run&lt;&#x2F;span&gt;&lt;span&gt;: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;zola build
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;    - &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;name&lt;&#x2F;span&gt;&lt;span&gt;: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;Deploy to polly2014.github.io
-&lt;&#x2F;span&gt;&lt;span&gt;      &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;uses&lt;&#x2F;span&gt;&lt;span&gt;: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;peaceiris&#x2F;actions-gh-pages@v3
-&lt;&#x2F;span&gt;&lt;span&gt;      &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;with&lt;&#x2F;span&gt;&lt;span&gt;:
-&lt;&#x2F;span&gt;&lt;span&gt;        &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;github_token&lt;&#x2F;span&gt;&lt;span&gt;: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;${{ secrets.GITHUB_TOKEN }}
-&lt;&#x2F;span&gt;&lt;span&gt;        &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;publish_dir&lt;&#x2F;span&gt;&lt;span&gt;: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;.&#x2F;public
-&lt;&#x2F;span&gt;&lt;span&gt;        &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;external_repository&lt;&#x2F;span&gt;&lt;span&gt;: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;polly2014&#x2F;polly2014.github.io
-&lt;&#x2F;span&gt;&lt;span&gt;        &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;publish_branch&lt;&#x2F;span&gt;&lt;span&gt;: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;main
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;di-er-bu-workflow-de-guan-jian-dian&quot;&gt;第二步：Workflow 的关键点&lt;&#x2F;h3&gt;
+&lt;li&gt;自动化构建和部署过程。&lt;/li&gt;
+&lt;li&gt;确保部署管道的一致性。&lt;/li&gt;
+&lt;li&gt;节省时间并减少人为错误的风险。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;github-pages-yu-github-actions-de-dui-bi&quot;&gt;GitHub Pages 与 GitHub Actions 的对比&lt;/h2&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;特性&lt;/th&gt;&lt;th&gt;GitHub Pages&lt;/th&gt;&lt;th&gt;GitHub Actions&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;自动化程度&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;需要手动构建和推送&lt;/td&gt;&lt;td&gt;完全自动化&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;灵活性&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;仅支持静态文件部署&lt;/td&gt;&lt;td&gt;支持复杂的构建和部署逻辑&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;适用场景&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;简单的静态网站&lt;/td&gt;&lt;td&gt;需要频繁更新或复杂流程的项目&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;集成能力&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;无法轻松集成其他工具&lt;/td&gt;&lt;td&gt;可集成测试、代码检查等工具&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;学习成本&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;低&lt;/td&gt;&lt;td&gt;需要编写和配置 Workflow 文件&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;如果博客更新频率较低且不需要复杂的构建流程，GitHub Pages 是一个简单的选择。但如果希望提高效率并减少手动操作，GitHub Actions 是更好的选择。&lt;/p&gt;
+&lt;h2 id=&quot;shi-yong-github-actions-she-zhi-zola-zi-dong-hua-bu-shu&quot;&gt;使用 GitHub Actions 设置 Zola 自动化部署&lt;/h2&gt;
+&lt;p&gt;以下是设置 GitHub Actions 自动化部署 Zola 博客的步骤。&lt;/p&gt;
+&lt;h3 id=&quot;di-yi-bu-chuang-jian-workflow-wen-jian&quot;&gt;第一步：创建 Workflow 文件&lt;/h3&gt;
+&lt;p&gt;在 &lt;code&gt;www.polly.com&lt;/code&gt; 仓库中，创建一个新文件 &lt;code&gt;.github/workflows/deploy.yml&lt;/code&gt;，内容如下：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;yaml&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;name&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; Deploy Zola Blog&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;on&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;  push&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;    branches&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;      -&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; main&lt;/span&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;  # 监听 main 分支的提交&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;jobs&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;  build-and-deploy&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;    runs-on&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; ubuntu-latest&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;    steps&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    -&lt;/span&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt; name&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; Checkout Source Code&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;      uses&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; actions/checkout@v3&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;      with&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;        fetch-depth&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 1&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    -&lt;/span&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt; name&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; Install Zola&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;      run&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; |&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;        curl -sSf https://sh.rustup.rs | sh -s -- -y&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;        export PATH=&amp;quot;$HOME/.cargo/bin:$PATH&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;        cargo install zola&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    -&lt;/span&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt; name&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; Build Zola Site&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;      run&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; zola build&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    -&lt;/span&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt; name&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; Deploy to polly2014.github.io&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;      uses&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; peaceiris/actions-gh-pages@v3&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;      with&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;        github_token&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; ${{ secrets.GITHUB_TOKEN }}&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;        publish_dir&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; ./public&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;        external_repository&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; polly2014/polly2014.github.io&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;        publish_branch&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; main&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;di-er-bu-workflow-de-guan-jian-dian&quot;&gt;第二步：Workflow 的关键点&lt;/h3&gt;
 &lt;ol&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;触发条件&lt;&#x2F;strong&gt;：&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;strong&gt;触发条件&lt;/strong&gt;：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;Workflow 在每次推送到 &lt;code&gt;main&lt;&#x2F;code&gt; 分支时触发。&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;&#x2F;li&gt;
+&lt;li&gt;Workflow 在每次推送到 &lt;code&gt;main&lt;/code&gt; 分支时触发。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;安装 Zola&lt;&#x2F;strong&gt;：&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;strong&gt;安装 Zola&lt;/strong&gt;：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;使用 Rust 的包管理工具 &lt;code&gt;cargo&lt;&#x2F;code&gt; 安装 Zola。&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;&#x2F;li&gt;
+&lt;li&gt;使用 Rust 的包管理工具 &lt;code&gt;cargo&lt;/code&gt; 安装 Zola。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;构建站点&lt;&#x2F;strong&gt;：&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;strong&gt;构建站点&lt;/strong&gt;：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;运行 &lt;code&gt;zola build&lt;&#x2F;code&gt; 命令生成 &lt;code&gt;public&lt;&#x2F;code&gt; 文件夹中的静态文件。&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;&#x2F;li&gt;
+&lt;li&gt;运行 &lt;code&gt;zola build&lt;/code&gt; 命令生成 &lt;code&gt;public&lt;/code&gt; 文件夹中的静态文件。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;部署&lt;&#x2F;strong&gt;：&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;strong&gt;部署&lt;/strong&gt;：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;使用 &lt;code&gt;peaceiris&#x2F;actions-gh-pages&lt;&#x2F;code&gt; Action 将 &lt;code&gt;public&lt;&#x2F;code&gt; 文件夹的内容部署到 &lt;code&gt;polly2014.github.io&lt;&#x2F;code&gt; 仓库。&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;h3 id=&quot;di-san-bu-ce-shi-workflow&quot;&gt;第三步：测试 Workflow&lt;&#x2F;h3&gt;
-&lt;p&gt;提交 Workflow 文件后，对博客进行更改并推送到 &lt;code&gt;main&lt;&#x2F;code&gt; 分支。GitHub Actions 将自动：&lt;&#x2F;p&gt;
+&lt;li&gt;使用 &lt;code&gt;peaceiris/actions-gh-pages&lt;/code&gt; Action 将 &lt;code&gt;public&lt;/code&gt; 文件夹的内容部署到 &lt;code&gt;polly2014.github.io&lt;/code&gt; 仓库。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3 id=&quot;di-san-bu-ce-shi-workflow&quot;&gt;第三步：测试 Workflow&lt;/h3&gt;
+&lt;p&gt;提交 Workflow 文件后，对博客进行更改并推送到 &lt;code&gt;main&lt;/code&gt; 分支。GitHub Actions 将自动：&lt;/p&gt;
 &lt;ol&gt;
-&lt;li&gt;检出源代码。&lt;&#x2F;li&gt;
-&lt;li&gt;安装 Zola。&lt;&#x2F;li&gt;
-&lt;li&gt;构建站点。&lt;&#x2F;li&gt;
-&lt;li&gt;将生成的文件部署到 &lt;code&gt;polly2014.github.io&lt;&#x2F;code&gt; 仓库。&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;p&gt;可以在仓库的 &lt;strong&gt;Actions&lt;&#x2F;strong&gt; 标签中监控 Workflow 的进度。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;xin-gong-zuo-liu-cheng-de-you-shi&quot;&gt;新工作流程的优势&lt;&#x2F;h2&gt;
+&lt;li&gt;检出源代码。&lt;/li&gt;
+&lt;li&gt;安装 Zola。&lt;/li&gt;
+&lt;li&gt;构建站点。&lt;/li&gt;
+&lt;li&gt;将生成的文件部署到 &lt;code&gt;polly2014.github.io&lt;/code&gt; 仓库。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;可以在仓库的 &lt;strong&gt;Actions&lt;/strong&gt; 标签中监控 Workflow 的进度。&lt;/p&gt;
+&lt;h2 id=&quot;xin-gong-zuo-liu-cheng-de-you-shi&quot;&gt;新工作流程的优势&lt;/h2&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;自动化&lt;&#x2F;strong&gt;：无需手动构建和复制文件。&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;一致性&lt;&#x2F;strong&gt;：确保每次部署过程都相同。&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;高效性&lt;&#x2F;strong&gt;：节省时间并减少错误风险。&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;h2 id=&quot;jie-lun&quot;&gt;结论&lt;&#x2F;h2&gt;
-&lt;p&gt;通过将GitHub Actions集成到Zola博客工作流程中，可以实现完全自动化的构建和部署管道。这不仅简化了工作流程，还让你能够专注于真正重要的事情——创作优质内容。&lt;&#x2F;p&gt;
-&lt;p&gt;如果还没有尝试过 GitHub Actions，现在正是探索其功能并将您的 Zola 博客提升到新水平的最佳时机！&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;strong&gt;自动化&lt;/strong&gt;：无需手动构建和复制文件。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;一致性&lt;/strong&gt;：确保每次部署过程都相同。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;高效性&lt;/strong&gt;：节省时间并减少错误风险。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;jie-lun&quot;&gt;结论&lt;/h2&gt;
+&lt;p&gt;通过将GitHub Actions集成到Zola博客工作流程中，可以实现完全自动化的构建和部署管道。这不仅简化了工作流程，还让你能够专注于真正重要的事情——创作优质内容。&lt;/p&gt;
+&lt;p&gt;如果还没有尝试过 GitHub Actions，现在正是探索其功能并将您的 Zola 博客提升到新水平的最佳时机！&lt;/p&gt;
 </content>
         
     </entry>

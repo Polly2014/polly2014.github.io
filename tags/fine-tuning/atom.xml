@@ -13,18 +13,14 @@
         <updated>2026-02-25T00:00:00+00:00</updated>
         
         <author>
-          <name>
-            
-              Unknown
-            
-          </name>
+          <name>Unknown</name>
         </author>
         
         <link rel="alternate" type="text/html" href="https://baoli.wang/vton-lora-training-on-qwen-image-edit/"/>
         <id>https://baoli.wang/vton-lora-training-on-qwen-image-edit/</id>
         
         <content type="html" xml:base="https://baoli.wang/vton-lora-training-on-qwen-image-edit/">&lt;style&gt;
-&#x2F;* ── 代码块 ── *&#x2F;
+/* ── 代码块 ── */
 .blog-post .content pre {
     background: #1e1e2e;
     color: #cdd6f4;
@@ -46,16 +42,16 @@
     border: none;
     box-shadow: none;
 }
-&#x2F;* ── 行内代码 ── *&#x2F;
+/* ── 行内代码 ── */
 .blog-post .content code {
     background: #e6e6e6;
     color: #c7254e;
     padding: 0.15em 0.45em;
     border-radius: 4px;
     font-size: 0.88em;
-    font-family: &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, &#x27;Courier New&#x27;, monospace;
+    font-family: &#39;SFMono-Regular&#39;, Consolas, &#39;Liberation Mono&#39;, Menlo, &#39;Courier New&#39;, monospace;
 }
-&#x2F;* ── 表格 ── *&#x2F;
+/* ── 表格 ── */
 .blog-post .content table {
     width: 100%;
     border-collapse: collapse;
@@ -79,7 +75,7 @@
 }
 .blog-post .content tbody tr:nth-child(even) { background: #f8f9fa; }
 .blog-post .content tbody tr:hover { background: #e8f4fc; transition: background 0.15s; }
-&#x2F;* ── 引用块 ── *&#x2F;
+/* ── 引用块 ── */
 .blog-post .content blockquote {
     border-left: 4px solid #3d92c9;
     background: #f0f7fc;
@@ -89,7 +85,7 @@
     color: #444;
 }
 .blog-post .content blockquote p { margin: 0.3em 0; }
-&#x2F;* ── 标题 ── *&#x2F;
+/* ── 标题 ── */
 .blog-post .content h2 {
     margin-top: 2.2em;
     padding-bottom: 0.35em;
@@ -97,14 +93,14 @@
     color: #2c3e50;
 }
 .blog-post .content h3 { margin-top: 1.6em; color: #34495e; }
-&#x2F;* ── 分割线 ── *&#x2F;
+/* ── 分割线 ── */
 .blog-post .content hr {
     border: none;
     height: 1px;
     background: linear-gradient(to right, transparent, #ccc, transparent);
     margin: 2.5em 0;
 }
-&#x2F;* ── 链接 ── *&#x2F;
+/* ── 链接 ── */
 .blog-post .content a {
     color: #3d92c9;
     text-decoration: none;
@@ -112,817 +108,771 @@
     transition: border-color 0.2s;
 }
 .blog-post .content a:hover { border-bottom-color: #3d92c9; }
-&#x2F;* ── 列表 ── *&#x2F;
+/* ── 列表 ── */
 .blog-post .content ul, .blog-post .content ol { padding-left: 1.5em; margin: 0.8em 0; }
 .blog-post .content li { margin: 0.3em 0; line-height: 1.75; }
-&#x2F;* ── 加粗 ── *&#x2F;
+/* ── 加粗 ── */
 .blog-post .content strong { color: #2c3e50; }
-&#x2F;* ── 移动端优化 ── *&#x2F;
+/* ── 移动端优化 ── */
 @media (max-width: 768px) {
     .blog-post .content pre { padding: 0.8em 1em; font-size: 0.82em; }
     .blog-post .content table { font-size: 0.85em; display: block; overflow-x: auto; }
     .blog-post .content th, .blog-post .content td { padding: 0.5em 0.6em; }
 }
-&lt;&#x2F;style&gt;
-&lt;p&gt;最近在做虚拟试衣（Virtual Try-On）项目迁移时，做了一个重要决策：&lt;strong&gt;底座从 FLUX-dev.1 切到 Qwen-Image-Edit&lt;&#x2F;strong&gt;。原因很简单——FLUX-dev.1 是非商用协议，论文能发但产品上不了线。而 Qwen-Image-Edit 全系列都是 Apache-2.0，一条路走到底：学术产出和商业交付可以共振。&lt;&#x2F;p&gt;
-&lt;p&gt;于是我花了两周时间研究怎么在 Qwen-Image-Edit 上训练 VTON LoRA。踩了不少坑，也参考了社区里已经跑通的案例。这篇文章把整个规划过程系统地记录下来，作为后续实际动手的路线图。&lt;&#x2F;p&gt;
+&lt;/style&gt;
+&lt;p&gt;最近在做虚拟试衣（Virtual Try-On）项目迁移时，做了一个重要决策：&lt;strong&gt;底座从 FLUX-dev.1 切到 Qwen-Image-Edit&lt;/strong&gt;。原因很简单——FLUX-dev.1 是非商用协议，论文能发但产品上不了线。而 Qwen-Image-Edit 全系列都是 Apache-2.0，一条路走到底：学术产出和商业交付可以共振。&lt;/p&gt;
+&lt;p&gt;于是我花了两周时间研究怎么在 Qwen-Image-Edit 上训练 VTON LoRA。踩了不少坑，也参考了社区里已经跑通的案例。这篇文章把整个规划过程系统地记录下来，作为后续实际动手的路线图。&lt;/p&gt;
 &lt;blockquote&gt;
-&lt;p&gt;💡 如果你还不了解 Qwen-Image-Edit 是什么，建议先读我的另一篇文章：&lt;a href=&quot;&#x2F;qwen-image-edit-complete-guide-for-beginners&quot;&gt;Qwen-Image-Edit 完全指南&lt;&#x2F;a&gt;。如果你对传统 VTON 架构感兴趣，可以看 &lt;a href=&quot;&#x2F;jco-mvton-complete-guide-for-beginners&quot;&gt;JCo-MVTON 完全指南&lt;&#x2F;a&gt;。&lt;&#x2F;p&gt;
-&lt;&#x2F;blockquote&gt;
-&lt;hr &#x2F;&gt;
-&lt;h2 id=&quot;mu-lu&quot;&gt;目录&lt;&#x2F;h2&gt;
+&lt;p&gt;💡 如果你还不了解 Qwen-Image-Edit 是什么，建议先读我的另一篇文章：&lt;a href=&quot;/qwen-image-edit-complete-guide-for-beginners&quot;&gt;Qwen-Image-Edit 完全指南&lt;/a&gt;。如果你对传统 VTON 架构感兴趣，可以看 &lt;a href=&quot;/jco-mvton-complete-guide-for-beginners&quot;&gt;JCo-MVTON 完全指南&lt;/a&gt;。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;mu-lu&quot;&gt;目录&lt;/h2&gt;
 &lt;ol&gt;
-&lt;li&gt;&lt;a href=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;vton-lora-training-on-qwen-image-edit&#x2F;#%E4%B8%BA%E4%BB%80%E4%B9%88%E9%80%89-qwen-image-edit-%E5%81%9A-vton&quot;&gt;为什么选 Qwen-Image-Edit 做 VTON？&lt;&#x2F;a&gt;&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;a href=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;vton-lora-training-on-qwen-image-edit&#x2F;#%E6%8A%80%E6%9C%AF%E9%80%89%E5%9E%8B2511-vs-20-vs-%E5%85%B6%E4%BB%96&quot;&gt;技术选型：2511 vs 2.0 vs 其他&lt;&#x2F;a&gt;&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;a href=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;vton-lora-training-on-qwen-image-edit&#x2F;#%E6%95%B4%E4%BD%93%E6%9E%B6%E6%9E%84%E4%B8%A4%E9%98%B6%E6%AE%B5-pipeline&quot;&gt;整体架构：两阶段 Pipeline&lt;&#x2F;a&gt;&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;a href=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;vton-lora-training-on-qwen-image-edit&#x2F;#%E6%95%B0%E6%8D%AE%E9%9B%86%E5%87%86%E5%A4%87%E6%9C%80%E5%85%B3%E9%94%AE%E7%9A%84%E4%B8%80%E6%AD%A5&quot;&gt;数据集准备（最关键的一步）&lt;&#x2F;a&gt;&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;a href=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;vton-lora-training-on-qwen-image-edit&#x2F;#%E8%AE%AD%E7%BB%83%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA&quot;&gt;训练环境搭建&lt;&#x2F;a&gt;&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;a href=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;vton-lora-training-on-qwen-image-edit&#x2F;#lora-%E8%AE%AD%E7%BB%83%E5%AE%9E%E6%88%98&quot;&gt;LoRA 训练实战&lt;&#x2F;a&gt;&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;a href=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;vton-lora-training-on-qwen-image-edit&#x2F;#%E6%8E%A8%E7%90%86%E4%B8%8E%E9%83%A8%E7%BD%B2&quot;&gt;推理与部署&lt;&#x2F;a&gt;&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;a href=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;vton-lora-training-on-qwen-image-edit&#x2F;#%E8%AF%84%E4%BC%B0%E4%B8%8E%E4%BC%98%E5%8C%96%E7%AD%96%E7%95%A5&quot;&gt;评估与优化策略&lt;&#x2F;a&gt;&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;a href=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;vton-lora-training-on-qwen-image-edit&#x2F;#%E5%B7%B2%E9%AA%8C%E8%AF%81%E7%9A%84%E5%8F%82%E8%80%83%E6%A1%88%E4%BE%8B&quot;&gt;已验证的参考案例&lt;&#x2F;a&gt;&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;a href=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;vton-lora-training-on-qwen-image-edit&#x2F;#%E5%AE%8C%E6%95%B4-roadmap-%E4%B8%8E-checklist&quot;&gt;完整 Roadmap 与 Checklist&lt;&#x2F;a&gt;&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;hr &#x2F;&gt;
-&lt;h2 id=&quot;为什么选-qwen-image-edit-做-vton&quot;&gt;为什么选 Qwen-Image-Edit 做 VTON？&lt;&#x2F;h2&gt;
-&lt;p&gt;先说结论——传统 VTON 方案（IDM-VTON、CatVTON 等）和基于 Qwen-Image-Edit 的 LoRA 方案，解决问题的思路完全不同：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;┌────────────────────────────────────────────────────────────────┐
-&lt;&#x2F;span&gt;&lt;span&gt;│             传统 VTON vs LoRA-based VTON                        │
-&lt;&#x2F;span&gt;&lt;span&gt;├────────────────────────────────────────────────────────────────┤
-&lt;&#x2F;span&gt;&lt;span&gt;│                                                                 │
-&lt;&#x2F;span&gt;&lt;span&gt;│  传统方案 (IDM-VTON &#x2F; CatVTON &#x2F; JCo-MVTON):                    │
-&lt;&#x2F;span&gt;&lt;span&gt;│  ┌──────────┐   ┌─────────────┐   ┌──────────┐   ┌─────────┐  │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │ 衣服图片 │ → │ 几何变形模块 │ → │ 语义分割  │ → │ 合成输出 │  │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │ 人体图片 │ → │ (TPS&#x2F;Flow)  │ → │ (Parsing) │ → │         │  │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │ 姿态估计 │ → │             │ → │           │ → │         │  │
-&lt;&#x2F;span&gt;&lt;span&gt;│  └──────────┘   └─────────────┘   └──────────┘   └─────────┘  │
-&lt;&#x2F;span&gt;&lt;span&gt;│  特点：需要完整 pipeline，每步单独训练，结构复杂                   │
-&lt;&#x2F;span&gt;&lt;span&gt;│                                                                 │
-&lt;&#x2F;span&gt;&lt;span&gt;│  LoRA 方案 (Qwen-Image-Edit + LoRA):                           │
-&lt;&#x2F;span&gt;&lt;span&gt;│  ┌──────────┐   ┌─────────────────────────────┐   ┌─────────┐  │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │ 衣服图片 │ → │                              │ → │ 合成输出 │  │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │ 人体图片 │ → │   预训练 Edit 模型 + LoRA    │ → │         │  │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │ 文字指令 │ → │   (端到端，一步到位)         │ → │         │  │
-&lt;&#x2F;span&gt;&lt;span&gt;│  └──────────┘   └─────────────────────────────┘   └─────────┘  │
-&lt;&#x2F;span&gt;&lt;span&gt;│  特点：利用基座模型的强大理解力，用 LoRA 教它&amp;quot;换装&amp;quot;这个技能       │
-&lt;&#x2F;span&gt;&lt;span&gt;│                                                                 │
-&lt;&#x2F;span&gt;&lt;span&gt;└────────────────────────────────────────────────────────────────┘
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;qwen-image-edit-zuo-vton-de-wu-da-you-shi&quot;&gt;Qwen-Image-Edit 做 VTON 的五大优势&lt;&#x2F;h3&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;优势&lt;&#x2F;th&gt;&lt;th&gt;说明&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;🧠 &lt;strong&gt;语义理解力强&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;20B 参数 + Qwen2.5-VL 编码器，天然理解&amp;quot;把这件衣服穿到这个人身上&amp;quot;的指令&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;🖼️ &lt;strong&gt;多图输入&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;2509&#x2F;2511 版本支持 1-3 张控制图，完美匹配 VTON 需要的&amp;quot;人+衣服&amp;quot;双图输入&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;📝 &lt;strong&gt;指令驱动&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;不需要硬编码 pipeline，用自然语言描述换装意图即可&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;⚖️ &lt;strong&gt;Apache-2.0&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;全系列开源商用，产品化无许可障碍&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;🔌 &lt;strong&gt;生态完善&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;Diffusers&#x2F;ComfyUI&#x2F;Musubi Tuner 全链路支持&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;h3 id=&quot;he-jco-mvton-de-he-xin-qu-bie&quot;&gt;和 JCo-MVTON 的核心区别&lt;&#x2F;h3&gt;
-&lt;p&gt;我之前用 JCo-MVTON（基于 FLUX）做过 VTON 研究，两者的根本差异在于：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;JCo-MVTON 的思路：
-&lt;&#x2F;span&gt;&lt;span&gt;  &amp;quot;我专门设计一个试衣架构，里面有 Reference-Net、Garment Encoder、
-&lt;&#x2F;span&gt;&lt;span&gt;   DensePose 条件等，专门解决试衣问题&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;  → 专家系统，试衣效果好但只能做试衣
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;Qwen-Image-Edit + LoRA 的思路：
-&lt;&#x2F;span&gt;&lt;span&gt;  &amp;quot;我有一个超强的通用编辑模型，我用 20 张数据教它学会试衣这个技能&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;  → 通才 + 技能包，灵活但需要精心调教
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+&lt;li&gt;&lt;a href=&quot;https://baoli.wang/vton-lora-training-on-qwen-image-edit/#%E4%B8%BA%E4%BB%80%E4%B9%88%E9%80%89-qwen-image-edit-%E5%81%9A-vton&quot;&gt;为什么选 Qwen-Image-Edit 做 VTON？&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://baoli.wang/vton-lora-training-on-qwen-image-edit/#%E6%8A%80%E6%9C%AF%E9%80%89%E5%9E%8B2511-vs-20-vs-%E5%85%B6%E4%BB%96&quot;&gt;技术选型：2511 vs 2.0 vs 其他&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://baoli.wang/vton-lora-training-on-qwen-image-edit/#%E6%95%B4%E4%BD%93%E6%9E%B6%E6%9E%84%E4%B8%A4%E9%98%B6%E6%AE%B5-pipeline&quot;&gt;整体架构：两阶段 Pipeline&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://baoli.wang/vton-lora-training-on-qwen-image-edit/#%E6%95%B0%E6%8D%AE%E9%9B%86%E5%87%86%E5%A4%87%E6%9C%80%E5%85%B3%E9%94%AE%E7%9A%84%E4%B8%80%E6%AD%A5&quot;&gt;数据集准备（最关键的一步）&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://baoli.wang/vton-lora-training-on-qwen-image-edit/#%E8%AE%AD%E7%BB%83%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA&quot;&gt;训练环境搭建&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://baoli.wang/vton-lora-training-on-qwen-image-edit/#lora-%E8%AE%AD%E7%BB%83%E5%AE%9E%E6%88%98&quot;&gt;LoRA 训练实战&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://baoli.wang/vton-lora-training-on-qwen-image-edit/#%E6%8E%A8%E7%90%86%E4%B8%8E%E9%83%A8%E7%BD%B2&quot;&gt;推理与部署&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://baoli.wang/vton-lora-training-on-qwen-image-edit/#%E8%AF%84%E4%BC%B0%E4%B8%8E%E4%BC%98%E5%8C%96%E7%AD%96%E7%95%A5&quot;&gt;评估与优化策略&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://baoli.wang/vton-lora-training-on-qwen-image-edit/#%E5%B7%B2%E9%AA%8C%E8%AF%81%E7%9A%84%E5%8F%82%E8%80%83%E6%A1%88%E4%BE%8B&quot;&gt;已验证的参考案例&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://baoli.wang/vton-lora-training-on-qwen-image-edit/#%E5%AE%8C%E6%95%B4-roadmap-%E4%B8%8E-checklist&quot;&gt;完整 Roadmap 与 Checklist&lt;/a&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;为什么选-qwen-image-edit-做-vton&quot;&gt;为什么选 Qwen-Image-Edit 做 VTON？&lt;/h2&gt;
+&lt;p&gt;先说结论——传统 VTON 方案（IDM-VTON、CatVTON 等）和基于 Qwen-Image-Edit 的 LoRA 方案，解决问题的思路完全不同：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;┌────────────────────────────────────────────────────────────────┐&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│             传统 VTON vs LoRA-based VTON                        │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├────────────────────────────────────────────────────────────────┤&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                                                                 │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  传统方案 (IDM-VTON / CatVTON / JCo-MVTON):                    │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  ┌──────────┐   ┌─────────────┐   ┌──────────┐   ┌─────────┐  │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │ 衣服图片 │ → │ 几何变形模块 │ → │ 语义分割  │ → │ 合成输出 │  │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │ 人体图片 │ → │ (TPS/Flow)  │ → │ (Parsing) │ → │         │  │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │ 姿态估计 │ → │             │ → │           │ → │         │  │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  └──────────┘   └─────────────┘   └──────────┘   └─────────┘  │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  特点：需要完整 pipeline，每步单独训练，结构复杂                   │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                                                                 │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  LoRA 方案 (Qwen-Image-Edit + LoRA):                           │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  ┌──────────┐   ┌─────────────────────────────┐   ┌─────────┐  │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │ 衣服图片 │ → │                              │ → │ 合成输出 │  │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │ 人体图片 │ → │   预训练 Edit 模型 + LoRA    │ → │         │  │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │ 文字指令 │ → │   (端到端，一步到位)         │ → │         │  │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  └──────────┘   └─────────────────────────────┘   └─────────┘  │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  特点：利用基座模型的强大理解力，用 LoRA 教它&amp;quot;换装&amp;quot;这个技能       │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                                                                 │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└────────────────────────────────────────────────────────────────┘&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;qwen-image-edit-zuo-vton-de-wu-da-you-shi&quot;&gt;Qwen-Image-Edit 做 VTON 的五大优势&lt;/h3&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;优势&lt;/th&gt;&lt;th&gt;说明&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;🧠 &lt;strong&gt;语义理解力强&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;20B 参数 + Qwen2.5-VL 编码器，天然理解&quot;把这件衣服穿到这个人身上&quot;的指令&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;🖼️ &lt;strong&gt;多图输入&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;2509/2511 版本支持 1-3 张控制图，完美匹配 VTON 需要的&quot;人+衣服&quot;双图输入&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;📝 &lt;strong&gt;指令驱动&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;不需要硬编码 pipeline，用自然语言描述换装意图即可&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;⚖️ &lt;strong&gt;Apache-2.0&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;全系列开源商用，产品化无许可障碍&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;🔌 &lt;strong&gt;生态完善&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;Diffusers/ComfyUI/Musubi Tuner 全链路支持&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;h3 id=&quot;he-jco-mvton-de-he-xin-qu-bie&quot;&gt;和 JCo-MVTON 的核心区别&lt;/h3&gt;
+&lt;p&gt;我之前用 JCo-MVTON（基于 FLUX）做过 VTON 研究，两者的根本差异在于：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;JCo-MVTON 的思路：&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  &amp;quot;我专门设计一个试衣架构，里面有 Reference-Net、Garment Encoder、&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;   DensePose 条件等，专门解决试衣问题&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  → 专家系统，试衣效果好但只能做试衣&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Qwen-Image-Edit + LoRA 的思路：&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  &amp;quot;我有一个超强的通用编辑模型，我用 20 张数据教它学会试衣这个技能&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  → 通才 + 技能包，灵活但需要精心调教&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
 &lt;blockquote&gt;
-&lt;p&gt;&lt;strong&gt;我的判断&lt;&#x2F;strong&gt;：对于商业项目，LoRA 方案的&lt;strong&gt;可维护性&lt;&#x2F;strong&gt;远高于专用架构。模型升级时只需重训 LoRA，不需要重写整个 pipeline。而且 Qwen-Image-Edit 在持续更新，底座能力的提升是&amp;quot;免费&amp;quot;的。&lt;&#x2F;p&gt;
-&lt;&#x2F;blockquote&gt;
-&lt;hr &#x2F;&gt;
-&lt;h2 id=&quot;技术选型2511-vs-20-vs-其他&quot;&gt;技术选型：2511 vs 2.0 vs 其他&lt;&#x2F;h2&gt;
-&lt;p&gt;截至 2026 年 2 月，Qwen-Image 家族可用于 VTON LoRA 训练的版本有：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;┌────────────────────────────────────────────────────────────────┐
-&lt;&#x2F;span&gt;&lt;span&gt;│                Qwen-Image 家族版本对比 (VTON 视角)              │
-&lt;&#x2F;span&gt;&lt;span&gt;├────────────┬────────┬──────────┬────────────┬─────────────────┤
-&lt;&#x2F;span&gt;&lt;span&gt;│ 版本        │ 参数量 │ 多图输入  │ LoRA 工具链 │ VTON 适合度     │
-&lt;&#x2F;span&gt;&lt;span&gt;├────────────┼────────┼──────────┼────────────┼─────────────────┤
-&lt;&#x2F;span&gt;&lt;span&gt;│ Edit       │ 20B    │ ❌ 单图   │ ✅ 完善     │ ⭐⭐ 受限        │
-&lt;&#x2F;span&gt;&lt;span&gt;│ Edit-2509  │ 20B    │ ✅ 1-3 图 │ ✅ 完善     │ ⭐⭐⭐⭐ 推荐     │
-&lt;&#x2F;span&gt;&lt;span&gt;│ Edit-2511  │ 20B    │ ✅ 1-3 图 │ ✅ 完善     │ ⭐⭐⭐⭐⭐ 首选   │
-&lt;&#x2F;span&gt;&lt;span&gt;│ Layered    │ 20B    │ ✅ 分层   │ ✅ 完善     │ ⭐⭐⭐ 可选      │
-&lt;&#x2F;span&gt;&lt;span&gt;│ 2.0 (7B)   │ 7B     │ ✅ 统一   │ ⚠️ 发展中   │ ⭐⭐⭐ 潜力大    │
-&lt;&#x2F;span&gt;&lt;span&gt;└────────────┴────────┴──────────┴────────────┴─────────────────┘
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;wo-de-xuan-ze-edit-2511&quot;&gt;我的选择：Edit-2511&lt;&#x2F;h3&gt;
-&lt;p&gt;理由如下：&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;strong&gt;我的判断&lt;/strong&gt;：对于商业项目，LoRA 方案的&lt;strong&gt;可维护性&lt;/strong&gt;远高于专用架构。模型升级时只需重训 LoRA，不需要重写整个 pipeline。而且 Qwen-Image-Edit 在持续更新，底座能力的提升是&quot;免费&quot;的。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;技术选型2511-vs-20-vs-其他&quot;&gt;技术选型：2511 vs 2.0 vs 其他&lt;/h2&gt;
+&lt;p&gt;截至 2026 年 2 月，Qwen-Image 家族可用于 VTON LoRA 训练的版本有：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;┌────────────────────────────────────────────────────────────────┐&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                Qwen-Image 家族版本对比 (VTON 视角)              │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├────────────┬────────┬──────────┬────────────┬─────────────────┤&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ 版本        │ 参数量 │ 多图输入  │ LoRA 工具链 │ VTON 适合度     │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├────────────┼────────┼──────────┼────────────┼─────────────────┤&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ Edit       │ 20B    │ ❌ 单图   │ ✅ 完善     │ ⭐⭐ 受限        │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ Edit-2509  │ 20B    │ ✅ 1-3 图 │ ✅ 完善     │ ⭐⭐⭐⭐ 推荐     │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ Edit-2511  │ 20B    │ ✅ 1-3 图 │ ✅ 完善     │ ⭐⭐⭐⭐⭐ 首选   │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ Layered    │ 20B    │ ✅ 分层   │ ✅ 完善     │ ⭐⭐⭐ 可选      │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ 2.0 (7B)   │ 7B     │ ✅ 统一   │ ⚠️ 发展中   │ ⭐⭐⭐ 潜力大    │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└────────────┴────────┴──────────┴────────────┴─────────────────┘&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;wo-de-xuan-ze-edit-2511&quot;&gt;我的选择：Edit-2511&lt;/h3&gt;
+&lt;p&gt;理由如下：&lt;/p&gt;
 &lt;ol&gt;
-&lt;li&gt;&lt;strong&gt;多图输入是刚需&lt;&#x2F;strong&gt;：VTON 至少需要两张输入图（人 + 衣服），Edit 原版只支持单图，必须放弃&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;2511 比 2509 质量更好&lt;&#x2F;strong&gt;：一致性更强、伪影更少，这对试衣效果至关重要&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;工具链最成熟&lt;&#x2F;strong&gt;：Musubi Tuner 和 AI-Toolkit 都有 &lt;code&gt;edit-2511&lt;&#x2F;code&gt; 的专属支持&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;2.0 虽然参数少但工具链尚未稳定&lt;&#x2F;strong&gt;：Qwen-Image 2.0 只有 7B 参数，效率诱人，但截至 2026 年初 LoRA 训练支持仍在完善中&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
+&lt;li&gt;&lt;strong&gt;多图输入是刚需&lt;/strong&gt;：VTON 至少需要两张输入图（人 + 衣服），Edit 原版只支持单图，必须放弃&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;2511 比 2509 质量更好&lt;/strong&gt;：一致性更强、伪影更少，这对试衣效果至关重要&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;工具链最成熟&lt;/strong&gt;：Musubi Tuner 和 AI-Toolkit 都有 &lt;code&gt;edit-2511&lt;/code&gt; 的专属支持&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;2.0 虽然参数少但工具链尚未稳定&lt;/strong&gt;：Qwen-Image 2.0 只有 7B 参数，效率诱人，但截至 2026 年初 LoRA 训练支持仍在完善中&lt;/li&gt;
+&lt;/ol&gt;
 &lt;blockquote&gt;
-&lt;p&gt;⚠️ &lt;strong&gt;关于 Qwen-Image 2.0&lt;&#x2F;strong&gt;：7B 参数 + Qwen3-VL 编码器 + 原生 2K 分辨率，理论上是更好的底座。但 Musubi Tuner 对 2.0 的 &lt;code&gt;model_version&lt;&#x2F;code&gt; 支持还在 PR 阶段（截至本文撰写时）。等工具链稳定后，2.0 很可能成为更优选择——参数少意味着训练更快、推理更便宜。&lt;&#x2F;p&gt;
-&lt;&#x2F;blockquote&gt;
-&lt;hr &#x2F;&gt;
-&lt;h2 id=&quot;整体架构两阶段-pipeline&quot;&gt;整体架构：两阶段 Pipeline&lt;&#x2F;h2&gt;
-&lt;p&gt;这是整个 VTON 系统的核心设计决策。参考 DigitalOcean 技术布道师 James Skelton 已验证的方案，我采用&lt;strong&gt;两阶段 Pipeline&lt;&#x2F;strong&gt;：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;┌──────────────────────────────────────────────────────────────────────┐
-&lt;&#x2F;span&gt;&lt;span&gt;│                   VTON 两阶段 Pipeline 架构                          │
-&lt;&#x2F;span&gt;&lt;span&gt;│                                                                      │
-&lt;&#x2F;span&gt;&lt;span&gt;│  ┌─────────────────────────────────────────────────────────────────┐ │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │                     第一阶段：衣服提取                            │ │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │                                                                  │ │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │  输入                      LoRA #1                    输出       │ │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │  ┌───────────┐   ┌─────────────────────────┐   ┌────────────┐  │ │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │  │           │   │                          │   │            │  │ │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │  │ 👩 穿着   │──▶│  Qwen-Image-Edit-2511   │──▶│  👔 衣服   │  │ │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │  │    衣服的  │   │  + Extract LoRA         │   │  白底纯净  │  │ │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │  │    模特   │   │                          │   │  平铺图    │  │ │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │  │           │   │  Prompt: &amp;quot;移除人体，     │   │            │  │ │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │  └───────────┘   │  只留衣服在白色背景上&amp;quot;   │   └────────────┘  │ │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │                   └─────────────────────────┘                    │ │
-&lt;&#x2F;span&gt;&lt;span&gt;│  └─────────────────────────────────────────────────────────────────┘ │
-&lt;&#x2F;span&gt;&lt;span&gt;│                              │                                       │
-&lt;&#x2F;span&gt;&lt;span&gt;│                              ▼                                       │
-&lt;&#x2F;span&gt;&lt;span&gt;│  ┌─────────────────────────────────────────────────────────────────┐ │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │                     第二阶段：虚拟试穿                            │ │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │                                                                  │ │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │  输入 (双图)                LoRA #2                    输出      │ │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │  ┌───────────┐   ┌─────────────────────────┐   ┌────────────┐  │ │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │  │ 🧍 目标   │   │                          │   │            │  │ │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │  │    人物   │──▶│  Qwen-Image-Edit-2511   │──▶│ 🧍‍♀️ 目标   │  │ │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │  │           │   │  + TryOn LoRA            │   │   穿上了   │  │ │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │  │ 👔 衣服   │──▶│                          │──▶│   新衣服   │  │ │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │  │    平铺图 │   │  Prompt: &amp;quot;把这件衣服     │   │            │  │ │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │  └───────────┘   │  穿到这个人身上&amp;quot;         │   └────────────┘  │ │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │                   └─────────────────────────┘                    │ │
-&lt;&#x2F;span&gt;&lt;span&gt;│  └─────────────────────────────────────────────────────────────────┘ │
-&lt;&#x2F;span&gt;&lt;span&gt;└──────────────────────────────────────────────────────────────────────┘
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;wei-shen-me-shi-liang-jie-duan-er-bu-shi-yi-jie-duan&quot;&gt;为什么是两阶段而不是一阶段？&lt;&#x2F;h3&gt;
-&lt;p&gt;你可能会问：为什么不直接训一个 LoRA 完成&amp;quot;模特 A 的衣服 → 穿到模特 B 身上&amp;quot;？&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;一阶段方案的问题：
-&lt;&#x2F;span&gt;&lt;span&gt;  输入：模特A（穿着衣服A）+ 模特B
-&lt;&#x2F;span&gt;&lt;span&gt;  期望：模特B 穿着衣服A
-&lt;&#x2F;span&gt;&lt;span&gt;  
-&lt;&#x2F;span&gt;&lt;span&gt;  问题：模型需要同时理解 —
-&lt;&#x2F;span&gt;&lt;span&gt;  1. 从模特A身上&amp;quot;脱下&amp;quot;衣服（分离人体和衣物）
-&lt;&#x2F;span&gt;&lt;span&gt;  2. 理解衣服的版型、颜色、细节
-&lt;&#x2F;span&gt;&lt;span&gt;  3. 将衣服&amp;quot;变形&amp;quot;适配模特B的体型
-&lt;&#x2F;span&gt;&lt;span&gt;  4. 保持模特B的身份特征不变
-&lt;&#x2F;span&gt;&lt;span&gt;  
-&lt;&#x2F;span&gt;&lt;span&gt;  → 一个 LoRA 承载太多任务，效果不稳定
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;两阶段方案的好处：
-&lt;&#x2F;span&gt;&lt;span&gt;  Stage 1：只负责&amp;quot;脱衣服&amp;quot;（降低复杂度，任务单一）
-&lt;&#x2F;span&gt;&lt;span&gt;  Stage 2：只负责&amp;quot;穿衣服&amp;quot;（输入已经是干净的衣服图）
-&lt;&#x2F;span&gt;&lt;span&gt;  
-&lt;&#x2F;span&gt;&lt;span&gt;  → 每个 LoRA 只做一件事，效果更好，也更容易调试
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;guan-jian-she-ji-jue-ce&quot;&gt;关键设计决策&lt;&#x2F;h3&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;决策点&lt;&#x2F;th&gt;&lt;th&gt;选择&lt;&#x2F;th&gt;&lt;th&gt;原因&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;Pipeline 阶段数&lt;&#x2F;td&gt;&lt;td&gt;2 阶段&lt;&#x2F;td&gt;&lt;td&gt;单任务 LoRA 更稳定&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;基座模型&lt;&#x2F;td&gt;&lt;td&gt;Edit-2511&lt;&#x2F;td&gt;&lt;td&gt;一致性最强，多图输入&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;LoRA 训练器&lt;&#x2F;td&gt;&lt;td&gt;Musubi Tuner（主）+ AI-Toolkit（备）&lt;&#x2F;td&gt;&lt;td&gt;社区验证最多&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;衣服提取方式&lt;&#x2F;td&gt;&lt;td&gt;LoRA 而非传统分割&lt;&#x2F;td&gt;&lt;td&gt;端到端，不依赖额外模型&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;推理框架&lt;&#x2F;td&gt;&lt;td&gt;Diffusers&lt;&#x2F;td&gt;&lt;td&gt;官方支持，&lt;code&gt;load_lora_weights()&lt;&#x2F;code&gt; 切换方便&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;hr &#x2F;&gt;
-&lt;h2 id=&quot;数据集准备最关键的一步&quot;&gt;数据集准备（最关键的一步）&lt;&#x2F;h2&gt;
+&lt;p&gt;⚠️ &lt;strong&gt;关于 Qwen-Image 2.0&lt;/strong&gt;：7B 参数 + Qwen3-VL 编码器 + 原生 2K 分辨率，理论上是更好的底座。但 Musubi Tuner 对 2.0 的 &lt;code&gt;model_version&lt;/code&gt; 支持还在 PR 阶段（截至本文撰写时）。等工具链稳定后，2.0 很可能成为更优选择——参数少意味着训练更快、推理更便宜。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;整体架构两阶段-pipeline&quot;&gt;整体架构：两阶段 Pipeline&lt;/h2&gt;
+&lt;p&gt;这是整个 VTON 系统的核心设计决策。参考 DigitalOcean 技术布道师 James Skelton 已验证的方案，我采用&lt;strong&gt;两阶段 Pipeline&lt;/strong&gt;：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;┌──────────────────────────────────────────────────────────────────────┐&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                   VTON 两阶段 Pipeline 架构                          │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                                                                      │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  ┌─────────────────────────────────────────────────────────────────┐ │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │                     第一阶段：衣服提取                            │ │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │                                                                  │ │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │  输入                      LoRA #1                    输出       │ │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │  ┌───────────┐   ┌─────────────────────────┐   ┌────────────┐  │ │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │  │           │   │                          │   │            │  │ │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │  │ 👩 穿着   │──▶│  Qwen-Image-Edit-2511   │──▶│  👔 衣服   │  │ │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │  │    衣服的  │   │  + Extract LoRA         │   │  白底纯净  │  │ │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │  │    模特   │   │                          │   │  平铺图    │  │ │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │  │           │   │  Prompt: &amp;quot;移除人体，     │   │            │  │ │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │  └───────────┘   │  只留衣服在白色背景上&amp;quot;   │   └────────────┘  │ │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │                   └─────────────────────────┘                    │ │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  └─────────────────────────────────────────────────────────────────┘ │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                              │                                       │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                              ▼                                       │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  ┌─────────────────────────────────────────────────────────────────┐ │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │                     第二阶段：虚拟试穿                            │ │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │                                                                  │ │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │  输入 (双图)                LoRA #2                    输出      │ │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │  ┌───────────┐   ┌─────────────────────────┐   ┌────────────┐  │ │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │  │ 🧍 目标   │   │                          │   │            │  │ │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │  │    人物   │──▶│  Qwen-Image-Edit-2511   │──▶│ 🧍‍♀️ 目标   │  │ │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │  │           │   │  + TryOn LoRA            │   │   穿上了   │  │ │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │  │ 👔 衣服   │──▶│                          │──▶│   新衣服   │  │ │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │  │    平铺图 │   │  Prompt: &amp;quot;把这件衣服     │   │            │  │ │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │  └───────────┘   │  穿到这个人身上&amp;quot;         │   └────────────┘  │ │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │                   └─────────────────────────┘                    │ │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  └─────────────────────────────────────────────────────────────────┘ │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└──────────────────────────────────────────────────────────────────────┘&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;wei-shen-me-shi-liang-jie-duan-er-bu-shi-yi-jie-duan&quot;&gt;为什么是两阶段而不是一阶段？&lt;/h3&gt;
+&lt;p&gt;你可能会问：为什么不直接训一个 LoRA 完成&quot;模特 A 的衣服 → 穿到模特 B 身上&quot;？&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;一阶段方案的问题：&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  输入：模特A（穿着衣服A）+ 模特B&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  期望：模特B 穿着衣服A&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  问题：模型需要同时理解 —&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  1. 从模特A身上&amp;quot;脱下&amp;quot;衣服（分离人体和衣物）&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  2. 理解衣服的版型、颜色、细节&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  3. 将衣服&amp;quot;变形&amp;quot;适配模特B的体型&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  4. 保持模特B的身份特征不变&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  → 一个 LoRA 承载太多任务，效果不稳定&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;两阶段方案的好处：&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  Stage 1：只负责&amp;quot;脱衣服&amp;quot;（降低复杂度，任务单一）&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  Stage 2：只负责&amp;quot;穿衣服&amp;quot;（输入已经是干净的衣服图）&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  → 每个 LoRA 只做一件事，效果更好，也更容易调试&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;guan-jian-she-ji-jue-ce&quot;&gt;关键设计决策&lt;/h3&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;决策点&lt;/th&gt;&lt;th&gt;选择&lt;/th&gt;&lt;th&gt;原因&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;Pipeline 阶段数&lt;/td&gt;&lt;td&gt;2 阶段&lt;/td&gt;&lt;td&gt;单任务 LoRA 更稳定&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;基座模型&lt;/td&gt;&lt;td&gt;Edit-2511&lt;/td&gt;&lt;td&gt;一致性最强，多图输入&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;LoRA 训练器&lt;/td&gt;&lt;td&gt;Musubi Tuner（主）+ AI-Toolkit（备）&lt;/td&gt;&lt;td&gt;社区验证最多&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;衣服提取方式&lt;/td&gt;&lt;td&gt;LoRA 而非传统分割&lt;/td&gt;&lt;td&gt;端到端，不依赖额外模型&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;推理框架&lt;/td&gt;&lt;td&gt;Diffusers&lt;/td&gt;&lt;td&gt;官方支持，&lt;code&gt;load_lora_weights()&lt;/code&gt; 切换方便&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;数据集准备最关键的一步&quot;&gt;数据集准备（最关键的一步）&lt;/h2&gt;
 &lt;blockquote&gt;
-&lt;p&gt;⚡ &lt;strong&gt;这是整个项目成败的关键。&lt;&#x2F;strong&gt; 社区里大量&amp;quot;训不出好 LoRA&amp;quot;的帖子，99% 的原因都在数据集上。&lt;&#x2F;p&gt;
-&lt;&#x2F;blockquote&gt;
-&lt;h3 id=&quot;li-jie-edit-mo-xing-de-shu-ju-san-yuan-zu&quot;&gt;理解 Edit 模型的数据三元组&lt;&#x2F;h3&gt;
-&lt;p&gt;Qwen-Image-Edit 的 LoRA 训练需要&lt;strong&gt;三元组&lt;&#x2F;strong&gt;——这一点和普通的 text-to-image LoRA 训练完全不同：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;普通 LoRA 训练（如 FLUX、SD）：
-&lt;&#x2F;span&gt;&lt;span&gt;  ┌──────────┐   ┌────────────┐
-&lt;&#x2F;span&gt;&lt;span&gt;  │ 图片     │ + │ 文字描述   │  = 一个训练样本
-&lt;&#x2F;span&gt;&lt;span&gt;  └──────────┘   └────────────┘
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;Edit 模型 LoRA 训练：
-&lt;&#x2F;span&gt;&lt;span&gt;  ┌──────────┐   ┌────────────┐   ┌──────────┐
-&lt;&#x2F;span&gt;&lt;span&gt;  │ 控制图片 │ + │ 编辑指令   │ + │ 目标图片 │  = 一个训练样本
-&lt;&#x2F;span&gt;&lt;span&gt;  │ (输入)   │   │ (文字)     │   │ (输出)   │
-&lt;&#x2F;span&gt;&lt;span&gt;  └──────────┘   └────────────┘   └──────────┘
-&lt;&#x2F;span&gt;&lt;span&gt;  
-&lt;&#x2F;span&gt;&lt;span&gt;  模型学的是：给定 [控制图片] + [编辑指令] → 生成 [目标图片]
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;stage-1-shu-ju-ji-yi-fu-ti-qu-qi&quot;&gt;Stage 1 数据集：衣服提取器&lt;&#x2F;h3&gt;
-&lt;p&gt;&lt;strong&gt;目标&lt;&#x2F;strong&gt;：教模型&amp;quot;把衣服从人身上脱下来&amp;quot;&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;┌─ 训练样本示例 ─────────────────────────────────────────────┐
-&lt;&#x2F;span&gt;&lt;span&gt;│                                                             │
-&lt;&#x2F;span&gt;&lt;span&gt;│  控制图片          编辑指令              目标图片            │
-&lt;&#x2F;span&gt;&lt;span&gt;│  ┌──────────┐                          ┌──────────┐        │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │          │    &amp;quot;移除人体，只保留      │          │        │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │ 👩 模特  │     衣物。将衣服放在     │ 👔 衣服  │        │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │ 穿着红裙 │     白色背景上。&amp;quot;        │  白底平铺 │        │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │          │                          │          │        │
-&lt;&#x2F;span&gt;&lt;span&gt;│  └──────────┘                          └──────────┘        │
-&lt;&#x2F;span&gt;&lt;span&gt;│                                                             │
-&lt;&#x2F;span&gt;&lt;span&gt;│  数据对要求：                                                │
-&lt;&#x2F;span&gt;&lt;span&gt;│  • 控制图：真人穿着衣服的照片                                 │
-&lt;&#x2F;span&gt;&lt;span&gt;│  • 目标图：同一件衣服的白底平铺&#x2F;模型照                        │
-&lt;&#x2F;span&gt;&lt;span&gt;│  • 指令：描述&amp;quot;移除人体、保留衣物&amp;quot;的文本                       │
-&lt;&#x2F;span&gt;&lt;span&gt;│                                                             │
-&lt;&#x2F;span&gt;&lt;span&gt;└─────────────────────────────────────────────────────────────┘
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;&lt;strong&gt;数据来源方案&lt;&#x2F;strong&gt;：&lt;&#x2F;p&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;方案&lt;&#x2F;th&gt;&lt;th&gt;数据量&lt;&#x2F;th&gt;&lt;th&gt;难度&lt;&#x2F;th&gt;&lt;th&gt;质量&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;🛒 &lt;strong&gt;电商平台采集&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;大&lt;&#x2F;td&gt;&lt;td&gt;中&lt;&#x2F;td&gt;&lt;td&gt;高&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;📸 &lt;strong&gt;自行拍摄&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;小&lt;&#x2F;td&gt;&lt;td&gt;高&lt;&#x2F;td&gt;&lt;td&gt;最高&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;🤖 &lt;strong&gt;AI 生成&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;可控&lt;&#x2F;td&gt;&lt;td&gt;低&lt;&#x2F;td&gt;&lt;td&gt;中&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;📦 &lt;strong&gt;公开数据集改造&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;大&lt;&#x2F;td&gt;&lt;td&gt;低&lt;&#x2F;td&gt;&lt;td&gt;中&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;p&gt;&lt;strong&gt;推荐方案：电商平台采集&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;大部分电商网站的商品页面天然包含：&lt;&#x2F;p&gt;
+&lt;p&gt;⚡ &lt;strong&gt;这是整个项目成败的关键。&lt;/strong&gt; 社区里大量&quot;训不出好 LoRA&quot;的帖子，99% 的原因都在数据集上。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h3 id=&quot;li-jie-edit-mo-xing-de-shu-ju-san-yuan-zu&quot;&gt;理解 Edit 模型的数据三元组&lt;/h3&gt;
+&lt;p&gt;Qwen-Image-Edit 的 LoRA 训练需要&lt;strong&gt;三元组&lt;/strong&gt;——这一点和普通的 text-to-image LoRA 训练完全不同：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;普通 LoRA 训练（如 FLUX、SD）：&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ┌──────────┐   ┌────────────┐&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  │ 图片     │ + │ 文字描述   │  = 一个训练样本&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  └──────────┘   └────────────┘&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Edit 模型 LoRA 训练：&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ┌──────────┐   ┌────────────┐   ┌──────────┐&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  │ 控制图片 │ + │ 编辑指令   │ + │ 目标图片 │  = 一个训练样本&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  │ (输入)   │   │ (文字)     │   │ (输出)   │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  └──────────┘   └────────────┘   └──────────┘&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  模型学的是：给定 [控制图片] + [编辑指令] → 生成 [目标图片]&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;stage-1-shu-ju-ji-yi-fu-ti-qu-qi&quot;&gt;Stage 1 数据集：衣服提取器&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;目标&lt;/strong&gt;：教模型&quot;把衣服从人身上脱下来&quot;&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;┌─ 训练样本示例 ─────────────────────────────────────────────┐&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                                                             │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  控制图片          编辑指令              目标图片            │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  ┌──────────┐                          ┌──────────┐        │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │          │    &amp;quot;移除人体，只保留      │          │        │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │ 👩 模特  │     衣物。将衣服放在     │ 👔 衣服  │        │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │ 穿着红裙 │     白色背景上。&amp;quot;        │  白底平铺 │        │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │          │                          │          │        │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  └──────────┘                          └──────────┘        │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                                                             │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  数据对要求：                                                │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  • 控制图：真人穿着衣服的照片                                 │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  • 目标图：同一件衣服的白底平铺/模型照                        │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  • 指令：描述&amp;quot;移除人体、保留衣物&amp;quot;的文本                       │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                                                             │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└─────────────────────────────────────────────────────────────┘&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;数据来源方案&lt;/strong&gt;：&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;方案&lt;/th&gt;&lt;th&gt;数据量&lt;/th&gt;&lt;th&gt;难度&lt;/th&gt;&lt;th&gt;质量&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;🛒 &lt;strong&gt;电商平台采集&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;大&lt;/td&gt;&lt;td&gt;中&lt;/td&gt;&lt;td&gt;高&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;📸 &lt;strong&gt;自行拍摄&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;小&lt;/td&gt;&lt;td&gt;高&lt;/td&gt;&lt;td&gt;最高&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;🤖 &lt;strong&gt;AI 生成&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;可控&lt;/td&gt;&lt;td&gt;低&lt;/td&gt;&lt;td&gt;中&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;📦 &lt;strong&gt;公开数据集改造&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;大&lt;/td&gt;&lt;td&gt;低&lt;/td&gt;&lt;td&gt;中&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;&lt;strong&gt;推荐方案：电商平台采集&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;大部分电商网站的商品页面天然包含：&lt;/p&gt;
 &lt;ol&gt;
-&lt;li&gt;模特上身图（控制图）&lt;&#x2F;li&gt;
-&lt;li&gt;商品平铺图（目标图）&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;p&gt;这是最高效的数据来源。&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 数据集目录结构示例
-&lt;&#x2F;span&gt;&lt;span&gt;dataset_extract&#x2F;
-&lt;&#x2F;span&gt;&lt;span&gt;├── sample_001&#x2F;
-&lt;&#x2F;span&gt;&lt;span&gt;│   ├── control.jpg       &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 模特穿着衣服的照片
-&lt;&#x2F;span&gt;&lt;span&gt;│   ├── target.jpg        &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 衣服白底平铺图
-&lt;&#x2F;span&gt;&lt;span&gt;│   └── caption.txt       &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# &amp;quot;remove the person from this image, but leave 
-&lt;&#x2F;span&gt;&lt;span&gt;│                         &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;#  the outfit. the clothes should remain after 
-&lt;&#x2F;span&gt;&lt;span&gt;│                         &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;#  deleting the person&amp;#39;s body, skin, and hair. 
-&lt;&#x2F;span&gt;&lt;span&gt;│                         &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;#  leave the clothes in front of a white background&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;├── sample_002&#x2F;
-&lt;&#x2F;span&gt;&lt;span&gt;│   ├── control.jpg
-&lt;&#x2F;span&gt;&lt;span&gt;│   ├── target.jpg
-&lt;&#x2F;span&gt;&lt;span&gt;│   └── caption.txt
-&lt;&#x2F;span&gt;&lt;span&gt;└── &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;...&lt;&#x2F;span&gt;&lt;span&gt;（共 &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;20&lt;&#x2F;span&gt;&lt;span&gt;-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;50 &lt;&#x2F;span&gt;&lt;span&gt;组）
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;stage-2-shu-ju-ji-shi-chuan-qi&quot;&gt;Stage 2 数据集：试穿器&lt;&#x2F;h3&gt;
-&lt;p&gt;&lt;strong&gt;目标&lt;&#x2F;strong&gt;：教模型&amp;quot;把衣服穿到人身上&amp;quot;&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;┌─ 训练样本示例 ─────────────────────────────────────────────┐
-&lt;&#x2F;span&gt;&lt;span&gt;│                                                             │
-&lt;&#x2F;span&gt;&lt;span&gt;│  控制图片 (2张)         编辑指令          目标图片           │
-&lt;&#x2F;span&gt;&lt;span&gt;│  ┌──────────┐                          ┌──────────┐        │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │ 🧍 模特  │                          │          │        │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │  (穿A衣) │         &amp;quot;把这件衣服      │ 🧍 模特  │        │
-&lt;&#x2F;span&gt;&lt;span&gt;│  └──────────┘          穿到这个         │  穿上了  │        │
-&lt;&#x2F;span&gt;&lt;span&gt;│  ┌──────────┐          人身上&amp;quot;          │  B衣服！ │        │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │ 👔 B衣服 │                          │          │        │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │  白底图  │                          └──────────┘        │
-&lt;&#x2F;span&gt;&lt;span&gt;│  └──────────┘                                               │
-&lt;&#x2F;span&gt;&lt;span&gt;│                                                             │
-&lt;&#x2F;span&gt;&lt;span&gt;│  数据对要求：                                                │
-&lt;&#x2F;span&gt;&lt;span&gt;│  • 控制图1：目标人物的照片                                    │
-&lt;&#x2F;span&gt;&lt;span&gt;│  • 控制图2：要试穿的衣服平铺图                                │
-&lt;&#x2F;span&gt;&lt;span&gt;│  • 目标图：同一人物穿着该衣服的照片                           │
-&lt;&#x2F;span&gt;&lt;span&gt;│  • 指令：描述&amp;quot;试穿&amp;quot;的文本                                    │
-&lt;&#x2F;span&gt;&lt;span&gt;│                                                             │
-&lt;&#x2F;span&gt;&lt;span&gt;└─────────────────────────────────────────────────────────────┘
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;shu-ju-ji-zhi-liang-jian-cha-qing-dan&quot;&gt;数据集质量检查清单&lt;&#x2F;h3&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;✅ 数据质量 Checklist
-&lt;&#x2F;span&gt;&lt;span&gt;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-&lt;&#x2F;span&gt;&lt;span&gt;☐ 图片分辨率统一（建议 1024×1024 或 768×1024）
-&lt;&#x2F;span&gt;&lt;span&gt;☐ 控制图和目标图的衣服确实是同一件
-&lt;&#x2F;span&gt;&lt;span&gt;☐ 衣服种类有多样性（上衣、裙子、外套等）
-&lt;&#x2F;span&gt;&lt;span&gt;☐ 人物体型有多样性（避免模型只学会单一体型）
-&lt;&#x2F;span&gt;&lt;span&gt;☐ 背景干净，没有杂乱元素
-&lt;&#x2F;span&gt;&lt;span&gt;☐ 衣服平铺图是白底，没有模特身体残留
-&lt;&#x2F;span&gt;&lt;span&gt;☐ 文字指令简洁明确，格式一致
-&lt;&#x2F;span&gt;&lt;span&gt;☐ 没有水印、LOGO 等干扰信息
-&lt;&#x2F;span&gt;&lt;span&gt;☐ 图片格式统一（建议 JPG 或 PNG）
-&lt;&#x2F;span&gt;&lt;span&gt;☐ 数量够用（每个 LoRA 至少 20 组，50+ 更佳）
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;musubi-tuner-de-dataset-toml-pei-zhi&quot;&gt;Musubi Tuner 的 dataset.toml 配置&lt;&#x2F;h3&gt;
-&lt;p&gt;Musubi Tuner 使用 TOML 文件定义数据集。对于 Edit 模型的训练，关键是要正确指定 &lt;code&gt;control_content&lt;&#x2F;code&gt;：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;toml&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-toml &quot;&gt;&lt;code class=&quot;language-toml&quot; data-lang=&quot;toml&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# dataset_extract.toml — 衣服提取器 LoRA 数据集配置
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;[general]
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;resolution &lt;&#x2F;span&gt;&lt;span&gt;= [&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;1024&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;1024&lt;&#x2F;span&gt;&lt;span&gt;]
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;batch_size &lt;&#x2F;span&gt;&lt;span&gt;= &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;1
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;enable_bucket &lt;&#x2F;span&gt;&lt;span&gt;= &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;true
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;[[datasets]]
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;image_directory &lt;&#x2F;span&gt;&lt;span&gt;= &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;path&#x2F;to&#x2F;dataset_extract&#x2F;targets&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;control_directory &lt;&#x2F;span&gt;&lt;span&gt;= &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;path&#x2F;to&#x2F;dataset_extract&#x2F;controls&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;caption_extension &lt;&#x2F;span&gt;&lt;span&gt;= &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;.txt&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;pre data-lang=&quot;toml&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-toml &quot;&gt;&lt;code class=&quot;language-toml&quot; data-lang=&quot;toml&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# dataset_tryon.toml — 试穿器 LoRA 数据集配置
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 注意：2509&#x2F;2511 支持多控制图
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;[general]
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;resolution &lt;&#x2F;span&gt;&lt;span&gt;= [&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;1024&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;1024&lt;&#x2F;span&gt;&lt;span&gt;]
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;batch_size &lt;&#x2F;span&gt;&lt;span&gt;= &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;1
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;enable_bucket &lt;&#x2F;span&gt;&lt;span&gt;= &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;true
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;[[datasets]]
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;image_directory &lt;&#x2F;span&gt;&lt;span&gt;= &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;path&#x2F;to&#x2F;dataset_tryon&#x2F;targets&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;control_directory &lt;&#x2F;span&gt;&lt;span&gt;= &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;path&#x2F;to&#x2F;dataset_tryon&#x2F;controls&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;caption_extension &lt;&#x2F;span&gt;&lt;span&gt;= &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;.txt&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 对于多控制图（人+衣服），需要在控制目录中正确组织
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+&lt;li&gt;模特上身图（控制图）&lt;/li&gt;
+&lt;li&gt;商品平铺图（目标图）&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;这是最高效的数据来源。&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 数据集目录结构示例&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;dataset_extract&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;/&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── sample_001&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;/&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│   ├── control.jpg&lt;/span&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;       # 模特穿着衣服的照片&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│   ├── target.jpg&lt;/span&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;        # 衣服白底平铺图&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│   └── caption.txt&lt;/span&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;       # &amp;quot;remove the person from this image, but leave &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                         &lt;/span&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;#  the outfit. the clothes should remain after &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                         &lt;/span&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;#  deleting the person&amp;#39;s body, skin, and hair. &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                         &lt;/span&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;#  leave the clothes in front of a white background&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── sample_002&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;/&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│   ├── control.jpg&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│   ├── target.jpg&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│   └── caption.txt&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└── &lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;...&lt;/span&gt;&lt;span&gt;（共 &lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;20&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;-&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;50&lt;/span&gt;&lt;span&gt; 组）&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;stage-2-shu-ju-ji-shi-chuan-qi&quot;&gt;Stage 2 数据集：试穿器&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;目标&lt;/strong&gt;：教模型&quot;把衣服穿到人身上&quot;&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;┌─ 训练样本示例 ─────────────────────────────────────────────┐&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                                                             │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  控制图片 (2张)         编辑指令          目标图片           │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  ┌──────────┐                          ┌──────────┐        │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │ 🧍 模特  │                          │          │        │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │  (穿A衣) │         &amp;quot;把这件衣服      │ 🧍 模特  │        │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  └──────────┘          穿到这个         │  穿上了  │        │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  ┌──────────┐          人身上&amp;quot;          │  B衣服！ │        │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │ 👔 B衣服 │                          │          │        │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │  白底图  │                          └──────────┘        │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  └──────────┘                                               │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                                                             │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  数据对要求：                                                │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  • 控制图1：目标人物的照片                                    │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  • 控制图2：要试穿的衣服平铺图                                │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  • 目标图：同一人物穿着该衣服的照片                           │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  • 指令：描述&amp;quot;试穿&amp;quot;的文本                                    │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                                                             │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└─────────────────────────────────────────────────────────────┘&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;shu-ju-ji-zhi-liang-jian-cha-qing-dan&quot;&gt;数据集质量检查清单&lt;/h3&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;✅ 数据质量 Checklist&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;☐ 图片分辨率统一（建议 1024×1024 或 768×1024）&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;☐ 控制图和目标图的衣服确实是同一件&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;☐ 衣服种类有多样性（上衣、裙子、外套等）&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;☐ 人物体型有多样性（避免模型只学会单一体型）&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;☐ 背景干净，没有杂乱元素&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;☐ 衣服平铺图是白底，没有模特身体残留&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;☐ 文字指令简洁明确，格式一致&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;☐ 没有水印、LOGO 等干扰信息&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;☐ 图片格式统一（建议 JPG 或 PNG）&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;☐ 数量够用（每个 LoRA 至少 20 组，50+ 更佳）&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;musubi-tuner-de-dataset-toml-pei-zhi&quot;&gt;Musubi Tuner 的 dataset.toml 配置&lt;/h3&gt;
+&lt;p&gt;Musubi Tuner 使用 TOML 文件定义数据集。对于 Edit 模型的训练，关键是要正确指定 &lt;code&gt;control_content&lt;/code&gt;：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;toml&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# dataset_extract.toml — 衣服提取器 LoRA 数据集配置&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;general&lt;/span&gt;&lt;span&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;resolution = [&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;1024&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 1024&lt;/span&gt;&lt;span&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;batch_size =&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 1&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;enable_bucket =&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; true&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[[&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;datasets&lt;/span&gt;&lt;span&gt;]]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;image_directory =&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;path/to/dataset_extract/targets&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;control_directory =&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;path/to/dataset_extract/controls&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;caption_extension =&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;.txt&amp;quot;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;toml&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# dataset_tryon.toml — 试穿器 LoRA 数据集配置&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 注意：2509/2511 支持多控制图&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;general&lt;/span&gt;&lt;span&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;resolution = [&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;1024&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 1024&lt;/span&gt;&lt;span&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;batch_size =&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 1&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;enable_bucket =&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; true&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[[&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;datasets&lt;/span&gt;&lt;span&gt;]]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;image_directory =&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;path/to/dataset_tryon/targets&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;control_directory =&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;path/to/dataset_tryon/controls&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;caption_extension =&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;.txt&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 对于多控制图（人+衣服），需要在控制目录中正确组织&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
 &lt;blockquote&gt;
-&lt;p&gt;⚠️ &lt;strong&gt;重要提示&lt;&#x2F;strong&gt;：Musubi Tuner 的 Edit 数据集配置要求控制图和目标图通过文件名配对。确保 &lt;code&gt;control&#x2F;001.jpg&lt;&#x2F;code&gt; 对应 &lt;code&gt;target&#x2F;001.jpg&lt;&#x2F;code&gt;，caption 文件为 &lt;code&gt;001.txt&lt;&#x2F;code&gt;。&lt;&#x2F;p&gt;
-&lt;&#x2F;blockquote&gt;
-&lt;h3 id=&quot;gong-kai-shu-ju-ji-zi-yuan&quot;&gt;公开数据集资源&lt;&#x2F;h3&gt;
-&lt;p&gt;如果不想从零采集，可以利用这些公开数据集作为起点：&lt;&#x2F;p&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;数据集&lt;&#x2F;th&gt;&lt;th&gt;规模&lt;&#x2F;th&gt;&lt;th&gt;分辨率&lt;&#x2F;th&gt;&lt;th&gt;特点&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;VITON-HD&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;13,679 对&lt;&#x2F;td&gt;&lt;td&gt;1024×768&lt;&#x2F;td&gt;&lt;td&gt;最主流，上身衣物，含 DensePose&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Dress Code&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;53,795 对&lt;&#x2F;td&gt;&lt;td&gt;1024×768&lt;&#x2F;td&gt;&lt;td&gt;多品类（上衣+下装+裙子）&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;SAMP-VTONS&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;21,104 训练&lt;&#x2F;td&gt;&lt;td&gt;786×1024&lt;&#x2F;td&gt;&lt;td&gt;多姿态，含文本描述&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;DeepFashion&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;52,712+&lt;&#x2F;td&gt;&lt;td&gt;多种&lt;&#x2F;td&gt;&lt;td&gt;丰富的服装属性标注&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;p&gt;但公开数据集需要改造才能用于 Edit 模型训练——需要把传统 VTON 数据集的 (person, garment, result) 三元组转换为 (control_image, caption, target_image) 格式。&lt;&#x2F;p&gt;
-&lt;hr &#x2F;&gt;
-&lt;h2 id=&quot;训练环境搭建&quot;&gt;训练环境搭建&lt;&#x2F;h2&gt;
-&lt;h3 id=&quot;gong-ju-xuan-ze-musubi-tuner-vs-ai-toolkit&quot;&gt;工具选择：Musubi Tuner vs AI-Toolkit&lt;&#x2F;h3&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;维度&lt;&#x2F;th&gt;&lt;th&gt;Musubi Tuner (kohya-ss)&lt;&#x2F;th&gt;&lt;th&gt;AI-Toolkit (Ostris)&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Edit-2511 支持&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;✅ 原生 &lt;code&gt;--model_version edit-2511&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;td&gt;✅ 有配置模板&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;社区活跃度&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;高，1.7k+ stars&lt;&#x2F;td&gt;&lt;td&gt;高，James Skelton (DigitalOcean) 验证&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;VRAM 优化&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;Block swap，最低 6GB VRAM&lt;&#x2F;td&gt;&lt;td&gt;标准 gradient checkpointing&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;预缓存&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;✅ Latent + Text Encoder&lt;&#x2F;td&gt;&lt;td&gt;✅ 支持&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Torch Compile&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;✅ 加速训练&lt;&#x2F;td&gt;&lt;td&gt;⚠️ 部分支持&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;GUI&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;SECourses 提供 1-click 安装&lt;&#x2F;td&gt;&lt;td&gt;RunComfy 提供 Web 界面&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;我的选择&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;✅ 主力&lt;&#x2F;td&gt;&lt;td&gt;备选&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;h3 id=&quot;musubi-tuner-an-zhuang&quot;&gt;Musubi Tuner 安装&lt;&#x2F;h3&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 1. 克隆仓库
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;git&lt;&#x2F;span&gt;&lt;span&gt; clone https:&#x2F;&#x2F;github.com&#x2F;kohya-ss&#x2F;musubi-tuner.git
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;cd&lt;&#x2F;span&gt;&lt;span&gt; musubi-tuner
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 2. 创建虚拟环境
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;python -m&lt;&#x2F;span&gt;&lt;span&gt; venv venv
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;source&lt;&#x2F;span&gt;&lt;span&gt; venv&#x2F;bin&#x2F;activate  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# Linux&#x2F;Mac
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# venv\Scripts\activate   # Windows
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 3. 安装依赖
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;pip&lt;&#x2F;span&gt;&lt;span&gt; install&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -r&lt;&#x2F;span&gt;&lt;span&gt; requirements.txt
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;pip&lt;&#x2F;span&gt;&lt;span&gt; install accelerate
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 4. 下载模型（约 60GB 总计）
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# DiT 模型
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;huggingface-cli&lt;&#x2F;span&gt;&lt;span&gt; download Qwen&#x2F;Qwen-Image-Edit-2511&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; --local-dir&lt;&#x2F;span&gt;&lt;span&gt; models&#x2F;dit
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# VAE 模型
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;huggingface-cli&lt;&#x2F;span&gt;&lt;span&gt; download Qwen&#x2F;Qwen-Image-Edit-2511&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; --include &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;vae&#x2F;*&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; --local-dir&lt;&#x2F;span&gt;&lt;span&gt; models&#x2F;vae
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# Text Encoder (Qwen2.5-VL)
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;huggingface-cli&lt;&#x2F;span&gt;&lt;span&gt; download Qwen&#x2F;Qwen2.5-VL-7B-Instruct&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; --local-dir&lt;&#x2F;span&gt;&lt;span&gt; models&#x2F;text_encoder
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;ying-jian-yao-qiu&quot;&gt;硬件要求&lt;&#x2F;h3&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;┌─────────────────────────────────────────────────────────────┐
-&lt;&#x2F;span&gt;&lt;span&gt;│                    硬件需求速查表                             │
-&lt;&#x2F;span&gt;&lt;span&gt;├──────────────┬──────────────────────────────────────────────┤
-&lt;&#x2F;span&gt;&lt;span&gt;│              │  训练                     推理               │
-&lt;&#x2F;span&gt;&lt;span&gt;├──────────────┼──────────────────────────────────────────────┤
-&lt;&#x2F;span&gt;&lt;span&gt;│ VRAM (最低)  │  6 GB (极限优化)          6 GB (GGUF&#x2F;NF4)   │
-&lt;&#x2F;span&gt;&lt;span&gt;│ VRAM (推荐)  │  24 GB (RTX 4090&#x2F;5090)   12 GB (FP8)       │
-&lt;&#x2F;span&gt;&lt;span&gt;│ VRAM (舒适)  │  48 GB+ (A6000)          24 GB (BF16)      │
-&lt;&#x2F;span&gt;&lt;span&gt;│ 系统内存     │  64 GB+                  32 GB+             │
-&lt;&#x2F;span&gt;&lt;span&gt;│ 存储空间     │  100 GB+ (模型+缓存)     60 GB (模型)       │
-&lt;&#x2F;span&gt;&lt;span&gt;│ GPU 型号     │  RTX 4090 &#x2F; H100 &#x2F; A6000  RTX 3060+         │
-&lt;&#x2F;span&gt;&lt;span&gt;├──────────────┼──────────────────────────────────────────────┤
-&lt;&#x2F;span&gt;&lt;span&gt;│ 云服务价格参考│                                              │
-&lt;&#x2F;span&gt;&lt;span&gt;│ RunPod       │  RTX 4090: ~$0.44&#x2F;hr                        │
-&lt;&#x2F;span&gt;&lt;span&gt;│ Lambda Labs  │  H100: ~$2.49&#x2F;hr                            │
-&lt;&#x2F;span&gt;&lt;span&gt;│ Vast.ai      │  RTX 4090: ~$0.35&#x2F;hr                        │
-&lt;&#x2F;span&gt;&lt;span&gt;└──────────────┴──────────────────────────────────────────────┘
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;vram-you-hua-ji-qiao&quot;&gt;VRAM 优化技巧&lt;&#x2F;h3&gt;
-&lt;p&gt;如果你手头只有 24GB 显卡（比如 RTX 4090），以下优化可以帮你跑通训练：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# Block swap：将部分 Transformer 块交换到 CPU 内存
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;--blocks_to_swap&lt;&#x2F;span&gt;&lt;span&gt; 20
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# FP8 量化 Text Encoder
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;--fp8_vl
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 降低分辨率（从 1024 降到 512&#x2F;768）
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 在 dataset.toml 中设置 resolution = [768, 768]
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 减小 LoRA rank
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;--network_dim&lt;&#x2F;span&gt;&lt;span&gt; 16  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 而不是默认的 64 或 128
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# Gradient checkpointing
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;--gradient_checkpointing
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;hr &#x2F;&gt;
-&lt;h2 id=&quot;lora-训练实战&quot;&gt;LoRA 训练实战&lt;&#x2F;h2&gt;
-&lt;h3 id=&quot;stage-1-xun-lian-yi-fu-ti-qu-qi-lora&quot;&gt;Stage 1：训练衣服提取器 LoRA&lt;&#x2F;h3&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# Step 1: 预缓存 Latents（仅需运行一次）
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;python&lt;&#x2F;span&gt;&lt;span&gt; src&#x2F;musubi_tuner&#x2F;qwen_image_cache_latents.py \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --dataset_config&lt;&#x2F;span&gt;&lt;span&gt; dataset_extract.toml \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --vae&lt;&#x2F;span&gt;&lt;span&gt; models&#x2F;vae \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --model_version&lt;&#x2F;span&gt;&lt;span&gt; edit-2511
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# Step 2: 预缓存 Text Encoder 输出（仅需运行一次）
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;python&lt;&#x2F;span&gt;&lt;span&gt; src&#x2F;musubi_tuner&#x2F;qwen_image_cache_text_encoder_outputs.py \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --dataset_config&lt;&#x2F;span&gt;&lt;span&gt; dataset_extract.toml \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --text_encoder&lt;&#x2F;span&gt;&lt;span&gt; models&#x2F;text_encoder \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --model_version&lt;&#x2F;span&gt;&lt;span&gt; edit-2511 \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --fp8_vl  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 用 FP8 节省 VRAM
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# Step 3: 开始训练
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;accelerate&lt;&#x2F;span&gt;&lt;span&gt; launch&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; --num_cpu_threads_per_process&lt;&#x2F;span&gt;&lt;span&gt; 1&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; --mixed_precision&lt;&#x2F;span&gt;&lt;span&gt; bf16 \
-&lt;&#x2F;span&gt;&lt;span&gt;    src&#x2F;musubi_tuner&#x2F;qwen_image_train_network.py \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --dit&lt;&#x2F;span&gt;&lt;span&gt; models&#x2F;dit \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --vae&lt;&#x2F;span&gt;&lt;span&gt; models&#x2F;vae \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --text_encoder&lt;&#x2F;span&gt;&lt;span&gt; models&#x2F;text_encoder \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --dataset_config&lt;&#x2F;span&gt;&lt;span&gt; dataset_extract.toml \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --model_version&lt;&#x2F;span&gt;&lt;span&gt; edit-2511 \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --output_dir&lt;&#x2F;span&gt;&lt;span&gt; output&#x2F;extract_lora \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --output_name&lt;&#x2F;span&gt;&lt;span&gt; qwen_edit_extract_clothing \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --network_module&lt;&#x2F;span&gt;&lt;span&gt; networks.lora \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --network_dim&lt;&#x2F;span&gt;&lt;span&gt; 32 \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --network_alpha&lt;&#x2F;span&gt;&lt;span&gt; 16 \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --learning_rate&lt;&#x2F;span&gt;&lt;span&gt; 1e-4 \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --lr_scheduler&lt;&#x2F;span&gt;&lt;span&gt; cosine_with_restarts \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --max_train_steps&lt;&#x2F;span&gt;&lt;span&gt; 3000 \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --save_every_n_steps&lt;&#x2F;span&gt;&lt;span&gt; 500 \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --optimizer_type&lt;&#x2F;span&gt;&lt;span&gt; adamw8bit \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --mixed_precision&lt;&#x2F;span&gt;&lt;span&gt; bf16 \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --gradient_checkpointing &lt;&#x2F;span&gt;&lt;span&gt;\
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --blocks_to_swap&lt;&#x2F;span&gt;&lt;span&gt; 20 \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --fp8_vl &lt;&#x2F;span&gt;&lt;span&gt;\
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --seed&lt;&#x2F;span&gt;&lt;span&gt; 42
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;stage-2-xun-lian-shi-chuan-qi-lora&quot;&gt;Stage 2：训练试穿器 LoRA&lt;&#x2F;h3&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 预缓存步骤同上，只需换 dataset config
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 训练试穿器
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;accelerate&lt;&#x2F;span&gt;&lt;span&gt; launch&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; --num_cpu_threads_per_process&lt;&#x2F;span&gt;&lt;span&gt; 1&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; --mixed_precision&lt;&#x2F;span&gt;&lt;span&gt; bf16 \
-&lt;&#x2F;span&gt;&lt;span&gt;    src&#x2F;musubi_tuner&#x2F;qwen_image_train_network.py \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --dit&lt;&#x2F;span&gt;&lt;span&gt; models&#x2F;dit \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --vae&lt;&#x2F;span&gt;&lt;span&gt; models&#x2F;vae \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --text_encoder&lt;&#x2F;span&gt;&lt;span&gt; models&#x2F;text_encoder \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --dataset_config&lt;&#x2F;span&gt;&lt;span&gt; dataset_tryon.toml \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --model_version&lt;&#x2F;span&gt;&lt;span&gt; edit-2511 \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --output_dir&lt;&#x2F;span&gt;&lt;span&gt; output&#x2F;tryon_lora \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --output_name&lt;&#x2F;span&gt;&lt;span&gt; qwen_edit_tryon_clothes \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --network_module&lt;&#x2F;span&gt;&lt;span&gt; networks.lora \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --network_dim&lt;&#x2F;span&gt;&lt;span&gt; 32 \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --network_alpha&lt;&#x2F;span&gt;&lt;span&gt; 16 \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --learning_rate&lt;&#x2F;span&gt;&lt;span&gt; 1e-4 \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --lr_scheduler&lt;&#x2F;span&gt;&lt;span&gt; cosine_with_restarts \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --max_train_steps&lt;&#x2F;span&gt;&lt;span&gt; 3000 \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --save_every_n_steps&lt;&#x2F;span&gt;&lt;span&gt; 500 \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --optimizer_type&lt;&#x2F;span&gt;&lt;span&gt; adamw8bit \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --mixed_precision&lt;&#x2F;span&gt;&lt;span&gt; bf16 \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --gradient_checkpointing &lt;&#x2F;span&gt;&lt;span&gt;\
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --blocks_to_swap&lt;&#x2F;span&gt;&lt;span&gt; 20 \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --fp8_vl &lt;&#x2F;span&gt;&lt;span&gt;\
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --seed&lt;&#x2F;span&gt;&lt;span&gt; 42
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;guan-jian-xun-lian-can-shu-jie-du&quot;&gt;关键训练参数解读&lt;&#x2F;h3&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;┌───────────────────────────────────────────────────────────────┐
-&lt;&#x2F;span&gt;&lt;span&gt;│                 LoRA 训练参数速查                               │
-&lt;&#x2F;span&gt;&lt;span&gt;├──────────────────┬────────┬──────────────────────────────────┤
-&lt;&#x2F;span&gt;&lt;span&gt;│ 参数              │ 推荐值  │ 说明                            │
-&lt;&#x2F;span&gt;&lt;span&gt;├──────────────────┼────────┼──────────────────────────────────┤
-&lt;&#x2F;span&gt;&lt;span&gt;│ network_dim      │ 32     │ LoRA 秩，越大容量越大但易过拟合   │
-&lt;&#x2F;span&gt;&lt;span&gt;│ network_alpha    │ 16     │ 缩放因子，通常设为 dim 的一半     │
-&lt;&#x2F;span&gt;&lt;span&gt;│ learning_rate    │ 1e-4   │ 太高震荡，太低学不动              │
-&lt;&#x2F;span&gt;&lt;span&gt;│ max_train_steps  │ 3000   │ 20 张数据约训 3000 步            │
-&lt;&#x2F;span&gt;&lt;span&gt;│ optimizer        │ adamw  │ AdamW 8bit 省 VRAM              │
-&lt;&#x2F;span&gt;&lt;span&gt;│ blocks_to_swap   │ 20     │ 24GB VRAM 建议 20               │
-&lt;&#x2F;span&gt;&lt;span&gt;│ fp8_vl           │ 开启   │ Text Encoder FP8 量化            │
-&lt;&#x2F;span&gt;&lt;span&gt;│ seed             │ 42     │ 固定种子便于复现                  │
-&lt;&#x2F;span&gt;&lt;span&gt;├──────────────────┼────────┼──────────────────────────────────┤
-&lt;&#x2F;span&gt;&lt;span&gt;│ 数据集配置        │        │                                  │
-&lt;&#x2F;span&gt;&lt;span&gt;│ resolution       │ 1024   │ 768 可省 VRAM，1024 效果更好     │
-&lt;&#x2F;span&gt;&lt;span&gt;│ batch_size       │ 1-4    │ VRAM 允许时增大加速收敛           │
-&lt;&#x2F;span&gt;&lt;span&gt;│ enable_bucket    │ true   │ 支持不同分辨率图片                │
-&lt;&#x2F;span&gt;&lt;span&gt;└──────────────────┴────────┴──────────────────────────────────┘
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;xun-lian-guo-cheng-jian-kong&quot;&gt;训练过程监控&lt;&#x2F;h3&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 使用 TensorBoard 监控
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;tensorboard --logdir&lt;&#x2F;span&gt;&lt;span&gt; output&#x2F;extract_lora&#x2F;logs
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 关注这些指标：
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 1. loss 曲线：应该稳步下降
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 2. 学习率变化：cosine scheduler 应该平滑衰减
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 3. 每 500 步的 checkpoint：用来做中间效果测试
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;chang-jian-xun-lian-wen-ti-yu-jie-jue&quot;&gt;常见训练问题与解决&lt;&#x2F;h3&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;问题&lt;&#x2F;th&gt;&lt;th&gt;可能原因&lt;&#x2F;th&gt;&lt;th&gt;解决方案&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;Loss 不下降&lt;&#x2F;td&gt;&lt;td&gt;学习率太小 &#x2F; 数据格式错误&lt;&#x2F;td&gt;&lt;td&gt;检查数据三元组是否正确配对&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;过拟合（训练好测试差）&lt;&#x2F;td&gt;&lt;td&gt;数据太少 &#x2F; rank 太高&lt;&#x2F;td&gt;&lt;td&gt;降低 &lt;code&gt;network_dim&lt;&#x2F;code&gt;，增加数据量&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;OOM (显存不足)&lt;&#x2F;td&gt;&lt;td&gt;分辨率太高 &#x2F; batch 太大&lt;&#x2F;td&gt;&lt;td&gt;增加 &lt;code&gt;blocks_to_swap&lt;&#x2F;code&gt;，降分辨率&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;输出有伪影&lt;&#x2F;td&gt;&lt;td&gt;训练步数不够 &#x2F; 数据质量差&lt;&#x2F;td&gt;&lt;td&gt;检查数据质量，适当增加步数&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;衣服细节丢失&lt;&#x2F;td&gt;&lt;td&gt;LoRA 容量不足&lt;&#x2F;td&gt;&lt;td&gt;增加 &lt;code&gt;network_dim&lt;&#x2F;code&gt; 到 64&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;人体变形&lt;&#x2F;td&gt;&lt;td&gt;数据多样性不足&lt;&#x2F;td&gt;&lt;td&gt;增加不同体型的训练样本&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;hr &#x2F;&gt;
-&lt;h2 id=&quot;推理与部署&quot;&gt;推理与部署&lt;&#x2F;h2&gt;
-&lt;h3 id=&quot;wan-zheng-tui-li-dai-ma&quot;&gt;完整推理代码&lt;&#x2F;h3&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;import &lt;&#x2F;span&gt;&lt;span&gt;torch
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;from &lt;&#x2F;span&gt;&lt;span&gt;PIL &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;import &lt;&#x2F;span&gt;&lt;span&gt;Image
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;from &lt;&#x2F;span&gt;&lt;span&gt;diffusers &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;import &lt;&#x2F;span&gt;&lt;span&gt;QwenImageEditPlusPipeline
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 加载基座模型
-&lt;&#x2F;span&gt;&lt;span&gt;pipeline = QwenImageEditPlusPipeline.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;from_pretrained&lt;&#x2F;span&gt;&lt;span&gt;(
-&lt;&#x2F;span&gt;&lt;span&gt;    &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;Qwen&#x2F;Qwen-Image-Edit-2511&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;,
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;torch_dtype&lt;&#x2F;span&gt;&lt;span&gt;=torch.bfloat16
-&lt;&#x2F;span&gt;&lt;span&gt;).&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;to&lt;&#x2F;span&gt;&lt;span&gt;(&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;cuda&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;)
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# ===== Stage 1: 衣服提取 =====
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 加载 Extract LoRA
-&lt;&#x2F;span&gt;&lt;span&gt;pipeline.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;load_lora_weights&lt;&#x2F;span&gt;&lt;span&gt;(
-&lt;&#x2F;span&gt;&lt;span&gt;    &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;path&#x2F;to&#x2F;extract_lora&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;,
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;weight_name&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;qwen_edit_extract_clothing.safetensors&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;,
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;adapter_name&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;extract&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;)
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 输入模特照片
-&lt;&#x2F;span&gt;&lt;span&gt;model_photo = Image.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;open&lt;&#x2F;span&gt;&lt;span&gt;(&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;model_wearing_dress.jpg&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;).&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;convert&lt;&#x2F;span&gt;&lt;span&gt;(&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;RGB&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;)
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 提取衣服
-&lt;&#x2F;span&gt;&lt;span&gt;extracted = &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;pipeline&lt;&#x2F;span&gt;&lt;span&gt;(
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;image&lt;&#x2F;span&gt;&lt;span&gt;=[model_photo],
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;prompt&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;remove the person from this image, but leave the outfit. &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;           &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;the clothes should remain after deleting the person&amp;#39;s body, &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;           &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;skin, and hair. leave the clothes in front of a white background&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;,
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;num_inference_steps&lt;&#x2F;span&gt;&lt;span&gt;=&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;50&lt;&#x2F;span&gt;&lt;span&gt;,
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;generator&lt;&#x2F;span&gt;&lt;span&gt;=torch.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;manual_seed&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;42&lt;&#x2F;span&gt;&lt;span&gt;)
-&lt;&#x2F;span&gt;&lt;span&gt;).images[&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;0&lt;&#x2F;span&gt;&lt;span&gt;]
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 卸载 Extract LoRA
-&lt;&#x2F;span&gt;&lt;span&gt;pipeline.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;unload_lora_weights&lt;&#x2F;span&gt;&lt;span&gt;()
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;extracted.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;save&lt;&#x2F;span&gt;&lt;span&gt;(&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;extracted_clothing.jpg&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;)
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# ===== Stage 2: 虚拟试穿 =====
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 加载 TryOn LoRA
-&lt;&#x2F;span&gt;&lt;span&gt;pipeline.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;load_lora_weights&lt;&#x2F;span&gt;&lt;span&gt;(
-&lt;&#x2F;span&gt;&lt;span&gt;    &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;path&#x2F;to&#x2F;tryon_lora&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;,
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;weight_name&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;qwen_edit_tryon_clothes.safetensors&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;,
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;adapter_name&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;tryon&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;)
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 输入目标人物 + 提取出的衣服
-&lt;&#x2F;span&gt;&lt;span&gt;target_person = Image.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;open&lt;&#x2F;span&gt;&lt;span&gt;(&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;target_person.jpg&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;).&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;convert&lt;&#x2F;span&gt;&lt;span&gt;(&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;RGB&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;)
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 试穿！
-&lt;&#x2F;span&gt;&lt;span&gt;result = &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;pipeline&lt;&#x2F;span&gt;&lt;span&gt;(
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;image&lt;&#x2F;span&gt;&lt;span&gt;=[target_person, extracted],
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;prompt&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;dress the clothing onto the person&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;,
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;num_inference_steps&lt;&#x2F;span&gt;&lt;span&gt;=&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;50&lt;&#x2F;span&gt;&lt;span&gt;,
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;generator&lt;&#x2F;span&gt;&lt;span&gt;=torch.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;manual_seed&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;42&lt;&#x2F;span&gt;&lt;span&gt;)
-&lt;&#x2F;span&gt;&lt;span&gt;).images[&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;0&lt;&#x2F;span&gt;&lt;span&gt;]
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 卸载 TryOn LoRA
-&lt;&#x2F;span&gt;&lt;span&gt;pipeline.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;unload_lora_weights&lt;&#x2F;span&gt;&lt;span&gt;()
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;result.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;save&lt;&#x2F;span&gt;&lt;span&gt;(&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;tryon_result.jpg&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;)
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;print&lt;&#x2F;span&gt;&lt;span&gt;(&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;虚拟试穿完成！&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;)
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;tui-li-you-hua&quot;&gt;推理优化&lt;&#x2F;h3&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 方案 1: FP8 量化（12GB VRAM）
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;from &lt;&#x2F;span&gt;&lt;span&gt;diffusers &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;import &lt;&#x2F;span&gt;&lt;span&gt;BitsAndBytesConfig
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;import &lt;&#x2F;span&gt;&lt;span&gt;bitsandbytes &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;as &lt;&#x2F;span&gt;&lt;span&gt;bnb
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;nf4_config = &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;BitsAndBytesConfig&lt;&#x2F;span&gt;&lt;span&gt;(
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;load_in_4bit&lt;&#x2F;span&gt;&lt;span&gt;=&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;True&lt;&#x2F;span&gt;&lt;span&gt;,
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;bnb_4bit_quant_type&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;nf4&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;,
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;bnb_4bit_compute_dtype&lt;&#x2F;span&gt;&lt;span&gt;=torch.bfloat16
-&lt;&#x2F;span&gt;&lt;span&gt;)
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;pipeline = QwenImageEditPlusPipeline.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;from_pretrained&lt;&#x2F;span&gt;&lt;span&gt;(
-&lt;&#x2F;span&gt;&lt;span&gt;    &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;Qwen&#x2F;Qwen-Image-Edit-2511&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;,
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;quantization_config&lt;&#x2F;span&gt;&lt;span&gt;=nf4_config,
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;torch_dtype&lt;&#x2F;span&gt;&lt;span&gt;=torch.bfloat16
-&lt;&#x2F;span&gt;&lt;span&gt;)
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 方案 2: Lightning LoRA 加速（4 步生成）
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 社区提供了 4-step Lightning LoRA，可以将 50 步推理压缩到 4 步
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 代价是轻微的质量下降，但速度提升 10x+
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 方案 3: 使用 DiffSynth-Studio 的逐层 offload
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 极端情况下可在 4GB VRAM 上运行推理
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;bu-shu-jia-gou&quot;&gt;部署架构&lt;&#x2F;h3&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;┌─────────────────────────────────────────────────────────┐
-&lt;&#x2F;span&gt;&lt;span&gt;│                    生产部署架构                           │
-&lt;&#x2F;span&gt;&lt;span&gt;│                                                          │
-&lt;&#x2F;span&gt;&lt;span&gt;│  ┌─────────────┐     ┌──────────────────────────────┐   │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │             │     │        GPU Server             │   │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │   Web App   │ ──▶ │  ┌─────────────────────────┐ │   │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │  (Gradio&#x2F;   │     │  │   FastAPI &#x2F; Triton       │ │   │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │   React)    │ ◀── │  │                          │ │   │
-&lt;&#x2F;span&gt;&lt;span&gt;│  │             │     │  │  Pipeline (常驻显存)      │ │   │
-&lt;&#x2F;span&gt;&lt;span&gt;│  └─────────────┘     │  │  ├── Extract LoRA (按需)  │ │   │
-&lt;&#x2F;span&gt;&lt;span&gt;│                       │  │  └── TryOn LoRA (按需)   │ │   │
-&lt;&#x2F;span&gt;&lt;span&gt;│                       │  │                          │ │   │
-&lt;&#x2F;span&gt;&lt;span&gt;│                       │  │  load&#x2F;unload LoRA ~0.5s  │ │   │
-&lt;&#x2F;span&gt;&lt;span&gt;│                       │  └─────────────────────────┘ │   │
-&lt;&#x2F;span&gt;&lt;span&gt;│                       └──────────────────────────────┘   │
-&lt;&#x2F;span&gt;&lt;span&gt;│                                                          │
-&lt;&#x2F;span&gt;&lt;span&gt;│  要点：                                                   │
-&lt;&#x2F;span&gt;&lt;span&gt;│  • Pipeline 常驻 GPU，只切换 LoRA 权重                    │
-&lt;&#x2F;span&gt;&lt;span&gt;│  • LoRA 切换极快（&amp;lt;1 秒），不需要重载模型                  │
-&lt;&#x2F;span&gt;&lt;span&gt;│  • 单次推理 ~30-60s（50 步），Lightning LoRA ~5-10s（4步） │
-&lt;&#x2F;span&gt;&lt;span&gt;└─────────────────────────────────────────────────────────┘
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;hr &#x2F;&gt;
-&lt;h2 id=&quot;评估与优化策略&quot;&gt;评估与优化策略&lt;&#x2F;h2&gt;
-&lt;h3 id=&quot;liang-hua-ping-gu-zhi-biao&quot;&gt;量化评估指标&lt;&#x2F;h3&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;指标&lt;&#x2F;th&gt;&lt;th&gt;含义&lt;&#x2F;th&gt;&lt;th&gt;目标&lt;&#x2F;th&gt;&lt;th&gt;工具&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;FID&lt;&#x2F;strong&gt; ↓&lt;&#x2F;td&gt;&lt;td&gt;生成图与真实图的分布距离&lt;&#x2F;td&gt;&lt;td&gt;越低越好&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;pytorch-fid&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;SSIM&lt;&#x2F;strong&gt; ↑&lt;&#x2F;td&gt;&lt;td&gt;结构相似度&lt;&#x2F;td&gt;&lt;td&gt;越高越好&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;scikit-image&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;LPIPS&lt;&#x2F;strong&gt; ↓&lt;&#x2F;td&gt;&lt;td&gt;感知相似度&lt;&#x2F;td&gt;&lt;td&gt;越低越好&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;lpips&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;CLIP Score&lt;&#x2F;strong&gt; ↑&lt;&#x2F;td&gt;&lt;td&gt;图文一致性&lt;&#x2F;td&gt;&lt;td&gt;越高越好&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;transformers&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;h3 id=&quot;ren-gong-ping-gu-wei-du&quot;&gt;人工评估维度&lt;&#x2F;h3&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;┌─ VTON 效果人工评估表 ─────────────────────────────────────┐
-&lt;&#x2F;span&gt;&lt;span&gt;│                                                            │
-&lt;&#x2F;span&gt;&lt;span&gt;│  1. 衣服保真度 (1-5 分)                                     │
-&lt;&#x2F;span&gt;&lt;span&gt;│     衣服的颜色、图案、版型是否与原图一致？                     │
-&lt;&#x2F;span&gt;&lt;span&gt;│                                                            │
-&lt;&#x2F;span&gt;&lt;span&gt;│  2. 人体自然度 (1-5 分)                                     │
-&lt;&#x2F;span&gt;&lt;span&gt;│     穿上衣服后人体是否自然？有无变形、遮挡不当？              │
-&lt;&#x2F;span&gt;&lt;span&gt;│                                                            │
-&lt;&#x2F;span&gt;&lt;span&gt;│  3. 身份保持 (1-5 分)                                       │
-&lt;&#x2F;span&gt;&lt;span&gt;│     换装后人脸&#x2F;发型&#x2F;肤色是否改变？                            │
-&lt;&#x2F;span&gt;&lt;span&gt;│                                                            │
-&lt;&#x2F;span&gt;&lt;span&gt;│  4. 边缘质量 (1-5 分)                                       │
-&lt;&#x2F;span&gt;&lt;span&gt;│     衣服和人体的接缝处是否自然？有无锯齿&#x2F;溢色？              │
-&lt;&#x2F;span&gt;&lt;span&gt;│                                                            │
-&lt;&#x2F;span&gt;&lt;span&gt;│  5. 整体审美 (1-5 分)                                       │
-&lt;&#x2F;span&gt;&lt;span&gt;│     整张图看起来是否像真实照片？                              │
-&lt;&#x2F;span&gt;&lt;span&gt;│                                                            │
-&lt;&#x2F;span&gt;&lt;span&gt;└────────────────────────────────────────────────────────────┘
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;die-dai-you-hua-lu-jing&quot;&gt;迭代优化路径&lt;&#x2F;h3&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;Round 1: 基线验证
-&lt;&#x2F;span&gt;&lt;span&gt;  ├── 20 组数据 + 3000 步训练
-&lt;&#x2F;span&gt;&lt;span&gt;  ├── 验证 Pipeline 是否跑通
-&lt;&#x2F;span&gt;&lt;span&gt;  └── 收集第一批结果，找出主要问题
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;Round 2: 数据优化
-&lt;&#x2F;span&gt;&lt;span&gt;  ├── 根据 Round 1 的问题，针对性补充数据
-&lt;&#x2F;span&gt;&lt;span&gt;  ├── 比如衣服细节丢失 → 增加特写数据
-&lt;&#x2F;span&gt;&lt;span&gt;  └── 比如体型变形 → 增加体型多样性
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;Round 3: 参数调优
-&lt;&#x2F;span&gt;&lt;span&gt;  ├── 尝试不同 rank (16&#x2F;32&#x2F;64)
-&lt;&#x2F;span&gt;&lt;span&gt;  ├── 尝试不同学习率 (5e-5 ~ 2e-4)
-&lt;&#x2F;span&gt;&lt;span&gt;  └── 调整训练步数 (2000 ~ 5000)
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;Round 4: 质量提升
-&lt;&#x2F;span&gt;&lt;span&gt;  ├── 增加数据到 50-100 组
-&lt;&#x2F;span&gt;&lt;span&gt;  ├── 引入后处理（SeedVR2 超分、面部修复）
-&lt;&#x2F;span&gt;&lt;span&gt;  └── 多种衣物类型测试（上衣&#x2F;裤子&#x2F;裙子&#x2F;外套）
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;hr &#x2F;&gt;
-&lt;h2 id=&quot;已验证的参考案例&quot;&gt;已验证的参考案例&lt;&#x2F;h2&gt;
-&lt;h3 id=&quot;james-skelton-de-clothing-try-on-app-digitalocean&quot;&gt;James Skelton 的 Clothing Try-On App (DigitalOcean)&lt;&#x2F;h3&gt;
-&lt;p&gt;这是目前最完整的 Qwen-Image-Edit VTON 参考实现，由 DigitalOcean 技术布道师 &lt;a href=&quot;https:&#x2F;&#x2F;www.digitalocean.com&#x2F;community&#x2F;tutorials&#x2F;qwen-image-edit-clothing-try-on-application&quot;&gt;James Skelton&lt;&#x2F;a&gt; 发布：&lt;&#x2F;p&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;项目&lt;&#x2F;th&gt;&lt;th&gt;详情&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;基座模型&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;Qwen-Image-Edit-2509&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;训练工具&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;Ostris AI-Toolkit&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;训练硬件&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;NVIDIA H100 (GPU Droplet)&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;训练步数&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;3000 步 &#x2F; LoRA&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Batch Size&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;4&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;训练数据&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;20 组 &#x2F; LoRA&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;LoRA 数量&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;2 个（Extract + TryOn）&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;推理框架&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;Diffusers &lt;code&gt;QwenImageEditPlusPipeline&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;部署平台&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;HuggingFace Spaces (Gradio)&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;HF 模型&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;JamesDigitalOcean&#x2F;Qwen_Image_Edit_Extract_Clothing&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;JamesDigitalOcean&#x2F;Qwen_Image_Edit_Try_On_Clothes&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
+&lt;p&gt;⚠️ &lt;strong&gt;重要提示&lt;/strong&gt;：Musubi Tuner 的 Edit 数据集配置要求控制图和目标图通过文件名配对。确保 &lt;code&gt;control/001.jpg&lt;/code&gt; 对应 &lt;code&gt;target/001.jpg&lt;/code&gt;，caption 文件为 &lt;code&gt;001.txt&lt;/code&gt;。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h3 id=&quot;gong-kai-shu-ju-ji-zi-yuan&quot;&gt;公开数据集资源&lt;/h3&gt;
+&lt;p&gt;如果不想从零采集，可以利用这些公开数据集作为起点：&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;数据集&lt;/th&gt;&lt;th&gt;规模&lt;/th&gt;&lt;th&gt;分辨率&lt;/th&gt;&lt;th&gt;特点&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;VITON-HD&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;13,679 对&lt;/td&gt;&lt;td&gt;1024×768&lt;/td&gt;&lt;td&gt;最主流，上身衣物，含 DensePose&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Dress Code&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;53,795 对&lt;/td&gt;&lt;td&gt;1024×768&lt;/td&gt;&lt;td&gt;多品类（上衣+下装+裙子）&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;SAMP-VTONS&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;21,104 训练&lt;/td&gt;&lt;td&gt;786×1024&lt;/td&gt;&lt;td&gt;多姿态，含文本描述&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;DeepFashion&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;52,712+&lt;/td&gt;&lt;td&gt;多种&lt;/td&gt;&lt;td&gt;丰富的服装属性标注&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;但公开数据集需要改造才能用于 Edit 模型训练——需要把传统 VTON 数据集的 (person, garment, result) 三元组转换为 (control_image, caption, target_image) 格式。&lt;/p&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;训练环境搭建&quot;&gt;训练环境搭建&lt;/h2&gt;
+&lt;h3 id=&quot;gong-ju-xuan-ze-musubi-tuner-vs-ai-toolkit&quot;&gt;工具选择：Musubi Tuner vs AI-Toolkit&lt;/h3&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;维度&lt;/th&gt;&lt;th&gt;Musubi Tuner (kohya-ss)&lt;/th&gt;&lt;th&gt;AI-Toolkit (Ostris)&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Edit-2511 支持&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;✅ 原生 &lt;code&gt;--model_version edit-2511&lt;/code&gt;&lt;/td&gt;&lt;td&gt;✅ 有配置模板&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;社区活跃度&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;高，1.7k+ stars&lt;/td&gt;&lt;td&gt;高，James Skelton (DigitalOcean) 验证&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;VRAM 优化&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;Block swap，最低 6GB VRAM&lt;/td&gt;&lt;td&gt;标准 gradient checkpointing&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;预缓存&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;✅ Latent + Text Encoder&lt;/td&gt;&lt;td&gt;✅ 支持&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Torch Compile&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;✅ 加速训练&lt;/td&gt;&lt;td&gt;⚠️ 部分支持&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;GUI&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;SECourses 提供 1-click 安装&lt;/td&gt;&lt;td&gt;RunComfy 提供 Web 界面&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;我的选择&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;✅ 主力&lt;/td&gt;&lt;td&gt;备选&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;h3 id=&quot;musubi-tuner-an-zhuang&quot;&gt;Musubi Tuner 安装&lt;/h3&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 1. 克隆仓库&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;git&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; clone https://github.com/kohya-ss/musubi-tuner.git&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;cd&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; musubi-tuner&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 2. 创建虚拟环境&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;python&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -m&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; venv venv&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;source&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; venv/bin/activate&lt;/span&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;  # Linux/Mac&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# venv\Scripts\activate   # Windows&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 3. 安装依赖&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;pip&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; install&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -r&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; requirements.txt&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;pip&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; install accelerate&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 4. 下载模型（约 60GB 总计）&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# DiT 模型&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;huggingface-cli&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; download Qwen/Qwen-Image-Edit-2511&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; --local-dir&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; models/dit&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# VAE 模型&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;huggingface-cli&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; download Qwen/Qwen-Image-Edit-2511&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; --include&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;vae/*&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; --local-dir&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; models/vae&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# Text Encoder (Qwen2.5-VL)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;huggingface-cli&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; download Qwen/Qwen2.5-VL-7B-Instruct&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; --local-dir&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; models/text_encoder&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;ying-jian-yao-qiu&quot;&gt;硬件要求&lt;/h3&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;┌─────────────────────────────────────────────────────────────┐&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                    硬件需求速查表                             │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├──────────────┬──────────────────────────────────────────────┤&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│              │  训练                     推理               │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├──────────────┼──────────────────────────────────────────────┤&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ VRAM (最低)  │  6 GB (极限优化)          6 GB (GGUF/NF4)   │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ VRAM (推荐)  │  24 GB (RTX 4090/5090)   12 GB (FP8)       │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ VRAM (舒适)  │  48 GB+ (A6000)          24 GB (BF16)      │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ 系统内存     │  64 GB+                  32 GB+             │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ 存储空间     │  100 GB+ (模型+缓存)     60 GB (模型)       │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ GPU 型号     │  RTX 4090 / H100 / A6000  RTX 3060+         │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├──────────────┼──────────────────────────────────────────────┤&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ 云服务价格参考│                                              │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ RunPod       │  RTX 4090: ~$0.44/hr                        │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ Lambda Labs  │  H100: ~$2.49/hr                            │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ Vast.ai      │  RTX 4090: ~$0.35/hr                        │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└──────────────┴──────────────────────────────────────────────┘&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;vram-you-hua-ji-qiao&quot;&gt;VRAM 优化技巧&lt;/h3&gt;
+&lt;p&gt;如果你手头只有 24GB 显卡（比如 RTX 4090），以下优化可以帮你跑通训练：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# Block swap：将部分 Transformer 块交换到 CPU 内存&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;--blocks_to_swap&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 20&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# FP8 量化 Text Encoder&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;--fp8_vl&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 降低分辨率（从 1024 降到 512/768）&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 在 dataset.toml 中设置 resolution = [768, 768]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 减小 LoRA rank&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;--network_dim&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 16&lt;/span&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;  # 而不是默认的 64 或 128&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# Gradient checkpointing&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;--gradient_checkpointing&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;lora-训练实战&quot;&gt;LoRA 训练实战&lt;/h2&gt;
+&lt;h3 id=&quot;stage-1-xun-lian-yi-fu-ti-qu-qi-lora&quot;&gt;Stage 1：训练衣服提取器 LoRA&lt;/h3&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# Step 1: 预缓存 Latents（仅需运行一次）&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;python&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; src/musubi_tuner/qwen_image_cache_latents.py&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --dataset_config&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; dataset_extract.toml&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --vae&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; models/vae&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --model_version&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; edit-2511&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# Step 2: 预缓存 Text Encoder 输出（仅需运行一次）&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;python&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; src/musubi_tuner/qwen_image_cache_text_encoder_outputs.py&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --dataset_config&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; dataset_extract.toml&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --text_encoder&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; models/text_encoder&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --model_version&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; edit-2511&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --fp8_vl&lt;/span&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;  # 用 FP8 节省 VRAM&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# Step 3: 开始训练&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;accelerate&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; launch&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; --num_cpu_threads_per_process 1 --mixed_precision&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; bf16&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;    src/musubi_tuner/qwen_image_train_network.py&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --dit&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; models/dit&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --vae&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; models/vae&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --text_encoder&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; models/text_encoder&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --dataset_config&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; dataset_extract.toml&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --model_version&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; edit-2511&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --output_dir&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; output/extract_lora&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --output_name&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; qwen_edit_extract_clothing&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --network_module&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; networks.lora&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --network_dim 32 \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --network_alpha 16 \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --learning_rate&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; 1e-4&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --lr_scheduler&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; cosine_with_restarts&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --max_train_steps 3000 \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --save_every_n_steps 500 \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --optimizer_type&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; adamw8bit&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --mixed_precision&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; bf16&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --gradient_checkpointing \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --blocks_to_swap 20 \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --fp8_vl \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --seed 42&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;stage-2-xun-lian-shi-chuan-qi-lora&quot;&gt;Stage 2：训练试穿器 LoRA&lt;/h3&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 预缓存步骤同上，只需换 dataset config&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 训练试穿器&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;accelerate&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; launch&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; --num_cpu_threads_per_process 1 --mixed_precision&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; bf16&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;    src/musubi_tuner/qwen_image_train_network.py&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --dit&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; models/dit&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --vae&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; models/vae&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --text_encoder&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; models/text_encoder&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --dataset_config&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; dataset_tryon.toml&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --model_version&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; edit-2511&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --output_dir&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; output/tryon_lora&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --output_name&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; qwen_edit_tryon_clothes&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --network_module&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; networks.lora&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --network_dim 32 \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --network_alpha 16 \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --learning_rate&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; 1e-4&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --lr_scheduler&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; cosine_with_restarts&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --max_train_steps 3000 \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --save_every_n_steps 500 \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --optimizer_type&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; adamw8bit&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --mixed_precision&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; bf16&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --gradient_checkpointing \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --blocks_to_swap 20 \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --fp8_vl \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --seed 42&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;guan-jian-xun-lian-can-shu-jie-du&quot;&gt;关键训练参数解读&lt;/h3&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;┌───────────────────────────────────────────────────────────────┐&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                 LoRA 训练参数速查                               │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├──────────────────┬────────┬──────────────────────────────────┤&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ 参数              │ 推荐值  │ 说明                            │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├──────────────────┼────────┼──────────────────────────────────┤&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ network_dim      │ 32     │ LoRA 秩，越大容量越大但易过拟合   │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ network_alpha    │ 16     │ 缩放因子，通常设为 dim 的一半     │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ learning_rate    │ 1e-4   │ 太高震荡，太低学不动              │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ max_train_steps  │ 3000   │ 20 张数据约训 3000 步            │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ optimizer        │ adamw  │ AdamW 8bit 省 VRAM              │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ blocks_to_swap   │ 20     │ 24GB VRAM 建议 20               │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ fp8_vl           │ 开启   │ Text Encoder FP8 量化            │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ seed             │ 42     │ 固定种子便于复现                  │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├──────────────────┼────────┼──────────────────────────────────┤&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ 数据集配置        │        │                                  │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ resolution       │ 1024   │ 768 可省 VRAM，1024 效果更好     │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ batch_size       │ 1-4    │ VRAM 允许时增大加速收敛           │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ enable_bucket    │ true   │ 支持不同分辨率图片                │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└──────────────────┴────────┴──────────────────────────────────┘&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;xun-lian-guo-cheng-jian-kong&quot;&gt;训练过程监控&lt;/h3&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 使用 TensorBoard 监控&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;tensorboard&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; --logdir&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; output/extract_lora/logs&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 关注这些指标：&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 1. loss 曲线：应该稳步下降&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 2. 学习率变化：cosine scheduler 应该平滑衰减&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 3. 每 500 步的 checkpoint：用来做中间效果测试&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;chang-jian-xun-lian-wen-ti-yu-jie-jue&quot;&gt;常见训练问题与解决&lt;/h3&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;问题&lt;/th&gt;&lt;th&gt;可能原因&lt;/th&gt;&lt;th&gt;解决方案&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;Loss 不下降&lt;/td&gt;&lt;td&gt;学习率太小 / 数据格式错误&lt;/td&gt;&lt;td&gt;检查数据三元组是否正确配对&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;过拟合（训练好测试差）&lt;/td&gt;&lt;td&gt;数据太少 / rank 太高&lt;/td&gt;&lt;td&gt;降低 &lt;code&gt;network_dim&lt;/code&gt;，增加数据量&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;OOM (显存不足)&lt;/td&gt;&lt;td&gt;分辨率太高 / batch 太大&lt;/td&gt;&lt;td&gt;增加 &lt;code&gt;blocks_to_swap&lt;/code&gt;，降分辨率&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;输出有伪影&lt;/td&gt;&lt;td&gt;训练步数不够 / 数据质量差&lt;/td&gt;&lt;td&gt;检查数据质量，适当增加步数&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;衣服细节丢失&lt;/td&gt;&lt;td&gt;LoRA 容量不足&lt;/td&gt;&lt;td&gt;增加 &lt;code&gt;network_dim&lt;/code&gt; 到 64&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;人体变形&lt;/td&gt;&lt;td&gt;数据多样性不足&lt;/td&gt;&lt;td&gt;增加不同体型的训练样本&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;推理与部署&quot;&gt;推理与部署&lt;/h2&gt;
+&lt;h3 id=&quot;wan-zheng-tui-li-dai-ma&quot;&gt;完整推理代码&lt;/h3&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;import&lt;/span&gt;&lt;span&gt; torch&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;from&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; PIL&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; import&lt;/span&gt;&lt;span&gt; Image&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;from&lt;/span&gt;&lt;span&gt; diffusers&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; import&lt;/span&gt;&lt;span&gt; QwenImageEditPlusPipeline&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 加载基座模型&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;pipeline&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span&gt; QwenImageEditPlusPipeline.from_pretrained(&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;    &amp;quot;Qwen/Qwen-Image-Edit-2511&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;    torch_dtype&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span&gt;torch.bfloat16&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;).to(&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;cuda&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# ===== Stage 1: 衣服提取 =====&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 加载 Extract LoRA&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;pipeline.load_lora_weights(&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;    &amp;quot;path/to/extract_lora&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;    weight_name&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;qwen_edit_extract_clothing.safetensors&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;    adapter_name&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;extract&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 输入模特照片&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;model_photo&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span&gt; Image.open(&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;model_wearing_dress.jpg&amp;quot;&lt;/span&gt;&lt;span&gt;).convert(&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;RGB&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 提取衣服&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;extracted&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span&gt; pipeline(&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;    image&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span&gt;[model_photo],&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;    prompt&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;remove the person from this image, but leave the outfit. &amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;           &amp;quot;the clothes should remain after deleting the person&amp;#39;s body, &amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;           &amp;quot;skin, and hair. leave the clothes in front of a white background&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;    num_inference_steps&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;50&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;    generator&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span&gt;torch.manual_seed(&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;42&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;).images[&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;0&lt;/span&gt;&lt;span&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 卸载 Extract LoRA&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;pipeline.unload_lora_weights()&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;extracted.save(&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;extracted_clothing.jpg&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# ===== Stage 2: 虚拟试穿 =====&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 加载 TryOn LoRA&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;pipeline.load_lora_weights(&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;    &amp;quot;path/to/tryon_lora&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;    weight_name&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;qwen_edit_tryon_clothes.safetensors&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;    adapter_name&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;tryon&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 输入目标人物 + 提取出的衣服&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;target_person&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span&gt; Image.open(&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;target_person.jpg&amp;quot;&lt;/span&gt;&lt;span&gt;).convert(&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;RGB&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 试穿！&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;result&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span&gt; pipeline(&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;    image&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span&gt;[target_person, extracted],&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;    prompt&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;dress the clothing onto the person&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;    num_inference_steps&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;50&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;    generator&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span&gt;torch.manual_seed(&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;42&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;).images[&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;0&lt;/span&gt;&lt;span&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 卸载 TryOn LoRA&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;pipeline.unload_lora_weights()&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;result.save(&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;tryon_result.jpg&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;print&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;虚拟试穿完成！&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;tui-li-you-hua&quot;&gt;推理优化&lt;/h3&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 方案 1: FP8 量化（12GB VRAM）&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;from&lt;/span&gt;&lt;span&gt; diffusers&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; import&lt;/span&gt;&lt;span&gt; BitsAndBytesConfig&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;import&lt;/span&gt;&lt;span&gt; bitsandbytes&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; as&lt;/span&gt;&lt;span&gt; bnb&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;nf4_config&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span&gt; BitsAndBytesConfig(&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;    load_in_4bit&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;True&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;    bnb_4bit_quant_type&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;nf4&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;    bnb_4bit_compute_dtype&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span&gt;torch.bfloat16&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;pipeline&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span&gt; QwenImageEditPlusPipeline.from_pretrained(&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;    &amp;quot;Qwen/Qwen-Image-Edit-2511&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;    quantization_config&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span&gt;nf4_config,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;    torch_dtype&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span&gt;torch.bfloat16&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 方案 2: Lightning LoRA 加速（4 步生成）&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 社区提供了 4-step Lightning LoRA，可以将 50 步推理压缩到 4 步&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 代价是轻微的质量下降，但速度提升 10x+&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 方案 3: 使用 DiffSynth-Studio 的逐层 offload&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 极端情况下可在 4GB VRAM 上运行推理&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;bu-shu-jia-gou&quot;&gt;部署架构&lt;/h3&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;┌─────────────────────────────────────────────────────────┐&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                    生产部署架构                           │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                                                          │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  ┌─────────────┐     ┌──────────────────────────────┐   │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │             │     │        GPU Server             │   │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │   Web App   │ ──▶ │  ┌─────────────────────────┐ │   │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │  (Gradio/   │     │  │   FastAPI / Triton       │ │   │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │   React)    │ ◀── │  │                          │ │   │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  │             │     │  │  Pipeline (常驻显存)      │ │   │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  └─────────────┘     │  │  ├── Extract LoRA (按需)  │ │   │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                       │  │  └── TryOn LoRA (按需)   │ │   │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                       │  │                          │ │   │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                       │  │  load/unload LoRA ~0.5s  │ │   │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                       │  └─────────────────────────┘ │   │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                       └──────────────────────────────┘   │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                                                          │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  要点：                                                   │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  • Pipeline 常驻 GPU，只切换 LoRA 权重                    │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  • LoRA 切换极快（&amp;lt;1 秒），不需要重载模型                  │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  • 单次推理 ~30-60s（50 步），Lightning LoRA ~5-10s（4步） │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└─────────────────────────────────────────────────────────┘&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;评估与优化策略&quot;&gt;评估与优化策略&lt;/h2&gt;
+&lt;h3 id=&quot;liang-hua-ping-gu-zhi-biao&quot;&gt;量化评估指标&lt;/h3&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;指标&lt;/th&gt;&lt;th&gt;含义&lt;/th&gt;&lt;th&gt;目标&lt;/th&gt;&lt;th&gt;工具&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;FID&lt;/strong&gt; ↓&lt;/td&gt;&lt;td&gt;生成图与真实图的分布距离&lt;/td&gt;&lt;td&gt;越低越好&lt;/td&gt;&lt;td&gt;&lt;code&gt;pytorch-fid&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;SSIM&lt;/strong&gt; ↑&lt;/td&gt;&lt;td&gt;结构相似度&lt;/td&gt;&lt;td&gt;越高越好&lt;/td&gt;&lt;td&gt;&lt;code&gt;scikit-image&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;LPIPS&lt;/strong&gt; ↓&lt;/td&gt;&lt;td&gt;感知相似度&lt;/td&gt;&lt;td&gt;越低越好&lt;/td&gt;&lt;td&gt;&lt;code&gt;lpips&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;CLIP Score&lt;/strong&gt; ↑&lt;/td&gt;&lt;td&gt;图文一致性&lt;/td&gt;&lt;td&gt;越高越好&lt;/td&gt;&lt;td&gt;&lt;code&gt;transformers&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;h3 id=&quot;ren-gong-ping-gu-wei-du&quot;&gt;人工评估维度&lt;/h3&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;┌─ VTON 效果人工评估表 ─────────────────────────────────────┐&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                                                            │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  1. 衣服保真度 (1-5 分)                                     │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│     衣服的颜色、图案、版型是否与原图一致？                     │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                                                            │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  2. 人体自然度 (1-5 分)                                     │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│     穿上衣服后人体是否自然？有无变形、遮挡不当？              │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                                                            │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  3. 身份保持 (1-5 分)                                       │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│     换装后人脸/发型/肤色是否改变？                            │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                                                            │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  4. 边缘质量 (1-5 分)                                       │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│     衣服和人体的接缝处是否自然？有无锯齿/溢色？              │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                                                            │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│  5. 整体审美 (1-5 分)                                       │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│     整张图看起来是否像真实照片？                              │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│                                                            │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└────────────────────────────────────────────────────────────┘&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;die-dai-you-hua-lu-jing&quot;&gt;迭代优化路径&lt;/h3&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Round 1: 基线验证&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ├── 20 组数据 + 3000 步训练&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ├── 验证 Pipeline 是否跑通&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  └── 收集第一批结果，找出主要问题&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Round 2: 数据优化&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ├── 根据 Round 1 的问题，针对性补充数据&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ├── 比如衣服细节丢失 → 增加特写数据&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  └── 比如体型变形 → 增加体型多样性&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Round 3: 参数调优&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ├── 尝试不同 rank (16/32/64)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ├── 尝试不同学习率 (5e-5 ~ 2e-4)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  └── 调整训练步数 (2000 ~ 5000)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Round 4: 质量提升&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ├── 增加数据到 50-100 组&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ├── 引入后处理（SeedVR2 超分、面部修复）&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  └── 多种衣物类型测试（上衣/裤子/裙子/外套）&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;已验证的参考案例&quot;&gt;已验证的参考案例&lt;/h2&gt;
+&lt;h3 id=&quot;james-skelton-de-clothing-try-on-app-digitalocean&quot;&gt;James Skelton 的 Clothing Try-On App (DigitalOcean)&lt;/h3&gt;
+&lt;p&gt;这是目前最完整的 Qwen-Image-Edit VTON 参考实现，由 DigitalOcean 技术布道师 &lt;a rel=&quot;external&quot; href=&quot;https://www.digitalocean.com/community/tutorials/qwen-image-edit-clothing-try-on-application&quot;&gt;James Skelton&lt;/a&gt; 发布：&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;项目&lt;/th&gt;&lt;th&gt;详情&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;基座模型&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;Qwen-Image-Edit-2509&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;训练工具&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;Ostris AI-Toolkit&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;训练硬件&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;NVIDIA H100 (GPU Droplet)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;训练步数&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;3000 步 / LoRA&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Batch Size&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;4&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;训练数据&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;20 组 / LoRA&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;LoRA 数量&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;2 个（Extract + TryOn）&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;推理框架&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;Diffusers &lt;code&gt;QwenImageEditPlusPipeline&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;部署平台&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;HuggingFace Spaces (Gradio)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;HF 模型&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;JamesDigitalOcean/Qwen_Image_Edit_Extract_Clothing&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;JamesDigitalOcean/Qwen_Image_Edit_Try_On_Clothes&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
 &lt;blockquote&gt;
-&lt;p&gt;这个案例证明了：&lt;strong&gt;仅需 20 组训练数据 + 3000 步训练，就能得到可用的 VTON LoRA&lt;&#x2F;strong&gt;。这对于快速验证 POC 来说是极好的消息。&lt;&#x2F;p&gt;
-&lt;&#x2F;blockquote&gt;
-&lt;h3 id=&quot;civitai-she-qu-vton-lora&quot;&gt;CivitAI 社区 VTON LoRA&lt;&#x2F;h3&gt;
-&lt;p&gt;Reddit 和 CivitAI 社区也有多位用户分享了 VTON LoRA：&lt;&#x2F;p&gt;
+&lt;p&gt;这个案例证明了：&lt;strong&gt;仅需 20 组训练数据 + 3000 步训练，就能得到可用的 VTON LoRA&lt;/strong&gt;。这对于快速验证 POC 来说是极好的消息。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h3 id=&quot;civitai-she-qu-vton-lora&quot;&gt;CivitAI 社区 VTON LoRA&lt;/h3&gt;
+&lt;p&gt;Reddit 和 CivitAI 社区也有多位用户分享了 VTON LoRA：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;衣服提取 LoRA + 试穿 LoRA 的组合方案&lt;&#x2F;li&gt;
-&lt;li&gt;注意：社区反馈部分结果有质量下降，建议配合 SeedVR2 超分修复&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;h3 id=&quot;cu-vton-xue-shu-fang-an&quot;&gt;Cu-VTON 学术方案&lt;&#x2F;h3&gt;
-&lt;p&gt;EmergentMind 收录的 Cu-VTON 论文提出了更学术化的方案：&lt;&#x2F;p&gt;
+&lt;li&gt;衣服提取 LoRA + 试穿 LoRA 的组合方案&lt;/li&gt;
+&lt;li&gt;注意：社区反馈部分结果有质量下降，建议配合 SeedVR2 超分修复&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;cu-vton-xue-shu-fang-an&quot;&gt;Cu-VTON 学术方案&lt;/h3&gt;
+&lt;p&gt;EmergentMind 收录的 Cu-VTON 论文提出了更学术化的方案：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;多概念 LoRA 注入（人物身份 + 服装风格先验）&lt;&#x2F;li&gt;
-&lt;li&gt;DensePose&#x2F;ControlNet 条件辅助&lt;&#x2F;li&gt;
-&lt;li&gt;BLIP2+CLIP 语义增强&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;适合追求极致效果但不急于商业化的场景&lt;&#x2F;strong&gt;&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;hr &#x2F;&gt;
-&lt;h2 id=&quot;完整-roadmap-与-checklist&quot;&gt;完整 Roadmap 与 Checklist&lt;&#x2F;h2&gt;
-&lt;h3 id=&quot;xiang-mu-shi-jian-xian&quot;&gt;项目时间线&lt;&#x2F;h3&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;Week 1: 基础设施
-&lt;&#x2F;span&gt;&lt;span&gt;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;Day 1-2: 环境搭建
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 安装 Musubi Tuner + 依赖
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 下载 Qwen-Image-Edit-2511 模型（DiT+VAE+TextEncoder）
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 验证基座模型推理正常
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 安装 AI-Toolkit 作为备选
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;Day 3-5: 数据采集与标注
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 确定衣服品类范围（上衣&#x2F;裤子&#x2F;裙子&#x2F;外套）
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 采集 30 组 Extract 训练数据（模特照 + 衣服平铺图）
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 采集 30 组 TryOn 训练数据（人物 + 衣服 + 穿着效果）
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 编写标注脚本，批量生成 caption.txt
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 数据质量检查 + 清洗
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;Day 6-7: 数据预处理
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 统一图片分辨率（1024×1024）
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 运行 latent 预缓存
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 运行 text encoder 输出预缓存
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 验证 dataset.toml 配置正确
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-&lt;&#x2F;span&gt;&lt;span&gt;Week 2: 训练与迭代
-&lt;&#x2F;span&gt;&lt;span&gt;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;Day 8-9: Stage 1 训练（Extract LoRA）
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 运行 3000 步训练
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 在 500&#x2F;1000&#x2F;1500&#x2F;2000&#x2F;2500&#x2F;3000 步各保存 checkpoint
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 逐一测试每个 checkpoint 的效果
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 选出最佳 checkpoint
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;Day 10-11: Stage 2 训练（TryOn LoRA）
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 运行 3000 步训练
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 同样保存多个 checkpoint 并测试
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 选出最佳 checkpoint
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;Day 12-14: 联合测试与迭代
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 将两个 LoRA 串联测试端到端效果
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 收集失败案例，分析原因
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 补充数据 &#x2F; 调整参数，进行第二轮训练
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 量化评估（FID&#x2F;SSIM&#x2F;LPIPS）
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-&lt;&#x2F;span&gt;&lt;span&gt;Week 3: 优化与部署
-&lt;&#x2F;span&gt;&lt;span&gt;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;Day 15-17: 质量优化
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 增加训练数据到 50-100 组
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 尝试不同 LoRA rank (16&#x2F;32&#x2F;64)
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 引入后处理 pipeline（超分、面部修复）
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 多品类衣物系统测试
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;Day 18-19: 推理优化
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 测试 FP8&#x2F;NF4 量化推理
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 测试 Lightning LoRA 4 步快速推理
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 优化推理速度，目标 &amp;lt;30s&#x2F;图
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 编写 Gradio Demo
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;Day 20-21: 部署
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 打包成 FastAPI 服务
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 部署到云 GPU（RunPod&#x2F;Lambda）
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 压力测试
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 编写 API 文档
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-&lt;&#x2F;span&gt;&lt;span&gt;后续: 持续改进
-&lt;&#x2F;span&gt;&lt;span&gt;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 等 Qwen-Image 2.0 工具链成熟后迁移
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 探索 Layered 模型做分层试衣
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 加入 DensePose&#x2F;ControlNet 条件辅助
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ 构建自动评估 pipeline
-&lt;&#x2F;span&gt;&lt;span&gt;  ☐ A&#x2F;B 测试与用户反馈收集
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;he-xin-yi-lai-qing-dan&quot;&gt;核心依赖清单&lt;&#x2F;h3&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;模型文件:
-&lt;&#x2F;span&gt;&lt;span&gt;├── Qwen&#x2F;Qwen-Image-Edit-2511 (DiT)          ~40 GB
-&lt;&#x2F;span&gt;&lt;span&gt;├── Qwen&#x2F;Qwen-Image-Edit-2511 (VAE)          ~400 MB
-&lt;&#x2F;span&gt;&lt;span&gt;├── Qwen&#x2F;Qwen2.5-VL-7B-Instruct              ~15 GB
-&lt;&#x2F;span&gt;&lt;span&gt;└── (可选) Lightning LoRA (4-step)             ~100 MB
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;软件依赖:
-&lt;&#x2F;span&gt;&lt;span&gt;├── Python 3.10+
-&lt;&#x2F;span&gt;&lt;span&gt;├── PyTorch 2.1+ (CUDA 12.1)
-&lt;&#x2F;span&gt;&lt;span&gt;├── diffusers &amp;gt;= 0.36.0
-&lt;&#x2F;span&gt;&lt;span&gt;├── transformers &amp;gt;= 4.57
-&lt;&#x2F;span&gt;&lt;span&gt;├── accelerate
-&lt;&#x2F;span&gt;&lt;span&gt;├── bitsandbytes (量化)
-&lt;&#x2F;span&gt;&lt;span&gt;├── musubi-tuner (训练)
-&lt;&#x2F;span&gt;&lt;span&gt;└── tensorboard (监控)
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;硬件:
-&lt;&#x2F;span&gt;&lt;span&gt;├── 训练: NVIDIA GPU 24GB+ (RTX 4090 &#x2F; A6000 &#x2F; H100)
-&lt;&#x2F;span&gt;&lt;span&gt;├── 推理: NVIDIA GPU 6GB+ (RTX 3060+)
-&lt;&#x2F;span&gt;&lt;span&gt;└── 存储: 200 GB+ SSD
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;hr &#x2F;&gt;
-&lt;h2 id=&quot;xie-zai-zui-hou&quot;&gt;写在最后&lt;&#x2F;h2&gt;
-&lt;p&gt;回过头看，从 JCo-MVTON 到 Qwen-Image-Edit + LoRA 的方案迁移，本质上是一次&lt;strong&gt;范式转换&lt;&#x2F;strong&gt;：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;旧范式：设计专用架构解决专用问题
-&lt;&#x2F;span&gt;&lt;span&gt;  → 架构复杂、维护困难、无法复用
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;新范式：通用大模型 + 轻量微调 = 解决特定问题
-&lt;&#x2F;span&gt;&lt;span&gt;  → 架构简洁、维护容易、底座升级免费享受
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;Qwen-Image-Edit 的 LoRA VTON 方案目前已经被社区验证可行（James Skelton 的教程证明 20 张图 + 3000 步就能用），而且随着 Qwen-Image 2.0（7B 参数、2K 分辨率）的成熟，未来只会更好。&lt;&#x2F;p&gt;
-&lt;p&gt;最让我兴奋的一点是：&lt;strong&gt;这不只是换装&lt;&#x2F;strong&gt;。同样的思路可以扩展到发型试戴、配饰试戴、妆容试妆……只要你能构造出合适的训练三元组，LoRA 就能教模型学会新技能。&lt;&#x2F;p&gt;
-&lt;p&gt;下一步计划：先用 20 组数据做 POC 验证，确认 Pipeline 跑通后再扩大数据集做正式训练。欢迎关注后续的实战更新！&lt;&#x2F;p&gt;
-&lt;hr &#x2F;&gt;
-&lt;p&gt;&lt;strong&gt;参考资源&lt;&#x2F;strong&gt;：&lt;&#x2F;p&gt;
+&lt;li&gt;多概念 LoRA 注入（人物身份 + 服装风格先验）&lt;/li&gt;
+&lt;li&gt;DensePose/ControlNet 条件辅助&lt;/li&gt;
+&lt;li&gt;BLIP2+CLIP 语义增强&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;适合追求极致效果但不急于商业化的场景&lt;/strong&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;完整-roadmap-与-checklist&quot;&gt;完整 Roadmap 与 Checklist&lt;/h2&gt;
+&lt;h3 id=&quot;xiang-mu-shi-jian-xian&quot;&gt;项目时间线&lt;/h3&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Week 1: 基础设施&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Day 1-2: 环境搭建&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 安装 Musubi Tuner + 依赖&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 下载 Qwen-Image-Edit-2511 模型（DiT+VAE+TextEncoder）&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 验证基座模型推理正常&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 安装 AI-Toolkit 作为备选&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Day 3-5: 数据采集与标注&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 确定衣服品类范围（上衣/裤子/裙子/外套）&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 采集 30 组 Extract 训练数据（模特照 + 衣服平铺图）&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 采集 30 组 TryOn 训练数据（人物 + 衣服 + 穿着效果）&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 编写标注脚本，批量生成 caption.txt&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 数据质量检查 + 清洗&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Day 6-7: 数据预处理&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 统一图片分辨率（1024×1024）&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 运行 latent 预缓存&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 运行 text encoder 输出预缓存&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 验证 dataset.toml 配置正确&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Week 2: 训练与迭代&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Day 8-9: Stage 1 训练（Extract LoRA）&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 运行 3000 步训练&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 在 500/1000/1500/2000/2500/3000 步各保存 checkpoint&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 逐一测试每个 checkpoint 的效果&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 选出最佳 checkpoint&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Day 10-11: Stage 2 训练（TryOn LoRA）&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 运行 3000 步训练&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 同样保存多个 checkpoint 并测试&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 选出最佳 checkpoint&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Day 12-14: 联合测试与迭代&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 将两个 LoRA 串联测试端到端效果&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 收集失败案例，分析原因&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 补充数据 / 调整参数，进行第二轮训练&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 量化评估（FID/SSIM/LPIPS）&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Week 3: 优化与部署&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Day 15-17: 质量优化&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 增加训练数据到 50-100 组&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 尝试不同 LoRA rank (16/32/64)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 引入后处理 pipeline（超分、面部修复）&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 多品类衣物系统测试&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Day 18-19: 推理优化&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 测试 FP8/NF4 量化推理&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 测试 Lightning LoRA 4 步快速推理&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 优化推理速度，目标 &amp;lt;30s/图&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 编写 Gradio Demo&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Day 20-21: 部署&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 打包成 FastAPI 服务&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 部署到云 GPU（RunPod/Lambda）&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 压力测试&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 编写 API 文档&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;后续: 持续改进&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 等 Qwen-Image 2.0 工具链成熟后迁移&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 探索 Layered 模型做分层试衣&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 加入 DensePose/ControlNet 条件辅助&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ 构建自动评估 pipeline&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ☐ A/B 测试与用户反馈收集&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;he-xin-yi-lai-qing-dan&quot;&gt;核心依赖清单&lt;/h3&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;模型文件:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── Qwen/Qwen-Image-Edit-2511 (DiT)          ~40 GB&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── Qwen/Qwen-Image-Edit-2511 (VAE)          ~400 MB&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── Qwen/Qwen2.5-VL-7B-Instruct              ~15 GB&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└── (可选) Lightning LoRA (4-step)             ~100 MB&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;软件依赖:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── Python 3.10+&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── PyTorch 2.1+ (CUDA 12.1)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── diffusers &amp;gt;= 0.36.0&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── transformers &amp;gt;= 4.57&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── accelerate&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── bitsandbytes (量化)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── musubi-tuner (训练)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└── tensorboard (监控)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;硬件:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── 训练: NVIDIA GPU 24GB+ (RTX 4090 / A6000 / H100)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── 推理: NVIDIA GPU 6GB+ (RTX 3060+)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└── 存储: 200 GB+ SSD&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;xie-zai-zui-hou&quot;&gt;写在最后&lt;/h2&gt;
+&lt;p&gt;回过头看，从 JCo-MVTON 到 Qwen-Image-Edit + LoRA 的方案迁移，本质上是一次&lt;strong&gt;范式转换&lt;/strong&gt;：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;旧范式：设计专用架构解决专用问题&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  → 架构复杂、维护困难、无法复用&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;新范式：通用大模型 + 轻量微调 = 解决特定问题&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  → 架构简洁、维护容易、底座升级免费享受&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Qwen-Image-Edit 的 LoRA VTON 方案目前已经被社区验证可行（James Skelton 的教程证明 20 张图 + 3000 步就能用），而且随着 Qwen-Image 2.0（7B 参数、2K 分辨率）的成熟，未来只会更好。&lt;/p&gt;
+&lt;p&gt;最让我兴奋的一点是：&lt;strong&gt;这不只是换装&lt;/strong&gt;。同样的思路可以扩展到发型试戴、配饰试戴、妆容试妆……只要你能构造出合适的训练三元组，LoRA 就能教模型学会新技能。&lt;/p&gt;
+&lt;p&gt;下一步计划：先用 20 组数据做 POC 验证，确认 Pipeline 跑通后再扩大数据集做正式训练。欢迎关注后续的实战更新！&lt;/p&gt;
+&lt;hr /&gt;
+&lt;p&gt;&lt;strong&gt;参考资源&lt;/strong&gt;：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;a href=&quot;https:&#x2F;&#x2F;github.com&#x2F;QwenLM&#x2F;Qwen-Image&quot;&gt;Qwen-Image GitHub&lt;&#x2F;a&gt; — 官方仓库&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;a href=&quot;https:&#x2F;&#x2F;github.com&#x2F;kohya-ss&#x2F;musubi-tuner&quot;&gt;Musubi Tuner&lt;&#x2F;a&gt; — 训练工具&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;a href=&quot;https:&#x2F;&#x2F;www.digitalocean.com&#x2F;community&#x2F;tutorials&#x2F;qwen-image-edit-clothing-try-on-application&quot;&gt;James Skelton: Clothing Try-On with Qwen Image Edit 2509 (DigitalOcean)&lt;&#x2F;a&gt; — 已验证的参考实现&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;a href=&quot;https:&#x2F;&#x2F;www.runcomfy.com&#x2F;trainer&#x2F;ai-toolkit&#x2F;qwen-image-edit-2511-lora-training&quot;&gt;RunComfy Qwen 2511 LoRA Guide&lt;&#x2F;a&gt; — AI-Toolkit 训练指南&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;a href=&quot;https:&#x2F;&#x2F;dev.to&#x2F;furkangozukara&#x2F;qwen-image-models-training-0-to-hero-level-tutorial-lora-fine-tuning-base-edit-model-2goj&quot;&gt;SECourses Training Tutorial&lt;&#x2F;a&gt; — 综合训练教程&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;a href=&quot;https:&#x2F;&#x2F;github.com&#x2F;shadow2496&#x2F;VITON-HD&quot;&gt;VITON-HD Dataset&lt;&#x2F;a&gt; — 公开 VTON 数据集&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;a href=&quot;https:&#x2F;&#x2F;github.com&#x2F;aimagelab&#x2F;dress-code&quot;&gt;Dress Code Dataset&lt;&#x2F;a&gt; — 多品类 VTON 数据集&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
+&lt;li&gt;&lt;a rel=&quot;external&quot; href=&quot;https://github.com/QwenLM/Qwen-Image&quot;&gt;Qwen-Image GitHub&lt;/a&gt; — 官方仓库&lt;/li&gt;
+&lt;li&gt;&lt;a rel=&quot;external&quot; href=&quot;https://github.com/kohya-ss/musubi-tuner&quot;&gt;Musubi Tuner&lt;/a&gt; — 训练工具&lt;/li&gt;
+&lt;li&gt;&lt;a rel=&quot;external&quot; href=&quot;https://www.digitalocean.com/community/tutorials/qwen-image-edit-clothing-try-on-application&quot;&gt;James Skelton: Clothing Try-On with Qwen Image Edit 2509 (DigitalOcean)&lt;/a&gt; — 已验证的参考实现&lt;/li&gt;
+&lt;li&gt;&lt;a rel=&quot;external&quot; href=&quot;https://www.runcomfy.com/trainer/ai-toolkit/qwen-image-edit-2511-lora-training&quot;&gt;RunComfy Qwen 2511 LoRA Guide&lt;/a&gt; — AI-Toolkit 训练指南&lt;/li&gt;
+&lt;li&gt;&lt;a rel=&quot;external&quot; href=&quot;https://dev.to/furkangozukara/qwen-image-models-training-0-to-hero-level-tutorial-lora-fine-tuning-base-edit-model-2goj&quot;&gt;SECourses Training Tutorial&lt;/a&gt; — 综合训练教程&lt;/li&gt;
+&lt;li&gt;&lt;a rel=&quot;external&quot; href=&quot;https://github.com/shadow2496/VITON-HD&quot;&gt;VITON-HD Dataset&lt;/a&gt; — 公开 VTON 数据集&lt;/li&gt;
+&lt;li&gt;&lt;a rel=&quot;external&quot; href=&quot;https://github.com/aimagelab/dress-code&quot;&gt;Dress Code Dataset&lt;/a&gt; — 多品类 VTON 数据集&lt;/li&gt;
+&lt;/ul&gt;
 </content>
         
     </entry>

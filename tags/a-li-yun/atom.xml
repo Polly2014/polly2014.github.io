@@ -13,367 +13,316 @@
         <updated>2025-03-29T00:00:00+00:00</updated>
         
         <author>
-          <name>
-            
-              Unknown
-            
-          </name>
+          <name>Unknown</name>
         </author>
         
         <link rel="alternate" type="text/html" href="https://baoli.wang/resolve-80-port-bind-problem-aliyun-ecs/"/>
         <id>https://baoli.wang/resolve-80-port-bind-problem-aliyun-ecs/</id>
         
-        <content type="html" xml:base="https://baoli.wang/resolve-80-port-bind-problem-aliyun-ecs/">&lt;p&gt;最近在阿里云ECS上部署OpenHands项目（一个AI编程助手）时，遇到了一个常见但令人恼火的问题：应用程序无法绑定80端口。运行&lt;code&gt;make run&lt;&#x2F;code&gt;命令后，得到以下错误：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;INFO:     Started server process [93385]
-&lt;&#x2F;span&gt;&lt;span&gt;INFO:     Waiting for application startup.
-&lt;&#x2F;span&gt;&lt;span&gt;INFO:     Application startup complete.
-&lt;&#x2F;span&gt;&lt;span&gt;ERROR:    [Errno 13] error while attempting to bind on address (&amp;#39;0.0.0.0&amp;#39;, 80): permission denied
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;这个错误初看似乎很神秘，但实际上是Linux系统安全机制的正常表现：&lt;strong&gt;在Linux中，只有root用户才能绑定小于1024的端口&lt;&#x2F;strong&gt;。这是为了保护系统安全而设计的机制，因为这些低端口号（特别是常用的80、443等）通常用于关键服务。&lt;&#x2F;p&gt;
-&lt;p&gt;经过一番研究和测试，我总结了五种解决方案，从简单临时的方法到适合生产环境的专业配置，下面我将详细分享这些方案的实施步骤和各自的优缺点。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;jie-jue-fang-an-dui-bi&quot;&gt;解决方案对比&lt;&#x2F;h2&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;&lt;strong&gt;方案&lt;&#x2F;strong&gt;&lt;&#x2F;th&gt;&lt;th&gt;&lt;strong&gt;复杂度&lt;&#x2F;strong&gt;&lt;&#x2F;th&gt;&lt;th&gt;&lt;strong&gt;安全性&lt;&#x2F;strong&gt;&lt;&#x2F;th&gt;&lt;th&gt;&lt;strong&gt;持久性&lt;&#x2F;strong&gt;&lt;&#x2F;th&gt;&lt;th&gt;&lt;strong&gt;适用场景&lt;&#x2F;strong&gt;&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;修改应用端口&lt;&#x2F;td&gt;&lt;td&gt;★☆☆☆☆&lt;&#x2F;td&gt;&lt;td&gt;★★★★★&lt;&#x2F;td&gt;&lt;td&gt;★★★★★&lt;&#x2F;td&gt;&lt;td&gt;开发测试、简单应用&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;使用sudo运行&lt;&#x2F;td&gt;&lt;td&gt;★☆☆☆☆&lt;&#x2F;td&gt;&lt;td&gt;★☆☆☆☆&lt;&#x2F;td&gt;&lt;td&gt;★☆☆☆☆&lt;&#x2F;td&gt;&lt;td&gt;临时测试、快速验证&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;Nginx反向代理&lt;&#x2F;td&gt;&lt;td&gt;★★★☆☆&lt;&#x2F;td&gt;&lt;td&gt;★★★★★&lt;&#x2F;td&gt;&lt;td&gt;★★★★★&lt;&#x2F;td&gt;&lt;td&gt;生产环境、专业部署&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;authbind授权&lt;&#x2F;td&gt;&lt;td&gt;★★☆☆☆&lt;&#x2F;td&gt;&lt;td&gt;★★★☆☆&lt;&#x2F;td&gt;&lt;td&gt;★★★★☆&lt;&#x2F;td&gt;&lt;td&gt;特定应用需要保留80端口&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;systemd socket激活&lt;&#x2F;td&gt;&lt;td&gt;★★★★☆&lt;&#x2F;td&gt;&lt;td&gt;★★★★★&lt;&#x2F;td&gt;&lt;td&gt;★★★★★&lt;&#x2F;td&gt;&lt;td&gt;生产环境、系统级服务&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;h2 id=&quot;fang-an-yi-xiu-gai-ying-yong-pei-zhi-shi-yong-fei-te-quan-duan-kou&quot;&gt;方案一：修改应用配置使用非特权端口&lt;&#x2F;h2&gt;
-&lt;p&gt;这是最简单也最推荐的解决方法，特别是在开发和测试环境中。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;shi-shi-bu-zou&quot;&gt;实施步骤：&lt;&#x2F;h3&gt;
+        <content type="html" xml:base="https://baoli.wang/resolve-80-port-bind-problem-aliyun-ecs/">&lt;p&gt;最近在阿里云ECS上部署OpenHands项目（一个AI编程助手）时，遇到了一个常见但令人恼火的问题：应用程序无法绑定80端口。运行&lt;code&gt;make run&lt;/code&gt;命令后，得到以下错误：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;INFO:     Started server process [93385]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;INFO:     Waiting for application startup.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;INFO:     Application startup complete.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;ERROR:    [Errno 13] error while attempting to bind on address (&amp;#39;0.0.0.0&amp;#39;, 80): permission denied&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;这个错误初看似乎很神秘，但实际上是Linux系统安全机制的正常表现：&lt;strong&gt;在Linux中，只有root用户才能绑定小于1024的端口&lt;/strong&gt;。这是为了保护系统安全而设计的机制，因为这些低端口号（特别是常用的80、443等）通常用于关键服务。&lt;/p&gt;
+&lt;p&gt;经过一番研究和测试，我总结了五种解决方案，从简单临时的方法到适合生产环境的专业配置，下面我将详细分享这些方案的实施步骤和各自的优缺点。&lt;/p&gt;
+&lt;h2 id=&quot;jie-jue-fang-an-dui-bi&quot;&gt;解决方案对比&lt;/h2&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;&lt;strong&gt;方案&lt;/strong&gt;&lt;/th&gt;&lt;th&gt;&lt;strong&gt;复杂度&lt;/strong&gt;&lt;/th&gt;&lt;th&gt;&lt;strong&gt;安全性&lt;/strong&gt;&lt;/th&gt;&lt;th&gt;&lt;strong&gt;持久性&lt;/strong&gt;&lt;/th&gt;&lt;th&gt;&lt;strong&gt;适用场景&lt;/strong&gt;&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;修改应用端口&lt;/td&gt;&lt;td&gt;★☆☆☆☆&lt;/td&gt;&lt;td&gt;★★★★★&lt;/td&gt;&lt;td&gt;★★★★★&lt;/td&gt;&lt;td&gt;开发测试、简单应用&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;使用sudo运行&lt;/td&gt;&lt;td&gt;★☆☆☆☆&lt;/td&gt;&lt;td&gt;★☆☆☆☆&lt;/td&gt;&lt;td&gt;★☆☆☆☆&lt;/td&gt;&lt;td&gt;临时测试、快速验证&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Nginx反向代理&lt;/td&gt;&lt;td&gt;★★★☆☆&lt;/td&gt;&lt;td&gt;★★★★★&lt;/td&gt;&lt;td&gt;★★★★★&lt;/td&gt;&lt;td&gt;生产环境、专业部署&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;authbind授权&lt;/td&gt;&lt;td&gt;★★☆☆☆&lt;/td&gt;&lt;td&gt;★★★☆☆&lt;/td&gt;&lt;td&gt;★★★★☆&lt;/td&gt;&lt;td&gt;特定应用需要保留80端口&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;systemd socket激活&lt;/td&gt;&lt;td&gt;★★★★☆&lt;/td&gt;&lt;td&gt;★★★★★&lt;/td&gt;&lt;td&gt;★★★★★&lt;/td&gt;&lt;td&gt;生产环境、系统级服务&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;h2 id=&quot;fang-an-yi-xiu-gai-ying-yong-pei-zhi-shi-yong-fei-te-quan-duan-kou&quot;&gt;方案一：修改应用配置使用非特权端口&lt;/h2&gt;
+&lt;p&gt;这是最简单也最推荐的解决方法，特别是在开发和测试环境中。&lt;/p&gt;
+&lt;h3 id=&quot;shi-shi-bu-zou&quot;&gt;实施步骤：&lt;/h3&gt;
 &lt;ol&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;找到配置应用端口的文件&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;首先，我们需要找到OpenHands在哪里配置了端口：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;cd &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;~&lt;&#x2F;span&gt;&lt;span&gt;&#x2F;GitHub_Workspace&#x2F;pro-agent
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;grep -r &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;port&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; --include&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;*.py&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot; .
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;在我的情况下，发现端口配置在&lt;code&gt;server_config.py&lt;&#x2F;code&gt;文件中。&lt;&#x2F;p&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;找到配置应用端口的文件&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;首先，我们需要找到OpenHands在哪里配置了端口：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;cd&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; ~/GitHub_Workspace/pro-agent&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;grep&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -r&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;port&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; --include=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;*.py&amp;quot; .&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;在我的情况下，发现端口配置在&lt;code&gt;server_config.py&lt;/code&gt;文件中。&lt;/p&gt;
+&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;修改端口配置&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;编辑配置文件，将端口从80改为8080（或其他大于1024的端口）：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;nano&lt;&#x2F;span&gt;&lt;span&gt; server_config.py
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;找到类似&lt;code&gt;PORT = 80&lt;&#x2F;code&gt;或&lt;code&gt;port = 80&lt;&#x2F;code&gt;的配置行，修改为：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;PORT &lt;&#x2F;span&gt;&lt;span&gt;= &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;8080  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 或其他大于1024的端口
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;保存并退出。&lt;&#x2F;p&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;修改端口配置&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;编辑配置文件，将端口从80改为8080（或其他大于1024的端口）：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;nano&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; server_config.py&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;找到类似&lt;code&gt;PORT = 80&lt;/code&gt;或&lt;code&gt;port = 80&lt;/code&gt;的配置行，修改为：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;PORT&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 8080&lt;/span&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;  # 或其他大于1024的端口&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;保存并退出。&lt;/p&gt;
+&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;如果使用环境变量配置端口&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;有些应用使用环境变量配置，可以直接在运行时指定：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;PORT&lt;&#x2F;span&gt;&lt;span&gt;=&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;8080 &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;make&lt;&#x2F;span&gt;&lt;span&gt; run
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;或者修改&lt;code&gt;.env&lt;&#x2F;code&gt;文件（如果存在）：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;PORT=8080&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot; &amp;gt;&amp;gt; .env
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;如果使用环境变量配置端口&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;有些应用使用环境变量配置，可以直接在运行时指定：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;PORT&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;8080&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; make&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; run&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;或者修改&lt;code&gt;.env&lt;/code&gt;文件（如果存在）：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;echo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;PORT=8080&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; &amp;gt;&amp;gt;&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; .env&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;重新运行应用&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;make&lt;&#x2F;span&gt;&lt;span&gt; run
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;这次应该能够成功启动在8080端口上。&lt;&#x2F;p&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;重新运行应用&lt;/strong&gt;&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;make&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; run&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;这次应该能够成功启动在8080端口上。&lt;/p&gt;
+&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;访问应用&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;现在可以通过&lt;code&gt;http:&#x2F;&#x2F;your-ecs-ip:8080&lt;&#x2F;code&gt;访问应用。&lt;&#x2F;p&gt;
-&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;h3 id=&quot;you-que-dian&quot;&gt;优缺点：&lt;&#x2F;h3&gt;
-&lt;p&gt;&lt;strong&gt;优点&lt;&#x2F;strong&gt;：&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;strong&gt;访问应用&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;现在可以通过&lt;code&gt;http://your-ecs-ip:8080&lt;/code&gt;访问应用。&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3 id=&quot;you-que-dian&quot;&gt;优缺点：&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;优点&lt;/strong&gt;：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;简单直接，无需特殊权限&lt;&#x2F;li&gt;
-&lt;li&gt;不涉及系统配置修改，安全风险最低&lt;&#x2F;li&gt;
-&lt;li&gt;适用于各种应用和框架&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;p&gt;&lt;strong&gt;缺点&lt;&#x2F;strong&gt;：&lt;&#x2F;p&gt;
+&lt;li&gt;简单直接，无需特殊权限&lt;/li&gt;
+&lt;li&gt;不涉及系统配置修改，安全风险最低&lt;/li&gt;
+&lt;li&gt;适用于各种应用和框架&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;缺点&lt;/strong&gt;：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;用户访问时需要指定非标准端口&lt;&#x2F;li&gt;
-&lt;li&gt;对于某些要求使用标准HTTP端口的应用可能不适用&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;h2 id=&quot;fang-an-er-shi-yong-sudoyun-xing-ying-yong-jin-xian-ce-shi&quot;&gt;方案二：使用sudo运行应用（仅限测试）&lt;&#x2F;h2&gt;
-&lt;p&gt;如果只是临时测试且你拥有sudo权限，可以用这种方法快速解决。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;shi-shi-bu-zou-1&quot;&gt;实施步骤：&lt;&#x2F;h3&gt;
+&lt;li&gt;用户访问时需要指定非标准端口&lt;/li&gt;
+&lt;li&gt;对于某些要求使用标准HTTP端口的应用可能不适用&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;fang-an-er-shi-yong-sudoyun-xing-ying-yong-jin-xian-ce-shi&quot;&gt;方案二：使用sudo运行应用（仅限测试）&lt;/h2&gt;
+&lt;p&gt;如果只是临时测试且你拥有sudo权限，可以用这种方法快速解决。&lt;/p&gt;
+&lt;h3 id=&quot;shi-shi-bu-zou-1&quot;&gt;实施步骤：&lt;/h3&gt;
 &lt;ol&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;直接用sudo运行&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; make run
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;或者，如果你的应用有更具体的启动命令：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; python app.py
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 或
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; npm start
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 等等
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;直接用sudo运行&lt;/strong&gt;&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; make run&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;或者，如果你的应用有更具体的启动命令：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; python app.py&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 或&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; npm start&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 等等&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;验证应用是否正常运行&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;服务应该能够成功绑定80端口并启动。&lt;&#x2F;p&gt;
-&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;h3 id=&quot;you-que-dian-1&quot;&gt;优缺点：&lt;&#x2F;h3&gt;
-&lt;p&gt;&lt;strong&gt;优点&lt;&#x2F;strong&gt;：&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;strong&gt;验证应用是否正常运行&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;服务应该能够成功绑定80端口并启动。&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3 id=&quot;you-que-dian-1&quot;&gt;优缺点：&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;优点&lt;/strong&gt;：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;极其简单，一行命令解决&lt;&#x2F;li&gt;
-&lt;li&gt;无需修改任何配置&lt;&#x2F;li&gt;
-&lt;li&gt;速度快，适合临时测试&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;p&gt;&lt;strong&gt;缺点&lt;&#x2F;strong&gt;：&lt;&#x2F;p&gt;
+&lt;li&gt;极其简单，一行命令解决&lt;/li&gt;
+&lt;li&gt;无需修改任何配置&lt;/li&gt;
+&lt;li&gt;速度快，适合临时测试&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;缺点&lt;/strong&gt;：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;安全风险极高，绝不推荐用于生产环境&lt;&#x2F;li&gt;
-&lt;li&gt;应用获得了root权限，可能导致安全漏洞&lt;&#x2F;li&gt;
-&lt;li&gt;SSH断开后服务可能终止&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;h2 id=&quot;fang-an-san-shi-yong-nginxfan-xiang-dai-li-tui-jian-sheng-chan-huan-jing&quot;&gt;方案三：使用Nginx反向代理（推荐生产环境）&lt;&#x2F;h2&gt;
-&lt;p&gt;这是专业且安全的解决方案，也是生产环境的最佳实践。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;shi-shi-bu-zou-2&quot;&gt;实施步骤：&lt;&#x2F;h3&gt;
+&lt;li&gt;安全风险极高，绝不推荐用于生产环境&lt;/li&gt;
+&lt;li&gt;应用获得了root权限，可能导致安全漏洞&lt;/li&gt;
+&lt;li&gt;SSH断开后服务可能终止&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;fang-an-san-shi-yong-nginxfan-xiang-dai-li-tui-jian-sheng-chan-huan-jing&quot;&gt;方案三：使用Nginx反向代理（推荐生产环境）&lt;/h2&gt;
+&lt;p&gt;这是专业且安全的解决方案，也是生产环境的最佳实践。&lt;/p&gt;
+&lt;h3 id=&quot;shi-shi-bu-zou-2&quot;&gt;实施步骤：&lt;/h3&gt;
 &lt;ol&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;安装Nginx&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; apt update
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; apt install nginx
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;安装Nginx&lt;/strong&gt;&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; apt update&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; apt install nginx&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;创建Nginx配置文件&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; nano &#x2F;etc&#x2F;nginx&#x2F;sites-available&#x2F;openhands
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;添加以下内容：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;nginx&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-nginx &quot;&gt;&lt;code class=&quot;language-nginx&quot; data-lang=&quot;nginx&quot;&gt;&lt;span&gt;server {
-&lt;&#x2F;span&gt;&lt;span&gt;    listen 80;
-&lt;&#x2F;span&gt;&lt;span&gt;    server_name your-server-name-or-ip;
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;    location &#x2F; {
-&lt;&#x2F;span&gt;&lt;span&gt;        proxy_pass http:&#x2F;&#x2F;localhost:8080;
-&lt;&#x2F;span&gt;&lt;span&gt;        proxy_set_header Host $host;
-&lt;&#x2F;span&gt;&lt;span&gt;        proxy_set_header X-Real-IP $remote_addr;
-&lt;&#x2F;span&gt;&lt;span&gt;        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-&lt;&#x2F;span&gt;&lt;span&gt;        proxy_set_header X-Forwarded-Proto $scheme;
-&lt;&#x2F;span&gt;&lt;span&gt;    }
-&lt;&#x2F;span&gt;&lt;span&gt;}
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;替换&lt;code&gt;your-server-name-or-ip&lt;&#x2F;code&gt;为你的域名或ECS公网IP。&lt;&#x2F;p&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;创建Nginx配置文件&lt;/strong&gt;&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; nano /etc/nginx/sites-available/openhands&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;添加以下内容：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;nginx&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;server&lt;/span&gt;&lt;span&gt; {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;    listen&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 80&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;    server_name&lt;/span&gt;&lt;span&gt; your-server-name-or-ip;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;    location&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; / &lt;/span&gt;&lt;span&gt;{&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;        proxy_pass&lt;/span&gt;&lt;span&gt; http://localhost:8080;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;        proxy_set_header&lt;/span&gt;&lt;span&gt; Host $host;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;        proxy_set_header&lt;/span&gt;&lt;span&gt; X-Real-IP $remote_addr;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;        proxy_set_header&lt;/span&gt;&lt;span&gt; X-Forwarded-For $proxy_add_x_forwarded_for;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;        proxy_set_header&lt;/span&gt;&lt;span&gt; X-Forwarded-Proto $scheme;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    }&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;替换&lt;code&gt;your-server-name-or-ip&lt;/code&gt;为你的域名或ECS公网IP。&lt;/p&gt;
+&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;启用配置&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; ln&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -s&lt;&#x2F;span&gt;&lt;span&gt; &#x2F;etc&#x2F;nginx&#x2F;sites-available&#x2F;openhands &#x2F;etc&#x2F;nginx&#x2F;sites-enabled&#x2F;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; nginx&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -t  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 测试配置是否有效
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; systemctl restart nginx
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;启用配置&lt;/strong&gt;&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; ln&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -s&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; /etc/nginx/sites-available/openhands /etc/nginx/sites-enabled/&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; nginx&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -t&lt;/span&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;  # 测试配置是否有效&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; systemctl restart nginx&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;修改应用配置使用8080端口&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;按照方案一中的步骤，修改你的应用配置，使其使用8080端口。&lt;&#x2F;p&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;修改应用配置使用8080端口&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;按照方案一中的步骤，修改你的应用配置，使其使用8080端口。&lt;/p&gt;
+&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;启动应用&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;make&lt;&#x2F;span&gt;&lt;span&gt; run
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;启动应用&lt;/strong&gt;&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;make&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; run&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;设置应用自启动（可选）&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;为确保应用在系统重启后自动运行，可以创建服务文件：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; nano &#x2F;etc&#x2F;systemd&#x2F;system&#x2F;openhands.service
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;添加内容：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;[Unit]
-&lt;&#x2F;span&gt;&lt;span&gt;Description=OpenHands AI Service
-&lt;&#x2F;span&gt;&lt;span&gt;After=network.target
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;[Service]
-&lt;&#x2F;span&gt;&lt;span&gt;User=ecs-user
-&lt;&#x2F;span&gt;&lt;span&gt;WorkingDirectory=&#x2F;home&#x2F;ecs-user&#x2F;GitHub_Workspace&#x2F;pro-agent
-&lt;&#x2F;span&gt;&lt;span&gt;ExecStart=&#x2F;usr&#x2F;bin&#x2F;make run
-&lt;&#x2F;span&gt;&lt;span&gt;Restart=always
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;[Install]
-&lt;&#x2F;span&gt;&lt;span&gt;WantedBy=multi-user.target
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;启用服务：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; systemctl enable openhands
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; systemctl start openhands
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;h3 id=&quot;you-que-dian-2&quot;&gt;优缺点：&lt;&#x2F;h3&gt;
-&lt;p&gt;&lt;strong&gt;优点&lt;&#x2F;strong&gt;：&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;strong&gt;设置应用自启动（可选）&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;为确保应用在系统重启后自动运行，可以创建服务文件：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; nano /etc/systemd/system/openhands.service&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;添加内容：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[Unit]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Description=OpenHands AI Service&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;After=network.target&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[Service]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;User=ecs-user&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;WorkingDirectory=/home/ecs-user/GitHub_Workspace/pro-agent&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;ExecStart=/usr/bin/make run&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Restart=always&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[Install]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;WantedBy=multi-user.target&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;启用服务：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; systemctl enable openhands&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; systemctl start openhands&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3 id=&quot;you-que-dian-2&quot;&gt;优缺点：&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;优点&lt;/strong&gt;：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;专业且安全的解决方案&lt;&#x2F;li&gt;
-&lt;li&gt;允许在同一服务器上托管多个应用&lt;&#x2F;li&gt;
-&lt;li&gt;提供额外的安全层和流量控制&lt;&#x2F;li&gt;
-&lt;li&gt;支持SSL配置、负载均衡等高级功能&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;p&gt;&lt;strong&gt;缺点&lt;&#x2F;strong&gt;：&lt;&#x2F;p&gt;
+&lt;li&gt;专业且安全的解决方案&lt;/li&gt;
+&lt;li&gt;允许在同一服务器上托管多个应用&lt;/li&gt;
+&lt;li&gt;提供额外的安全层和流量控制&lt;/li&gt;
+&lt;li&gt;支持SSL配置、负载均衡等高级功能&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;缺点&lt;/strong&gt;：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;配置相对复杂&lt;&#x2F;li&gt;
-&lt;li&gt;增加了一个额外的服务组件&lt;&#x2F;li&gt;
-&lt;li&gt;略微增加系统资源消耗&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;h2 id=&quot;fang-an-si-shi-yong-authbindyun-xu-fei-rootyong-hu-bang-ding-te-quan-duan-kou&quot;&gt;方案四：使用authbind允许非root用户绑定特权端口&lt;&#x2F;h2&gt;
-&lt;p&gt;如果你确实需要应用直接使用80端口，又不想用root权限运行，可以使用authbind。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;shi-shi-bu-zou-3&quot;&gt;实施步骤：&lt;&#x2F;h3&gt;
+&lt;li&gt;配置相对复杂&lt;/li&gt;
+&lt;li&gt;增加了一个额外的服务组件&lt;/li&gt;
+&lt;li&gt;略微增加系统资源消耗&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;fang-an-si-shi-yong-authbindyun-xu-fei-rootyong-hu-bang-ding-te-quan-duan-kou&quot;&gt;方案四：使用authbind允许非root用户绑定特权端口&lt;/h2&gt;
+&lt;p&gt;如果你确实需要应用直接使用80端口，又不想用root权限运行，可以使用authbind。&lt;/p&gt;
+&lt;h3 id=&quot;shi-shi-bu-zou-3&quot;&gt;实施步骤：&lt;/h3&gt;
 &lt;ol&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;安装authbind&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; apt update
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; apt install authbind
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;安装authbind&lt;/strong&gt;&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; apt update&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; apt install authbind&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;配置端口权限&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; touch &#x2F;etc&#x2F;authbind&#x2F;byport&#x2F;80
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; chmod 500 &#x2F;etc&#x2F;authbind&#x2F;byport&#x2F;80
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; chown $(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;whoami&lt;&#x2F;span&gt;&lt;span&gt;) &#x2F;etc&#x2F;authbind&#x2F;byport&#x2F;80
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;配置端口权限&lt;/strong&gt;&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; touch /etc/authbind/byport/80&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; chmod&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 500&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; /etc/authbind/byport/80&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; chown&lt;/span&gt;&lt;span&gt; $(&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;whoami&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; /etc/authbind/byport/80&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;使用authbind运行应用&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;创建一个包装脚本：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;nano&lt;&#x2F;span&gt;&lt;span&gt; run_with_authbind.sh
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;添加以下内容：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;#!&#x2F;bin&#x2F;bash
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;authbind --deep&lt;&#x2F;span&gt;&lt;span&gt; make run
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;赋予执行权限：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;chmod&lt;&#x2F;span&gt;&lt;span&gt; +x run_with_authbind.sh
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;使用authbind运行应用&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;创建一个包装脚本：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;nano&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; run_with_authbind.sh&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;添加以下内容：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;#!/bin/bash&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;authbind&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; --deep&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; make run&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;赋予执行权限：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;chmod&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; +x run_with_authbind.sh&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;启动应用&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;.&#x2F;run_with_authbind.sh
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;h3 id=&quot;you-que-dian-3&quot;&gt;优缺点：&lt;&#x2F;h3&gt;
-&lt;p&gt;&lt;strong&gt;优点&lt;&#x2F;strong&gt;：&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;strong&gt;启动应用&lt;/strong&gt;&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;./run_with_authbind.sh&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3 id=&quot;you-que-dian-3&quot;&gt;优缺点：&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;优点&lt;/strong&gt;：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;允许非root用户使用特权端口&lt;&#x2F;li&gt;
-&lt;li&gt;无需修改应用配置&lt;&#x2F;li&gt;
-&lt;li&gt;安全性比sudo运行高&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;p&gt;&lt;strong&gt;缺点&lt;&#x2F;strong&gt;：&lt;&#x2F;p&gt;
+&lt;li&gt;允许非root用户使用特权端口&lt;/li&gt;
+&lt;li&gt;无需修改应用配置&lt;/li&gt;
+&lt;li&gt;安全性比sudo运行高&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;缺点&lt;/strong&gt;：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;需要安装额外软件&lt;&#x2F;li&gt;
-&lt;li&gt;配置过程较繁琐&lt;&#x2F;li&gt;
-&lt;li&gt;需要为每个特权端口单独配置&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;h2 id=&quot;fang-an-wu-shi-yong-systemd-socketji-huo&quot;&gt;方案五：使用systemd socket激活&lt;&#x2F;h2&gt;
-&lt;p&gt;这是最专业的解决方案，适合系统级服务和生产环境。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;shi-shi-bu-zou-4&quot;&gt;实施步骤：&lt;&#x2F;h3&gt;
+&lt;li&gt;需要安装额外软件&lt;/li&gt;
+&lt;li&gt;配置过程较繁琐&lt;/li&gt;
+&lt;li&gt;需要为每个特权端口单独配置&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;fang-an-wu-shi-yong-systemd-socketji-huo&quot;&gt;方案五：使用systemd socket激活&lt;/h2&gt;
+&lt;p&gt;这是最专业的解决方案，适合系统级服务和生产环境。&lt;/p&gt;
+&lt;h3 id=&quot;shi-shi-bu-zou-4&quot;&gt;实施步骤：&lt;/h3&gt;
 &lt;ol&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;创建socket单元文件&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; nano &#x2F;etc&#x2F;systemd&#x2F;system&#x2F;openhands.socket
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;添加以下内容：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;[Unit]
-&lt;&#x2F;span&gt;&lt;span&gt;Description=OpenHands Socket
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;[Socket]
-&lt;&#x2F;span&gt;&lt;span&gt;ListenStream=80
-&lt;&#x2F;span&gt;&lt;span&gt;NoDelay=true
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;[Install]
-&lt;&#x2F;span&gt;&lt;span&gt;WantedBy=sockets.target
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;创建socket单元文件&lt;/strong&gt;&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; nano /etc/systemd/system/openhands.socket&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;添加以下内容：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[Unit]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Description=OpenHands Socket&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[Socket]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;ListenStream=80&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;NoDelay=true&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[Install]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;WantedBy=sockets.target&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;创建服务单元文件&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; nano &#x2F;etc&#x2F;systemd&#x2F;system&#x2F;openhands.service
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;添加以下内容：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;[Unit]
-&lt;&#x2F;span&gt;&lt;span&gt;Description=OpenHands Service
-&lt;&#x2F;span&gt;&lt;span&gt;Requires=openhands.socket
-&lt;&#x2F;span&gt;&lt;span&gt;After=network.target
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;[Service]
-&lt;&#x2F;span&gt;&lt;span&gt;User=ecs-user
-&lt;&#x2F;span&gt;&lt;span&gt;WorkingDirectory=&#x2F;home&#x2F;ecs-user&#x2F;GitHub_Workspace&#x2F;pro-agent
-&lt;&#x2F;span&gt;&lt;span&gt;ExecStart=&#x2F;usr&#x2F;bin&#x2F;make run
-&lt;&#x2F;span&gt;&lt;span&gt;StandardInput=socket
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;[Install]
-&lt;&#x2F;span&gt;&lt;span&gt;WantedBy=multi-user.target
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;创建服务单元文件&lt;/strong&gt;&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; nano /etc/systemd/system/openhands.service&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;添加以下内容：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[Unit]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Description=OpenHands Service&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Requires=openhands.socket&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;After=network.target&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[Service]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;User=ecs-user&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;WorkingDirectory=/home/ecs-user/GitHub_Workspace/pro-agent&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;ExecStart=/usr/bin/make run&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;StandardInput=socket&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[Install]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;WantedBy=multi-user.target&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;启用并启动socket&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; systemctl enable openhands.socket
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; systemctl start openhands.socket
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;启用并启动socket&lt;/strong&gt;&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; systemctl enable openhands.socket&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; systemctl start openhands.socket&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;检查状态&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; systemctl status openhands.socket
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; systemctl status openhands.service
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;检查状态&lt;/strong&gt;&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; systemctl status openhands.socket&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; systemctl status openhands.service&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;需要修改应用代码（可能）&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;对于某些应用，你可能需要修改它们以支持从systemd socket接收连接。这取决于应用的具体实现。&lt;&#x2F;p&gt;
-&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;h3 id=&quot;you-que-dian-4&quot;&gt;优缺点：&lt;&#x2F;h3&gt;
-&lt;p&gt;&lt;strong&gt;优点&lt;&#x2F;strong&gt;：&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;strong&gt;需要修改应用代码（可能）&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;对于某些应用，你可能需要修改它们以支持从systemd socket接收连接。这取决于应用的具体实现。&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3 id=&quot;you-que-dian-4&quot;&gt;优缺点：&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;优点&lt;/strong&gt;：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;最专业的系统级解决方案&lt;&#x2F;li&gt;
-&lt;li&gt;支持socket激活（按需启动）&lt;&#x2F;li&gt;
-&lt;li&gt;完全集成到系统服务管理中&lt;&#x2F;li&gt;
-&lt;li&gt;安全且可靠&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;p&gt;&lt;strong&gt;缺点&lt;&#x2F;strong&gt;：&lt;&#x2F;p&gt;
+&lt;li&gt;最专业的系统级解决方案&lt;/li&gt;
+&lt;li&gt;支持socket激活（按需启动）&lt;/li&gt;
+&lt;li&gt;完全集成到系统服务管理中&lt;/li&gt;
+&lt;li&gt;安全且可靠&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;缺点&lt;/strong&gt;：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;配置最复杂&lt;&#x2F;li&gt;
-&lt;li&gt;可能需要修改应用代码以支持socket激活&lt;&#x2F;li&gt;
-&lt;li&gt;学习曲线较陡峭&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;h2 id=&quot;chang-jian-wen-ti-yu-jie-jue-fang-fa&quot;&gt;常见问题与解决方法&lt;&#x2F;h2&gt;
-&lt;p&gt;在实施上述方案的过程中，我遇到了一些常见问题，分享给大家：&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;1-ying-yong-qi-dong-cheng-gong-dan-wu-fa-fang-wen&quot;&gt;1. 应用启动成功但无法访问&lt;&#x2F;h3&gt;
-&lt;p&gt;检查防火墙设置：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; iptables&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -L
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 如果需要开放端口
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; iptables&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -A&lt;&#x2F;span&gt;&lt;span&gt; INPUT&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -p&lt;&#x2F;span&gt;&lt;span&gt; tcp&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; --dport&lt;&#x2F;span&gt;&lt;span&gt; 80&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -j&lt;&#x2F;span&gt;&lt;span&gt; ACCEPT
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; iptables&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -A&lt;&#x2F;span&gt;&lt;span&gt; INPUT&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -p&lt;&#x2F;span&gt;&lt;span&gt; tcp&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; --dport&lt;&#x2F;span&gt;&lt;span&gt; 8080&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -j&lt;&#x2F;span&gt;&lt;span&gt; ACCEPT
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;对于使用ufw的系统：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; ufw allow 80&#x2F;tcp
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; ufw allow 8080&#x2F;tcp
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;2-nginxpei-zhi-hou-chu-xian-502cuo-wu&quot;&gt;2. Nginx配置后出现502错误&lt;&#x2F;h3&gt;
-&lt;p&gt;这通常意味着Nginx无法连接到你的应用：&lt;&#x2F;p&gt;
+&lt;li&gt;配置最复杂&lt;/li&gt;
+&lt;li&gt;可能需要修改应用代码以支持socket激活&lt;/li&gt;
+&lt;li&gt;学习曲线较陡峭&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;chang-jian-wen-ti-yu-jie-jue-fang-fa&quot;&gt;常见问题与解决方法&lt;/h2&gt;
+&lt;p&gt;在实施上述方案的过程中，我遇到了一些常见问题，分享给大家：&lt;/p&gt;
+&lt;h3 id=&quot;1-ying-yong-qi-dong-cheng-gong-dan-wu-fa-fang-wen&quot;&gt;1. 应用启动成功但无法访问&lt;/h3&gt;
+&lt;p&gt;检查防火墙设置：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; iptables&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -L&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 如果需要开放端口&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; iptables&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -A&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; INPUT&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -p&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; tcp&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; --dport 80 -j&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; ACCEPT&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; iptables&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -A&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; INPUT&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -p&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; tcp&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; --dport 8080 -j&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; ACCEPT&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;对于使用ufw的系统：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; ufw allow 80/tcp&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; ufw allow 8080/tcp&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;2-nginxpei-zhi-hou-chu-xian-502cuo-wu&quot;&gt;2. Nginx配置后出现502错误&lt;/h3&gt;
+&lt;p&gt;这通常意味着Nginx无法连接到你的应用：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;确认应用确实在运行：&lt;code&gt;ps aux | grep your-app&lt;&#x2F;code&gt;&lt;&#x2F;li&gt;
-&lt;li&gt;检查应用绑定的是否为127.0.0.1而不是localhost&lt;&#x2F;li&gt;
-&lt;li&gt;查看Nginx错误日志：&lt;code&gt;sudo tail -f &#x2F;var&#x2F;log&#x2F;nginx&#x2F;error.log&lt;&#x2F;code&gt;&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;h3 id=&quot;3-systemd-socketji-huo-bu-gong-zuo&quot;&gt;3. systemd socket激活不工作&lt;&#x2F;h3&gt;
-&lt;p&gt;检查应用是否支持从systemd接收socket：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; journalctl&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -u&lt;&#x2F;span&gt;&lt;span&gt; openhands.service
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;可能需要调整应用启动参数来支持socket激活。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;wo-de-xuan-ze-yu-shi-jian-jing-yan&quot;&gt;我的选择与实践经验&lt;&#x2F;h2&gt;
-&lt;p&gt;经过多次测试和长期使用，我最终选择了**方案三（Nginx反向代理）**作为生产环境解决方案，原因如下：&lt;&#x2F;p&gt;
+&lt;li&gt;确认应用确实在运行：&lt;code&gt;ps aux | grep your-app&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;检查应用绑定的是否为127.0.0.1而不是localhost&lt;/li&gt;
+&lt;li&gt;查看Nginx错误日志：&lt;code&gt;sudo tail -f /var/log/nginx/error.log&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;3-systemd-socketji-huo-bu-gong-zuo&quot;&gt;3. systemd socket激活不工作&lt;/h3&gt;
+&lt;p&gt;检查应用是否支持从systemd接收socket：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; journalctl&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -u&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; openhands.service&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;可能需要调整应用启动参数来支持socket激活。&lt;/p&gt;
+&lt;h2 id=&quot;wo-de-xuan-ze-yu-shi-jian-jing-yan&quot;&gt;我的选择与实践经验&lt;/h2&gt;
+&lt;p&gt;经过多次测试和长期使用，我最终选择了**方案三（Nginx反向代理）**作为生产环境解决方案，原因如下：&lt;/p&gt;
 &lt;ol&gt;
-&lt;li&gt;&lt;strong&gt;安全性&lt;&#x2F;strong&gt;：应用以非特权用户运行，减少安全风险&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;灵活性&lt;&#x2F;strong&gt;：可以轻松配置SSL、缓存、负载均衡等高级功能&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;标准化&lt;&#x2F;strong&gt;：这是业界公认的最佳实践&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;多应用支持&lt;&#x2F;strong&gt;：可以在同一服务器上托管多个应用&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;p&gt;对于开发环境，我通常使用&lt;strong&gt;方案一（修改端口）&lt;&#x2F;strong&gt;，简单直接且无需额外配置。&lt;&#x2F;p&gt;
-&lt;p&gt;无论你选择哪种方案，记住在生产环境中绝不要使用方案二（sudo运行）！这是一个危险的做法，可能导致严重的安全问题。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;zong-jie&quot;&gt;总结&lt;&#x2F;h2&gt;
-&lt;p&gt;在阿里云ECS上无法绑定80端口是一个常见问题，反映了Linux系统的安全设计。根据你的需求和技术水平，可以选择上述五种方案之一：&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;strong&gt;安全性&lt;/strong&gt;：应用以非特权用户运行，减少安全风险&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;灵活性&lt;/strong&gt;：可以轻松配置SSL、缓存、负载均衡等高级功能&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;标准化&lt;/strong&gt;：这是业界公认的最佳实践&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;多应用支持&lt;/strong&gt;：可以在同一服务器上托管多个应用&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;对于开发环境，我通常使用&lt;strong&gt;方案一（修改端口）&lt;/strong&gt;，简单直接且无需额外配置。&lt;/p&gt;
+&lt;p&gt;无论你选择哪种方案，记住在生产环境中绝不要使用方案二（sudo运行）！这是一个危险的做法，可能导致严重的安全问题。&lt;/p&gt;
+&lt;h2 id=&quot;zong-jie&quot;&gt;总结&lt;/h2&gt;
+&lt;p&gt;在阿里云ECS上无法绑定80端口是一个常见问题，反映了Linux系统的安全设计。根据你的需求和技术水平，可以选择上述五种方案之一：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;最简单解决方案&lt;&#x2F;strong&gt;：修改应用使用8080等非特权端口&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;最专业生产方案&lt;&#x2F;strong&gt;：Nginx反向代理 + 应用使用非特权端口&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;最干净系统方案&lt;&#x2F;strong&gt;：systemd socket激活&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;p&gt;希望这篇博文能帮助你解决在阿里云ECS上部署Web应用时遇到的端口绑定问题。如有任何疑问或更好的解决方案，欢迎在评论区分享！&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;strong&gt;最简单解决方案&lt;/strong&gt;：修改应用使用8080等非特权端口&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;最专业生产方案&lt;/strong&gt;：Nginx反向代理 + 应用使用非特权端口&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;最干净系统方案&lt;/strong&gt;：systemd socket激活&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;希望这篇博文能帮助你解决在阿里云ECS上部署Web应用时遇到的端口绑定问题。如有任何疑问或更好的解决方案，欢迎在评论区分享！&lt;/p&gt;
 </content>
         
     </entry>
@@ -383,364 +332,315 @@
         <updated>2025-03-28T00:00:00+00:00</updated>
         
         <author>
-          <name>
-            
-              Unknown
-            
-          </name>
+          <name>Unknown</name>
         </author>
         
         <link rel="alternate" type="text/html" href="https://baoli.wang/vpn-configuration-aliyun-ecs/"/>
         <id>https://baoli.wang/vpn-configuration-aliyun-ecs/</id>
         
-        <content type="html" xml:base="https://baoli.wang/vpn-configuration-aliyun-ecs/">&lt;p&gt;最近我在使用阿里云ECS（杭州节点）部署一个AI项目时，遇到了一个令人烦恼的问题：Python依赖安装过程中出现超时错误，导致整个项目无法正常构建。错误信息如下：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;- Installing greenlet (3.0.0): Failed
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;TimeoutError
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;The read operation timed out
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;...
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;ReadTimeoutError
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;HTTPSConnectionPool(host=&amp;#39;files.pythonhosted.org&amp;#39;, port=443): Read timed out.
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;这个问题本质上是由于阿里云ECS访问境外资源受限导致的。经过一番研究和实践，我总结了几种解决方案，下面我将详细介绍每种方法的具体操作步骤及其优缺点。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;fang-an-dui-bi&quot;&gt;方案对比&lt;&#x2F;h2&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;&lt;strong&gt;方案&lt;&#x2F;strong&gt;&lt;&#x2F;th&gt;&lt;th&gt;&lt;strong&gt;复杂度&lt;&#x2F;strong&gt;&lt;&#x2F;th&gt;&lt;th&gt;&lt;strong&gt;稳定性&lt;&#x2F;strong&gt;&lt;&#x2F;th&gt;&lt;th&gt;&lt;strong&gt;持久性&lt;&#x2F;strong&gt;&lt;&#x2F;th&gt;&lt;th&gt;&lt;strong&gt;性能&lt;&#x2F;strong&gt;&lt;&#x2F;th&gt;&lt;th&gt;&lt;strong&gt;适用场景&lt;&#x2F;strong&gt;&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;SSH隧道代理&lt;&#x2F;td&gt;&lt;td&gt;★☆☆☆☆&lt;&#x2F;td&gt;&lt;td&gt;★★★☆☆&lt;&#x2F;td&gt;&lt;td&gt;★☆☆☆☆&lt;&#x2F;td&gt;&lt;td&gt;★★☆☆☆&lt;&#x2F;td&gt;&lt;td&gt;临时使用，快速解决&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;ECS上安装Clash&lt;&#x2F;td&gt;&lt;td&gt;★★★☆☆&lt;&#x2F;td&gt;&lt;td&gt;★★★★☆&lt;&#x2F;td&gt;&lt;td&gt;★★★★★&lt;&#x2F;td&gt;&lt;td&gt;★★★★☆&lt;&#x2F;td&gt;&lt;td&gt;长期使用，稳定需求&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;国内镜像源替换&lt;&#x2F;td&gt;&lt;td&gt;★☆☆☆☆&lt;&#x2F;td&gt;&lt;td&gt;★★★☆☆&lt;&#x2F;td&gt;&lt;td&gt;★★☆☆☆&lt;&#x2F;td&gt;&lt;td&gt;★★★★★&lt;&#x2F;td&gt;&lt;td&gt;仅需安装特定软件包&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;Privoxy转发&lt;&#x2F;td&gt;&lt;td&gt;★★★★☆&lt;&#x2F;td&gt;&lt;td&gt;★★★★☆&lt;&#x2F;td&gt;&lt;td&gt;★★★★☆&lt;&#x2F;td&gt;&lt;td&gt;★★★☆☆&lt;&#x2F;td&gt;&lt;td&gt;需要同时支持多种代理协议&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;h2 id=&quot;fang-an-yi-sshsui-dao-dai-li-zui-jian-dan-kuai-jie&quot;&gt;方案一：SSH隧道代理（最简单快捷）&lt;&#x2F;h2&gt;
-&lt;p&gt;这种方法利用SSH反向隧道，将本地机器上的代理服务（如ClashX）映射到远程ECS服务器。前提是你的本地电脑已经可以正常科学上网。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;cao-zuo-bu-zou&quot;&gt;操作步骤：&lt;&#x2F;h3&gt;
+        <content type="html" xml:base="https://baoli.wang/vpn-configuration-aliyun-ecs/">&lt;p&gt;最近我在使用阿里云ECS（杭州节点）部署一个AI项目时，遇到了一个令人烦恼的问题：Python依赖安装过程中出现超时错误，导致整个项目无法正常构建。错误信息如下：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;- Installing greenlet (3.0.0): Failed&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;TimeoutError&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;The read operation timed out&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;...&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;ReadTimeoutError&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;HTTPSConnectionPool(host=&amp;#39;files.pythonhosted.org&amp;#39;, port=443): Read timed out.&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;这个问题本质上是由于阿里云ECS访问境外资源受限导致的。经过一番研究和实践，我总结了几种解决方案，下面我将详细介绍每种方法的具体操作步骤及其优缺点。&lt;/p&gt;
+&lt;h2 id=&quot;fang-an-dui-bi&quot;&gt;方案对比&lt;/h2&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;&lt;strong&gt;方案&lt;/strong&gt;&lt;/th&gt;&lt;th&gt;&lt;strong&gt;复杂度&lt;/strong&gt;&lt;/th&gt;&lt;th&gt;&lt;strong&gt;稳定性&lt;/strong&gt;&lt;/th&gt;&lt;th&gt;&lt;strong&gt;持久性&lt;/strong&gt;&lt;/th&gt;&lt;th&gt;&lt;strong&gt;性能&lt;/strong&gt;&lt;/th&gt;&lt;th&gt;&lt;strong&gt;适用场景&lt;/strong&gt;&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;SSH隧道代理&lt;/td&gt;&lt;td&gt;★☆☆☆☆&lt;/td&gt;&lt;td&gt;★★★☆☆&lt;/td&gt;&lt;td&gt;★☆☆☆☆&lt;/td&gt;&lt;td&gt;★★☆☆☆&lt;/td&gt;&lt;td&gt;临时使用，快速解决&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;ECS上安装Clash&lt;/td&gt;&lt;td&gt;★★★☆☆&lt;/td&gt;&lt;td&gt;★★★★☆&lt;/td&gt;&lt;td&gt;★★★★★&lt;/td&gt;&lt;td&gt;★★★★☆&lt;/td&gt;&lt;td&gt;长期使用，稳定需求&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;国内镜像源替换&lt;/td&gt;&lt;td&gt;★☆☆☆☆&lt;/td&gt;&lt;td&gt;★★★☆☆&lt;/td&gt;&lt;td&gt;★★☆☆☆&lt;/td&gt;&lt;td&gt;★★★★★&lt;/td&gt;&lt;td&gt;仅需安装特定软件包&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Privoxy转发&lt;/td&gt;&lt;td&gt;★★★★☆&lt;/td&gt;&lt;td&gt;★★★★☆&lt;/td&gt;&lt;td&gt;★★★★☆&lt;/td&gt;&lt;td&gt;★★★☆☆&lt;/td&gt;&lt;td&gt;需要同时支持多种代理协议&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;h2 id=&quot;fang-an-yi-sshsui-dao-dai-li-zui-jian-dan-kuai-jie&quot;&gt;方案一：SSH隧道代理（最简单快捷）&lt;/h2&gt;
+&lt;p&gt;这种方法利用SSH反向隧道，将本地机器上的代理服务（如ClashX）映射到远程ECS服务器。前提是你的本地电脑已经可以正常科学上网。&lt;/p&gt;
+&lt;h3 id=&quot;cao-zuo-bu-zou&quot;&gt;操作步骤：&lt;/h3&gt;
 &lt;ol&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;确认本地代理设置&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;首先确认我的ClashX正在运行，并记下代理端口（通常是7890）。在macOS上点击ClashX菜单，查看&amp;quot;端口&amp;quot;信息。&lt;&#x2F;p&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;确认本地代理设置&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;首先确认我的ClashX正在运行，并记下代理端口（通常是7890）。在macOS上点击ClashX菜单，查看&quot;端口&quot;信息。&lt;/p&gt;
+&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;建立SSH反向隧道&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;在本地终端执行：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;ssh -R&lt;&#x2F;span&gt;&lt;span&gt; 7890:localhost:7890 root@your-ecs-ip
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;这个命令的含义是：将远程服务器（ECS）上7890端口的访问转发到本地计算机的7890端口。&lt;&#x2F;p&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;建立SSH反向隧道&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;在本地终端执行：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;ssh&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -R&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; 7890:localhost:7890 root@your-ecs-ip&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;这个命令的含义是：将远程服务器（ECS）上7890端口的访问转发到本地计算机的7890端口。&lt;/p&gt;
+&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;在ECS上配置代理环境变量&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;连接到ECS后，设置环境变量：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;export &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;http_proxy&lt;&#x2F;span&gt;&lt;span&gt;=&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;http:&#x2F;&#x2F;localhost:7890
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;export &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;https_proxy&lt;&#x2F;span&gt;&lt;span&gt;=&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;http:&#x2F;&#x2F;localhost:7890
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;在ECS上配置代理环境变量&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;连接到ECS后，设置环境变量：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;export&lt;/span&gt;&lt;span&gt; http_proxy&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span&gt;http://localhost:7890&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;export&lt;/span&gt;&lt;span&gt; https_proxy&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span&gt;http://localhost:7890&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;验证代理是否工作&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;执行以下命令测试：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 查看当前IP（应显示代理服务器的IP）
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;curl&lt;&#x2F;span&gt;&lt;span&gt; ipinfo.io
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 测试访问Google
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;curl -I&lt;&#x2F;span&gt;&lt;span&gt; https:&#x2F;&#x2F;www.google.com
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;如果能够成功获取响应，说明代理已经生效。&lt;&#x2F;p&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;验证代理是否工作&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;执行以下命令测试：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 查看当前IP（应显示代理服务器的IP）&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;curl&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; ipinfo.io&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 测试访问Google&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;curl&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -I&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; https://www.google.com&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;如果能够成功获取响应，说明代理已经生效。&lt;/p&gt;
+&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;继续安装过程&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;现在可以重新执行之前失败的安装命令：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;pip&lt;&#x2F;span&gt;&lt;span&gt; install greenlet==3.0.0
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 或者继续项目的安装流程
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;pip&lt;&#x2F;span&gt;&lt;span&gt; install&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -r&lt;&#x2F;span&gt;&lt;span&gt; requirements.txt
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;h3 id=&quot;you-que-dian&quot;&gt;优缺点：&lt;&#x2F;h3&gt;
-&lt;p&gt;&lt;strong&gt;优点&lt;&#x2F;strong&gt;：&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;strong&gt;继续安装过程&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;现在可以重新执行之前失败的安装命令：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;pip&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; install greenlet==&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;3.0.0&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 或者继续项目的安装流程&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;pip&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; install&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -r&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; requirements.txt&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3 id=&quot;you-que-dian&quot;&gt;优缺点：&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;优点&lt;/strong&gt;：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;设置极为简单，无需在ECS上安装额外软件&lt;&#x2F;li&gt;
-&lt;li&gt;直接利用本地已有的代理服务&lt;&#x2F;li&gt;
-&lt;li&gt;不需要修改ECS上的系统配置&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;p&gt;&lt;strong&gt;缺点&lt;&#x2F;strong&gt;：&lt;&#x2F;p&gt;
+&lt;li&gt;设置极为简单，无需在ECS上安装额外软件&lt;/li&gt;
+&lt;li&gt;直接利用本地已有的代理服务&lt;/li&gt;
+&lt;li&gt;不需要修改ECS上的系统配置&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;缺点&lt;/strong&gt;：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;依赖SSH连接，断开SSH就会失效&lt;&#x2F;li&gt;
-&lt;li&gt;需要本地电脑一直开着并运行代理服务&lt;&#x2F;li&gt;
-&lt;li&gt;网络延迟较高，速度可能不够理想&lt;&#x2F;li&gt;
-&lt;li&gt;不适合长期使用&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;h2 id=&quot;fang-an-er-zai-ecsshang-pei-zhi-clash-zui-wen-ding-fang-an&quot;&gt;方案二：在ECS上配置Clash（最稳定方案）&lt;&#x2F;h2&gt;
-&lt;p&gt;这种方法通过在ECS上安装Clash客户端，实现服务器自身的科学上网能力。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;cao-zuo-bu-zou-1&quot;&gt;操作步骤：&lt;&#x2F;h3&gt;
+&lt;li&gt;依赖SSH连接，断开SSH就会失效&lt;/li&gt;
+&lt;li&gt;需要本地电脑一直开着并运行代理服务&lt;/li&gt;
+&lt;li&gt;网络延迟较高，速度可能不够理想&lt;/li&gt;
+&lt;li&gt;不适合长期使用&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;fang-an-er-zai-ecsshang-pei-zhi-clash-zui-wen-ding-fang-an&quot;&gt;方案二：在ECS上配置Clash（最稳定方案）&lt;/h2&gt;
+&lt;p&gt;这种方法通过在ECS上安装Clash客户端，实现服务器自身的科学上网能力。&lt;/p&gt;
+&lt;h3 id=&quot;cao-zuo-bu-zou-1&quot;&gt;操作步骤：&lt;/h3&gt;
 &lt;ol&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;先使用方案一建立临时代理&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;按照上述SSH隧道的方法，先建立一个临时代理，方便下载Clash。&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 本地执行
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;ssh -R&lt;&#x2F;span&gt;&lt;span&gt; 7890:localhost:7890 root@your-ecs-ip
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# ECS上执行
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;export &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;http_proxy&lt;&#x2F;span&gt;&lt;span&gt;=&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;http:&#x2F;&#x2F;localhost:7890
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;export &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;https_proxy&lt;&#x2F;span&gt;&lt;span&gt;=&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;http:&#x2F;&#x2F;localhost:7890
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;先使用方案一建立临时代理&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;按照上述SSH隧道的方法，先建立一个临时代理，方便下载Clash。&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 本地执行&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;ssh&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -R&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; 7890:localhost:7890 root@your-ecs-ip&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# ECS上执行&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;export&lt;/span&gt;&lt;span&gt; http_proxy&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span&gt;http://localhost:7890&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;export&lt;/span&gt;&lt;span&gt; https_proxy&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span&gt;http://localhost:7890&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;下载Clash到ECS&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 创建目录
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;mkdir -p ~&lt;&#x2F;span&gt;&lt;span&gt;&#x2F;clash
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;cd &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;~&lt;&#x2F;span&gt;&lt;span&gt;&#x2F;clash
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 下载Clash（以Linux amd64为例）
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;wget&lt;&#x2F;span&gt;&lt;span&gt; https:&#x2F;&#x2F;github.com&#x2F;Dreamacro&#x2F;clash&#x2F;releases&#x2F;download&#x2F;v1.15.1&#x2F;clash-linux-amd64-v1.15.1.gz
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 解压并添加执行权限
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;gunzip&lt;&#x2F;span&gt;&lt;span&gt; clash-linux-amd64-v1.15.1.gz
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;chmod&lt;&#x2F;span&gt;&lt;span&gt; +x clash-linux-amd64-v1.15.1
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;mv&lt;&#x2F;span&gt;&lt;span&gt; clash-linux-amd64-v1.15.1 clash
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;下载Clash到ECS&lt;/strong&gt;&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 创建目录&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;mkdir&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -p&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; ~/clash&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;cd&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; ~/clash&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 下载Clash（以Linux amd64为例）&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;wget&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; https://github.com/Dreamacro/clash/releases/download/v1.15.1/clash-linux-amd64-v1.15.1.gz&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 解压并添加执行权限&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;gunzip&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; clash-linux-amd64-v1.15.1.gz&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;chmod&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; +x clash-linux-amd64-v1.15.1&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;mv&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; clash-linux-amd64-v1.15.1 clash&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;配置Clash&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;需要将本地的Clash配置文件传输到ECS上：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 在本地新开一个终端执行
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;scp ~&lt;&#x2F;span&gt;&lt;span&gt;&#x2F;.config&#x2F;clash&#x2F;config.yaml root@your-ecs-ip:&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;~&lt;&#x2F;span&gt;&lt;span&gt;&#x2F;clash&#x2F;
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;如果你使用的是订阅地址，也可以直接在ECS上下载配置：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 在ECS上执行（记得先设置好代理环境变量）
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;wget -O ~&lt;&#x2F;span&gt;&lt;span&gt;&#x2F;clash&#x2F;config.yaml 你的订阅地址
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;配置Clash&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;需要将本地的Clash配置文件传输到ECS上：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 在本地新开一个终端执行&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;scp&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; ~/.config/clash/config.yaml root@your-ecs-ip:~/clash/&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;如果你使用的是订阅地址，也可以直接在ECS上下载配置：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 在ECS上执行（记得先设置好代理环境变量）&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;wget&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -O&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; ~/clash/config.yaml 你的订阅地址&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;运行Clash&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;cd &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;~&lt;&#x2F;span&gt;&lt;span&gt;&#x2F;clash
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 前台运行测试
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;.&#x2F;clash -f&lt;&#x2F;span&gt;&lt;span&gt; config.yaml
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 确认工作正常后，可以使用nohup后台运行
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;nohup&lt;&#x2F;span&gt;&lt;span&gt; .&#x2F;clash&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -f&lt;&#x2F;span&gt;&lt;span&gt; config.yaml &amp;gt; clash.log &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;2&lt;&#x2F;span&gt;&lt;span&gt;&amp;gt;&amp;amp;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;1 &lt;&#x2F;span&gt;&lt;span&gt;&amp;amp;
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;运行Clash&lt;/strong&gt;&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;cd&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; ~/clash&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 前台运行测试&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;./clash&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -f&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; config.yaml&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 确认工作正常后，可以使用nohup后台运行&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;nohup&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; ./clash&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -f&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; config.yaml&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; &amp;gt;&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; clash.log&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; 2&amp;gt;&amp;amp;1&lt;/span&gt;&lt;span&gt; &amp;amp;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;配置系统代理&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;export &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;http_proxy&lt;&#x2F;span&gt;&lt;span&gt;=&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;http:&#x2F;&#x2F;127.0.0.1:7890
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;export &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;https_proxy&lt;&#x2F;span&gt;&lt;span&gt;=&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;http:&#x2F;&#x2F;127.0.0.1:7890
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;配置系统代理&lt;/strong&gt;&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;export&lt;/span&gt;&lt;span&gt; http_proxy&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span&gt;http://127.0.0.1:7890&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;export&lt;/span&gt;&lt;span&gt; https_proxy&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span&gt;http://127.0.0.1:7890&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;设置开机自启&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;创建系统服务文件：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; nano &#x2F;etc&#x2F;systemd&#x2F;system&#x2F;clash.service
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;填入以下内容：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;[Unit]
-&lt;&#x2F;span&gt;&lt;span&gt;Description=Clash Daemon
-&lt;&#x2F;span&gt;&lt;span&gt;After=network.target
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;[Service]
-&lt;&#x2F;span&gt;&lt;span&gt;Type=simple
-&lt;&#x2F;span&gt;&lt;span&gt;User=root
-&lt;&#x2F;span&gt;&lt;span&gt;ExecStart=&#x2F;root&#x2F;clash&#x2F;clash -f &#x2F;root&#x2F;clash&#x2F;config.yaml
-&lt;&#x2F;span&gt;&lt;span&gt;Restart=on-failure
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;[Install]
-&lt;&#x2F;span&gt;&lt;span&gt;WantedBy=multi-user.target
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;启用服务：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; systemctl enable clash
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; systemctl start clash
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;设置开机自启&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;创建系统服务文件：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; nano /etc/systemd/system/clash.service&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;填入以下内容：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[Unit]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Description=Clash Daemon&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;After=network.target&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[Service]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Type=simple&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;User=root&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;ExecStart=/root/clash/clash -f /root/clash/config.yaml&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Restart=on-failure&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[Install]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;WantedBy=multi-user.target&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;启用服务：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; systemctl enable clash&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; systemctl start clash&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;持久化环境变量&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;编辑&lt;code&gt;~&#x2F;.bashrc&lt;&#x2F;code&gt;文件：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span&gt;&amp;#39;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;export http_proxy=http:&#x2F;&#x2F;127.0.0.1:7890&lt;&#x2F;span&gt;&lt;span&gt;&amp;#39; &amp;gt;&amp;gt; &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;~&lt;&#x2F;span&gt;&lt;span&gt;&#x2F;.bashrc
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span&gt;&amp;#39;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;export https_proxy=http:&#x2F;&#x2F;127.0.0.1:7890&lt;&#x2F;span&gt;&lt;span&gt;&amp;#39; &amp;gt;&amp;gt; &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;~&lt;&#x2F;span&gt;&lt;span&gt;&#x2F;.bashrc
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;source &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;~&lt;&#x2F;span&gt;&lt;span&gt;&#x2F;.bashrc
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;h3 id=&quot;you-que-dian-1&quot;&gt;优缺点：&lt;&#x2F;h3&gt;
-&lt;p&gt;&lt;strong&gt;优点&lt;&#x2F;strong&gt;：&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;strong&gt;持久化环境变量&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;编辑&lt;code&gt;~/.bashrc&lt;/code&gt;文件：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;echo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;#39;export http_proxy=http://127.0.0.1:7890&amp;#39;&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; &amp;gt;&amp;gt;&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; ~/.bashrc&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;echo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;#39;export https_proxy=http://127.0.0.1:7890&amp;#39;&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; &amp;gt;&amp;gt;&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; ~/.bashrc&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;source&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; ~/.bashrc&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3 id=&quot;you-que-dian-1&quot;&gt;优缺点：&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;优点&lt;/strong&gt;：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;服务器独立实现科学上网，不依赖本地代理&lt;&#x2F;li&gt;
-&lt;li&gt;可以设置为开机自启，长期稳定运行&lt;&#x2F;li&gt;
-&lt;li&gt;配置灵活，可以针对不同需求调整规则&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;p&gt;&lt;strong&gt;缺点&lt;&#x2F;strong&gt;：&lt;&#x2F;p&gt;
+&lt;li&gt;服务器独立实现科学上网，不依赖本地代理&lt;/li&gt;
+&lt;li&gt;可以设置为开机自启，长期稳定运行&lt;/li&gt;
+&lt;li&gt;配置灵活，可以针对不同需求调整规则&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;缺点&lt;/strong&gt;：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;设置相对复杂&lt;&#x2F;li&gt;
-&lt;li&gt;需要有可用的配置文件或订阅链接&lt;&#x2F;li&gt;
-&lt;li&gt;占用服务器资源（虽然很少）&lt;&#x2F;li&gt;
-&lt;li&gt;需要定期更新配置以保持可用性&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;h2 id=&quot;fang-an-san-shi-yong-guo-nei-jing-xiang-yuan-zui-jian-dan-dan-you-xian&quot;&gt;方案三：使用国内镜像源（最简单但有限）&lt;&#x2F;h2&gt;
-&lt;p&gt;如果你只是需要安装Python包，最简单的方法是使用国内的PyPI镜像。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;cao-zuo-bu-zou-2&quot;&gt;操作步骤：&lt;&#x2F;h3&gt;
+&lt;li&gt;设置相对复杂&lt;/li&gt;
+&lt;li&gt;需要有可用的配置文件或订阅链接&lt;/li&gt;
+&lt;li&gt;占用服务器资源（虽然很少）&lt;/li&gt;
+&lt;li&gt;需要定期更新配置以保持可用性&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;fang-an-san-shi-yong-guo-nei-jing-xiang-yuan-zui-jian-dan-dan-you-xian&quot;&gt;方案三：使用国内镜像源（最简单但有限）&lt;/h2&gt;
+&lt;p&gt;如果你只是需要安装Python包，最简单的方法是使用国内的PyPI镜像。&lt;/p&gt;
+&lt;h3 id=&quot;cao-zuo-bu-zou-2&quot;&gt;操作步骤：&lt;/h3&gt;
 &lt;ol&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;针对单次安装使用镜像源&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;pip&lt;&#x2F;span&gt;&lt;span&gt; install greenlet==3.0.0&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -i&lt;&#x2F;span&gt;&lt;span&gt; https:&#x2F;&#x2F;mirrors.aliyun.com&#x2F;pypi&#x2F;simple&#x2F;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; --trusted-host&lt;&#x2F;span&gt;&lt;span&gt; mirrors.aliyun.com
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;针对单次安装使用镜像源&lt;/strong&gt;&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;pip&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; install greenlet==&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;3.0.0 -i&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; https://mirrors.aliyun.com/pypi/simple/&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; --trusted-host&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; mirrors.aliyun.com&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;针对项目批量安装&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;pip&lt;&#x2F;span&gt;&lt;span&gt; install&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -r&lt;&#x2F;span&gt;&lt;span&gt; requirements.txt&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -i&lt;&#x2F;span&gt;&lt;span&gt; https:&#x2F;&#x2F;mirrors.aliyun.com&#x2F;pypi&#x2F;simple&#x2F;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; --trusted-host&lt;&#x2F;span&gt;&lt;span&gt; mirrors.aliyun.com
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;针对项目批量安装&lt;/strong&gt;&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;pip&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; install&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -r&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; requirements.txt&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -i&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; https://mirrors.aliyun.com/pypi/simple/&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; --trusted-host&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; mirrors.aliyun.com&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;永久配置镜像源&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;创建或编辑&lt;code&gt;~&#x2F;.pip&#x2F;pip.conf&lt;&#x2F;code&gt;：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;mkdir -p ~&lt;&#x2F;span&gt;&lt;span&gt;&#x2F;.pip
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;nano ~&lt;&#x2F;span&gt;&lt;span&gt;&#x2F;.pip&#x2F;pip.conf
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;添加以下内容：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;[global]
-&lt;&#x2F;span&gt;&lt;span&gt;index-url = https:&#x2F;&#x2F;mirrors.aliyun.com&#x2F;pypi&#x2F;simple&#x2F;
-&lt;&#x2F;span&gt;&lt;span&gt;[install]
-&lt;&#x2F;span&gt;&lt;span&gt;trusted-host = mirrors.aliyun.com
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;这样就不需要每次都指定镜像源了。&lt;&#x2F;p&gt;
-&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;h3 id=&quot;you-que-dian-2&quot;&gt;优缺点：&lt;&#x2F;h3&gt;
-&lt;p&gt;&lt;strong&gt;优点&lt;&#x2F;strong&gt;：&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;strong&gt;永久配置镜像源&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;创建或编辑&lt;code&gt;~/.pip/pip.conf&lt;/code&gt;：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;mkdir&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -p&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; ~/.pip&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;nano&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; ~/.pip/pip.conf&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;添加以下内容：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[global]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;index-url = https://mirrors.aliyun.com/pypi/simple/&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[install]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;trusted-host = mirrors.aliyun.com&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;这样就不需要每次都指定镜像源了。&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3 id=&quot;you-que-dian-2&quot;&gt;优缺点：&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;优点&lt;/strong&gt;：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;设置极为简单&lt;&#x2F;li&gt;
-&lt;li&gt;不需要科学上网即可高速下载包&lt;&#x2F;li&gt;
-&lt;li&gt;对于大多数Python包都有效&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;p&gt;&lt;strong&gt;缺点&lt;&#x2F;strong&gt;：&lt;&#x2F;p&gt;
+&lt;li&gt;设置极为简单&lt;/li&gt;
+&lt;li&gt;不需要科学上网即可高速下载包&lt;/li&gt;
+&lt;li&gt;对于大多数Python包都有效&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;缺点&lt;/strong&gt;：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;仅适用于PyPI包安装&lt;&#x2F;li&gt;
-&lt;li&gt;部分较新或冷门的包可能没有同步到镜像&lt;&#x2F;li&gt;
-&lt;li&gt;无法解决访问其他国外资源的问题&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;h2 id=&quot;fang-an-si-shi-yong-privoxyzhuan-fa-socks5dai-li&quot;&gt;方案四：使用Privoxy转发SOCKS5代理&lt;&#x2F;h2&gt;
-&lt;p&gt;如果你有SOCKS5代理但需要HTTP代理，或者需要在不同协议间转换，可以使用Privoxy。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;cao-zuo-bu-zou-3&quot;&gt;操作步骤：&lt;&#x2F;h3&gt;
+&lt;li&gt;仅适用于PyPI包安装&lt;/li&gt;
+&lt;li&gt;部分较新或冷门的包可能没有同步到镜像&lt;/li&gt;
+&lt;li&gt;无法解决访问其他国外资源的问题&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;fang-an-si-shi-yong-privoxyzhuan-fa-socks5dai-li&quot;&gt;方案四：使用Privoxy转发SOCKS5代理&lt;/h2&gt;
+&lt;p&gt;如果你有SOCKS5代理但需要HTTP代理，或者需要在不同协议间转换，可以使用Privoxy。&lt;/p&gt;
+&lt;h3 id=&quot;cao-zuo-bu-zou-3&quot;&gt;操作步骤：&lt;/h3&gt;
 &lt;ol&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;安装Privoxy&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# Debian&#x2F;Ubuntu
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; apt update
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; apt install privoxy
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# CentOS&#x2F;RHEL
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; yum install epel-release
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; yum install privoxy
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;安装Privoxy&lt;/strong&gt;&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# Debian/Ubuntu&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; apt update&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; apt install privoxy&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# CentOS/RHEL&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; yum install epel-release&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; yum install privoxy&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;配置Privoxy&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;编辑配置文件：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; nano &#x2F;etc&#x2F;privoxy&#x2F;config
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;添加以下内容（假设你的SOCKS5代理在本地7891端口）：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;# SOCKS5代理转发
-&lt;&#x2F;span&gt;&lt;span&gt;forward-socks5 &#x2F; localhost:7891 .
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;# 监听地址
-&lt;&#x2F;span&gt;&lt;span&gt;listen-address 127.0.0.1:8118
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;配置Privoxy&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;编辑配置文件：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; nano /etc/privoxy/config&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;添加以下内容（假设你的SOCKS5代理在本地7891端口）：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;# SOCKS5代理转发&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;forward-socks5 / localhost:7891 .&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;# 监听地址&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;listen-address 127.0.0.1:8118&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;启动Privoxy服务&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; systemctl restart privoxy
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sudo&lt;&#x2F;span&gt;&lt;span&gt; systemctl enable privoxy
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;启动Privoxy服务&lt;/strong&gt;&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; systemctl restart privoxy&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sudo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; systemctl enable privoxy&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;设置环境变量&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;export &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;http_proxy&lt;&#x2F;span&gt;&lt;span&gt;=&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;http:&#x2F;&#x2F;localhost:8118
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;export &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;https_proxy&lt;&#x2F;span&gt;&lt;span&gt;=&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;http:&#x2F;&#x2F;localhost:8118
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;&#x2F;li&gt;
+&lt;p&gt;&lt;strong&gt;设置环境变量&lt;/strong&gt;&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;export&lt;/span&gt;&lt;span&gt; http_proxy&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span&gt;http://localhost:8118&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;export&lt;/span&gt;&lt;span&gt; https_proxy&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span&gt;http://localhost:8118&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;持久化配置&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span&gt;&amp;#39;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;export http_proxy=http:&#x2F;&#x2F;localhost:8118&lt;&#x2F;span&gt;&lt;span&gt;&amp;#39; &amp;gt;&amp;gt; &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;~&lt;&#x2F;span&gt;&lt;span&gt;&#x2F;.bashrc
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;echo &lt;&#x2F;span&gt;&lt;span&gt;&amp;#39;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;export https_proxy=http:&#x2F;&#x2F;localhost:8118&lt;&#x2F;span&gt;&lt;span&gt;&amp;#39; &amp;gt;&amp;gt; &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;~&lt;&#x2F;span&gt;&lt;span&gt;&#x2F;.bashrc
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;source &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;~&lt;&#x2F;span&gt;&lt;span&gt;&#x2F;.bashrc
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;h3 id=&quot;you-que-dian-3&quot;&gt;优缺点：&lt;&#x2F;h3&gt;
-&lt;p&gt;&lt;strong&gt;优点&lt;&#x2F;strong&gt;：&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;strong&gt;持久化配置&lt;/strong&gt;&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;echo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;#39;export http_proxy=http://localhost:8118&amp;#39;&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; &amp;gt;&amp;gt;&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; ~/.bashrc&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;echo&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;#39;export https_proxy=http://localhost:8118&amp;#39;&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; &amp;gt;&amp;gt;&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; ~/.bashrc&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;source&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; ~/.bashrc&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3 id=&quot;you-que-dian-3&quot;&gt;优缺点：&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;优点&lt;/strong&gt;：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;可以在不同代理协议间转换&lt;&#x2F;li&gt;
-&lt;li&gt;支持更多自定义过滤规则&lt;&#x2F;li&gt;
-&lt;li&gt;可与各种代理服务配合使用&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;p&gt;&lt;strong&gt;缺点&lt;&#x2F;strong&gt;：&lt;&#x2F;p&gt;
+&lt;li&gt;可以在不同代理协议间转换&lt;/li&gt;
+&lt;li&gt;支持更多自定义过滤规则&lt;/li&gt;
+&lt;li&gt;可与各种代理服务配合使用&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;缺点&lt;/strong&gt;：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;配置相对复杂&lt;&#x2F;li&gt;
-&lt;li&gt;增加了一层代理转发，可能影响速度&lt;&#x2F;li&gt;
-&lt;li&gt;需要维护额外的服务&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;h2 id=&quot;pai-cha-chang-jian-wen-ti&quot;&gt;排查常见问题&lt;&#x2F;h2&gt;
-&lt;p&gt;在配置过程中，你可能会遇到一些问题，下面是常见问题的解决方法：&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;1-dai-li-she-zhi-hou-reng-ran-wu-fa-fang-wen-wai-wang&quot;&gt;1. 代理设置后仍然无法访问外网&lt;&#x2F;h3&gt;
-&lt;p&gt;检查以下几点：&lt;&#x2F;p&gt;
+&lt;li&gt;配置相对复杂&lt;/li&gt;
+&lt;li&gt;增加了一层代理转发，可能影响速度&lt;/li&gt;
+&lt;li&gt;需要维护额外的服务&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;pai-cha-chang-jian-wen-ti&quot;&gt;排查常见问题&lt;/h2&gt;
+&lt;p&gt;在配置过程中，你可能会遇到一些问题，下面是常见问题的解决方法：&lt;/p&gt;
+&lt;h3 id=&quot;1-dai-li-she-zhi-hou-reng-ran-wu-fa-fang-wen-wai-wang&quot;&gt;1. 代理设置后仍然无法访问外网&lt;/h3&gt;
+&lt;p&gt;检查以下几点：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;确认代理服务是否正常运行&lt;&#x2F;li&gt;
-&lt;li&gt;验证代理端口是否正确&lt;&#x2F;li&gt;
-&lt;li&gt;测试代理是否工作：&lt;code&gt;curl -v https:&#x2F;&#x2F;www.google.com&lt;&#x2F;code&gt;&lt;&#x2F;li&gt;
-&lt;li&gt;检查防火墙设置：&lt;code&gt;sudo iptables -L&lt;&#x2F;code&gt;&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;h3 id=&quot;2-sshsui-dao-duan-kai-lian-jie&quot;&gt;2. SSH隧道断开连接&lt;&#x2F;h3&gt;
-&lt;p&gt;使用以下方法保持SSH连接：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 在本地~&#x2F;.ssh&#x2F;config中添加
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;Host&lt;&#x2F;span&gt;&lt;span&gt; your-ecs-alias
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;HostName&lt;&#x2F;span&gt;&lt;span&gt; your-ecs-ip
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;User&lt;&#x2F;span&gt;&lt;span&gt; root
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;ServerAliveInterval&lt;&#x2F;span&gt;&lt;span&gt; 60
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;ServerAliveCountMax&lt;&#x2F;span&gt;&lt;span&gt; 3
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;3-clashpei-zhi-wen-jian-wen-ti&quot;&gt;3. Clash配置文件问题&lt;&#x2F;h3&gt;
-&lt;p&gt;如果Clash启动失败，检查配置文件：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 验证配置文件格式
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;.&#x2F;clash -t -f&lt;&#x2F;span&gt;&lt;span&gt; config.yaml
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 查看详细日志
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;.&#x2F;clash -d&lt;&#x2F;span&gt;&lt;span&gt; .&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -f&lt;&#x2F;span&gt;&lt;span&gt; config.yaml
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;4-an-quan-xing-kao-lu&quot;&gt;4. 安全性考虑&lt;&#x2F;h3&gt;
-&lt;p&gt;为了保障服务器安全：&lt;&#x2F;p&gt;
+&lt;li&gt;确认代理服务是否正常运行&lt;/li&gt;
+&lt;li&gt;验证代理端口是否正确&lt;/li&gt;
+&lt;li&gt;测试代理是否工作：&lt;code&gt;curl -v https://www.google.com&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;检查防火墙设置：&lt;code&gt;sudo iptables -L&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;2-sshsui-dao-duan-kai-lian-jie&quot;&gt;2. SSH隧道断开连接&lt;/h3&gt;
+&lt;p&gt;使用以下方法保持SSH连接：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 在本地~/.ssh/config中添加&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;Host&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; your-ecs-alias&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;    HostName&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; your-ecs-ip&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;    User&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; root&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;    ServerAliveInterval&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 60&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;    ServerAliveCountMax&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 3&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;3-clashpei-zhi-wen-jian-wen-ti&quot;&gt;3. Clash配置文件问题&lt;/h3&gt;
+&lt;p&gt;如果Clash启动失败，检查配置文件：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 验证配置文件格式&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;./clash&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -t -f&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; config.yaml&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 查看详细日志&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;./clash&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -d&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; .&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -f&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; config.yaml&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;4-an-quan-xing-kao-lu&quot;&gt;4. 安全性考虑&lt;/h3&gt;
+&lt;p&gt;为了保障服务器安全：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;不要将代理端口暴露到公网&lt;&#x2F;li&gt;
-&lt;li&gt;定期更新Clash和配置文件&lt;&#x2F;li&gt;
-&lt;li&gt;考虑使用防火墙限制访问：&lt;code&gt;ufw allow from 192.168.1.0&#x2F;24 to any port 7890&lt;&#x2F;code&gt;&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;h2 id=&quot;zong-jie-yu-jian-yi&quot;&gt;总结与建议&lt;&#x2F;h2&gt;
-&lt;p&gt;经过实践，我发现不同场景适合不同的方案：&lt;&#x2F;p&gt;
+&lt;li&gt;不要将代理端口暴露到公网&lt;/li&gt;
+&lt;li&gt;定期更新Clash和配置文件&lt;/li&gt;
+&lt;li&gt;考虑使用防火墙限制访问：&lt;code&gt;ufw allow from 192.168.1.0/24 to any port 7890&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;zong-jie-yu-jian-yi&quot;&gt;总结与建议&lt;/h2&gt;
+&lt;p&gt;经过实践，我发现不同场景适合不同的方案：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;临时使用&lt;&#x2F;strong&gt;：SSH隧道是最便捷的选择&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;长期稳定&lt;&#x2F;strong&gt;：在ECS上安装Clash是最佳方案&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;仅安装Python包&lt;&#x2F;strong&gt;：使用国内镜像源足够&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;复杂网络环境&lt;&#x2F;strong&gt;：Privoxy提供了更灵活的代理转发&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;p&gt;我个人的最佳实践是结合使用：平时使用Clash自启动服务实现全局代理，同时配置pip使用国内镜像源来加速Python包安装。这样既能满足日常的外网访问需求，又能保证Python环境的高效配置。&lt;&#x2F;p&gt;
-&lt;p&gt;希望这篇指南能帮助你解决阿里云ECS上的网络访问问题。如果你有任何疑问或更好的方法，欢迎在评论区分享！&lt;&#x2F;p&gt;
-&lt;hr &#x2F;&gt;
-&lt;p&gt;&lt;strong&gt;声明&lt;&#x2F;strong&gt;：本文仅供技术交流和学习使用，请遵守相关法律法规和服务商的使用条款。在使用代理服务时，应当确保遵循合规原则，不应用于任何非法用途。### 4. 安全性考虑&lt;&#x2F;p&gt;
-&lt;p&gt;为了保障服务器安全：&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;strong&gt;临时使用&lt;/strong&gt;：SSH隧道是最便捷的选择&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;长期稳定&lt;/strong&gt;：在ECS上安装Clash是最佳方案&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;仅安装Python包&lt;/strong&gt;：使用国内镜像源足够&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;复杂网络环境&lt;/strong&gt;：Privoxy提供了更灵活的代理转发&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;我个人的最佳实践是结合使用：平时使用Clash自启动服务实现全局代理，同时配置pip使用国内镜像源来加速Python包安装。这样既能满足日常的外网访问需求，又能保证Python环境的高效配置。&lt;/p&gt;
+&lt;p&gt;希望这篇指南能帮助你解决阿里云ECS上的网络访问问题。如果你有任何疑问或更好的方法，欢迎在评论区分享！&lt;/p&gt;
+&lt;hr /&gt;
+&lt;p&gt;&lt;strong&gt;声明&lt;/strong&gt;：本文仅供技术交流和学习使用，请遵守相关法律法规和服务商的使用条款。在使用代理服务时，应当确保遵循合规原则，不应用于任何非法用途。### 4. 安全性考虑&lt;/p&gt;
+&lt;p&gt;为了保障服务器安全：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;不要将代理端口暴露到公网&lt;&#x2F;li&gt;
-&lt;li&gt;定期更新Clash和配置文件&lt;&#x2F;li&gt;
-&lt;li&gt;考虑使用防火墙限制访问：&lt;code&gt;ufw allow from 192.168.1.0&#x2F;24 to any port 7890&lt;&#x2F;code&gt;&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;h2 id=&quot;zong-jie-yu-jian-yi-1&quot;&gt;总结与建议&lt;&#x2F;h2&gt;
-&lt;p&gt;经过实践，我发现不同场景适合不同的方案：&lt;&#x2F;p&gt;
+&lt;li&gt;不要将代理端口暴露到公网&lt;/li&gt;
+&lt;li&gt;定期更新Clash和配置文件&lt;/li&gt;
+&lt;li&gt;考虑使用防火墙限制访问：&lt;code&gt;ufw allow from 192.168.1.0/24 to any port 7890&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;zong-jie-yu-jian-yi-1&quot;&gt;总结与建议&lt;/h2&gt;
+&lt;p&gt;经过实践，我发现不同场景适合不同的方案：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;临时使用&lt;&#x2F;strong&gt;：SSH隧道是最便捷的选择&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;长期稳定&lt;&#x2F;strong&gt;：在ECS上安装Clash是最佳方案&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;仅安装Python包&lt;&#x2F;strong&gt;：使用国内镜像源足够&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;复杂网络环境&lt;&#x2F;strong&gt;：Privoxy提供了更灵活的代理转发&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;p&gt;我个人的最佳实践是结合使用：平时使用Clash自启动服务实现全局代理，同时配置pip使用国内镜像源来加速Python包安装。这样既能满足日常的外网访问需求，又能保证Python环境的高效配置。&lt;&#x2F;p&gt;
-&lt;p&gt;希望这篇指南能帮助你解决阿里云ECS上的网络访问问题。如果你有任何疑问或更好的方法，欢迎在评论区分享！&lt;&#x2F;p&gt;
-&lt;hr &#x2F;&gt;
-&lt;p&gt;&lt;strong&gt;声明&lt;&#x2F;strong&gt;：本文仅供技术交流和学习使用，请遵守相关法律法规和服务商的使用条款。在使用代理服务时，应当确保遵循合规原则，不应用于任何非法用途。&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;strong&gt;临时使用&lt;/strong&gt;：SSH隧道是最便捷的选择&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;长期稳定&lt;/strong&gt;：在ECS上安装Clash是最佳方案&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;仅安装Python包&lt;/strong&gt;：使用国内镜像源足够&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;复杂网络环境&lt;/strong&gt;：Privoxy提供了更灵活的代理转发&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;我个人的最佳实践是结合使用：平时使用Clash自启动服务实现全局代理，同时配置pip使用国内镜像源来加速Python包安装。这样既能满足日常的外网访问需求，又能保证Python环境的高效配置。&lt;/p&gt;
+&lt;p&gt;希望这篇指南能帮助你解决阿里云ECS上的网络访问问题。如果你有任何疑问或更好的方法，欢迎在评论区分享！&lt;/p&gt;
+&lt;hr /&gt;
+&lt;p&gt;&lt;strong&gt;声明&lt;/strong&gt;：本文仅供技术交流和学习使用，请遵守相关法律法规和服务商的使用条款。在使用代理服务时，应当确保遵循合规原则，不应用于任何非法用途。&lt;/p&gt;
 </content>
         
     </entry>

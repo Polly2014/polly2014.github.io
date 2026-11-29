@@ -13,320 +13,289 @@
         <updated>2026-01-01T00:00:00+00:00</updated>
         
         <author>
-          <name>
-            
-              Unknown
-            
-          </name>
+          <name>Unknown</name>
         </author>
         
         <link rel="alternate" type="text/html" href="https://baoli.wang/indonesia-investment-guide-translation/"/>
         <id>https://baoli.wang/indonesia-investment-guide-translation/</id>
         
-        <content type="html" xml:base="https://baoli.wang/indonesia-investment-guide-translation/">&lt;h2 id=&quot;kai-pian-yi-fen-ce-shi-wen-dang&quot;&gt;开篇：一份测试文档&lt;&#x2F;h2&gt;
-&lt;p&gt;2026年1月1日，新年第一天。&lt;&#x2F;p&gt;
-&lt;p&gt;前几天，一位挚友发来一份文档——&lt;strong&gt;《Indonesia Investment Guidebook》&lt;&#x2F;strong&gt;，印尼投资部的官方投资指南，97页，全是投资政策、税收优惠、经济特区这些硬核内容。&lt;&#x2F;p&gt;
-&lt;p&gt;她是 Master-Translator 这个项目的灵感来源。最近我们在聊能不能把 AI 翻译这件事进一步技术落地，她从一位律所合伙人那里拿到这份文档，想让我测试一下实际效果。&lt;&#x2F;p&gt;
-&lt;p&gt;正好。前阵子刚用 Master-Translator 翻译了一本320页的技术书籍，这97页官方文档是个不错的试金石。&lt;&#x2F;p&gt;
-&lt;p&gt;结果，MinerU 桌面版给我来了个下马威——进度条走到一半就卡死了。没有报错，没有日志，就是不动了。&lt;&#x2F;p&gt;
-&lt;p&gt;这新年第一天，总不能就这么认输吧？&lt;&#x2F;p&gt;
-&lt;p&gt;MinerU 不是有远程 API 吗？既然桌面版不行，那就直接调 API。更进一步，能不能逐页诊断，找出到底是哪一页有问题？&lt;&#x2F;p&gt;
-&lt;p&gt;窗外朋友圈还在刷跨年祝福，我已经打开了 Claude，准备开干。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;part-1-mineru-api-de-kao-gu-zhi-lv&quot;&gt;Part 1: MinerU API 的&amp;quot;考古&amp;quot;之旅&lt;&#x2F;h2&gt;
-&lt;h3 id=&quot;cong-guan-fang-wen-dang-dao-github-yuan-ma&quot;&gt;从官方文档到 GitHub 源码&lt;&#x2F;h3&gt;
-&lt;p&gt;MinerU 官方提供了 API 服务（mineru.net），但官方文档的 API 版本信息有些混乱。我最初尝试的端点都返回 404：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 官方文档说的 v1 接口 - 404
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;POST&lt;&#x2F;span&gt;&lt;span&gt; https:&#x2F;&#x2F;mineru.net&#x2F;api&#x2F;v1&#x2F;pdf&#x2F;convert
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 我猜测的 v3 接口 - 还是 404  
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;POST&lt;&#x2F;span&gt;&lt;span&gt; https:&#x2F;&#x2F;mineru.net&#x2F;api&#x2F;v3&#x2F;extract
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;这让我意识到：&lt;strong&gt;官方文档可能已经过时&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
-&lt;p&gt;转机来自 GitHub。在 MinerU 官方仓库中，我找到了一个 MCP Client 示例代码，里面暴露了真正的 API 端点：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 正确的 v4 API 端点
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;BASE_URL &lt;&#x2F;span&gt;&lt;span&gt;= &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;https:&#x2F;&#x2F;mineru.net&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;BATCH_URL &lt;&#x2F;span&gt;&lt;span&gt;= &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;f&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;{&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;BASE_URL&lt;&#x2F;span&gt;&lt;span&gt;}&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;&#x2F;api&#x2F;v4&#x2F;file-urls&#x2F;batch&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;RESULT_URL &lt;&#x2F;span&gt;&lt;span&gt;= &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;f&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;{&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;BASE_URL&lt;&#x2F;span&gt;&lt;span&gt;}&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;&#x2F;api&#x2F;v4&#x2F;extract-results&#x2F;batch&#x2F;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;{{&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;batch_id&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;}}&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;&lt;strong&gt;教训一：当官方文档过时时，去看官方的 SDK 或 Client 代码。&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;oss-shang-chuan-de-dai-li-xian-jing&quot;&gt;OSS 上传的代理陷阱&lt;&#x2F;h3&gt;
-&lt;p&gt;找到正确端点后，新的问题出现了。API 的工作流程是：&lt;&#x2F;p&gt;
+        <content type="html" xml:base="https://baoli.wang/indonesia-investment-guide-translation/">&lt;h2 id=&quot;kai-pian-yi-fen-ce-shi-wen-dang&quot;&gt;开篇：一份测试文档&lt;/h2&gt;
+&lt;p&gt;2026年1月1日，新年第一天。&lt;/p&gt;
+&lt;p&gt;前几天，一位挚友发来一份文档——&lt;strong&gt;《Indonesia Investment Guidebook》&lt;/strong&gt;，印尼投资部的官方投资指南，97页，全是投资政策、税收优惠、经济特区这些硬核内容。&lt;/p&gt;
+&lt;p&gt;她是 Master-Translator 这个项目的灵感来源。最近我们在聊能不能把 AI 翻译这件事进一步技术落地，她从一位律所合伙人那里拿到这份文档，想让我测试一下实际效果。&lt;/p&gt;
+&lt;p&gt;正好。前阵子刚用 Master-Translator 翻译了一本320页的技术书籍，这97页官方文档是个不错的试金石。&lt;/p&gt;
+&lt;p&gt;结果，MinerU 桌面版给我来了个下马威——进度条走到一半就卡死了。没有报错，没有日志，就是不动了。&lt;/p&gt;
+&lt;p&gt;这新年第一天，总不能就这么认输吧？&lt;/p&gt;
+&lt;p&gt;MinerU 不是有远程 API 吗？既然桌面版不行，那就直接调 API。更进一步，能不能逐页诊断，找出到底是哪一页有问题？&lt;/p&gt;
+&lt;p&gt;窗外朋友圈还在刷跨年祝福，我已经打开了 Claude，准备开干。&lt;/p&gt;
+&lt;h2 id=&quot;part-1-mineru-api-de-kao-gu-zhi-lv&quot;&gt;Part 1: MinerU API 的&quot;考古&quot;之旅&lt;/h2&gt;
+&lt;h3 id=&quot;cong-guan-fang-wen-dang-dao-github-yuan-ma&quot;&gt;从官方文档到 GitHub 源码&lt;/h3&gt;
+&lt;p&gt;MinerU 官方提供了 API 服务（mineru.net），但官方文档的 API 版本信息有些混乱。我最初尝试的端点都返回 404：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 官方文档说的 v1 接口 - 404&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;POST&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; https://mineru.net/api/v1/pdf/convert&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 我猜测的 v3 接口 - 还是 404  &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;POST&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; https://mineru.net/api/v3/extract&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;这让我意识到：&lt;strong&gt;官方文档可能已经过时&lt;/strong&gt;。&lt;/p&gt;
+&lt;p&gt;转机来自 GitHub。在 MinerU 官方仓库中，我找到了一个 MCP Client 示例代码，里面暴露了真正的 API 端点：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 正确的 v4 API 端点&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;BASE_URL&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;https://mineru.net&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;BATCH_URL&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; = f&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;{BASE_URL}&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;/api/v4/file-urls/batch&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;RESULT_URL&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; = f&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;{BASE_URL}&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;/api/v4/extract-results/batch/&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;{{&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;batch_id&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;}}&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;教训一：当官方文档过时时，去看官方的 SDK 或 Client 代码。&lt;/strong&gt;&lt;/p&gt;
+&lt;h3 id=&quot;oss-shang-chuan-de-dai-li-xian-jing&quot;&gt;OSS 上传的代理陷阱&lt;/h3&gt;
+&lt;p&gt;找到正确端点后，新的问题出现了。API 的工作流程是：&lt;/p&gt;
 &lt;ol&gt;
-&lt;li&gt;调用 &lt;code&gt;&#x2F;api&#x2F;v4&#x2F;file-urls&#x2F;batch&lt;&#x2F;code&gt; 获取 OSS 上传 URL&lt;&#x2F;li&gt;
-&lt;li&gt;PUT 文件到 OSS URL&lt;&#x2F;li&gt;
-&lt;li&gt;轮询 &lt;code&gt;&#x2F;api&#x2F;v4&#x2F;extract-results&#x2F;batch&#x2F;{batch_id}&lt;&#x2F;code&gt; 获取结果&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;p&gt;第一步成功了，但第二步——PUT 上传到阿里云 OSS——失败了：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;SSL: CERTIFICATE_VERIFY_FAILED
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;排查后发现：&lt;strong&gt;我的系统配置了代理，而阿里云 OSS 的 SSL 证书验证在代理环境下出了问题。&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;解决方案出奇的简单：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 创建一个不使用系统代理的 session
-&lt;&#x2F;span&gt;&lt;span&gt;session = requests.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;Session&lt;&#x2F;span&gt;&lt;span&gt;()
-&lt;&#x2F;span&gt;&lt;span&gt;session.trust_env = &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;False  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 关键！绕过系统代理
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 使用这个 session 进行 OSS 上传
-&lt;&#x2F;span&gt;&lt;span&gt;session.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;put&lt;&#x2F;span&gt;&lt;span&gt;(oss_url, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;data&lt;&#x2F;span&gt;&lt;span&gt;=file_data)
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;&lt;strong&gt;教训二：当 HTTPS 请求莫名其妙失败时，检查代理配置。&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;content-type-de-wei-miao-chai-yi&quot;&gt;Content-Type 的微妙差异&lt;&#x2F;h3&gt;
-&lt;p&gt;还有一个坑：上传到 OSS 时，&lt;strong&gt;不要设置 Content-Type header&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 错误 ❌
-&lt;&#x2F;span&gt;&lt;span&gt;headers = {&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;Content-Type&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;application&#x2F;pdf&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;}
-&lt;&#x2F;span&gt;&lt;span&gt;requests.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;put&lt;&#x2F;span&gt;&lt;span&gt;(oss_url, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;data&lt;&#x2F;span&gt;&lt;span&gt;=data, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;headers&lt;&#x2F;span&gt;&lt;span&gt;=headers)
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 正确 ✅ - OSS 签名 URL 已包含 Content-Type 信息
-&lt;&#x2F;span&gt;&lt;span&gt;requests.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;put&lt;&#x2F;span&gt;&lt;span&gt;(oss_url, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;data&lt;&#x2F;span&gt;&lt;span&gt;=data)
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;如果自己设置 Content-Type，会与预签名 URL 中的签名不匹配，导致 403 Forbidden。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;part-2-zhu-ye-zhen-duan-pdf-wen-ti&quot;&gt;Part 2: 逐页诊断 PDF 问题&lt;&#x2F;h2&gt;
-&lt;h3 id=&quot;wei-shen-me-zhuo-mian-ban-shi-bai&quot;&gt;为什么桌面版失败？&lt;&#x2F;h3&gt;
-&lt;p&gt;MinerU 桌面版处理这份97页 PDF 时失败，但没有给出具体原因。我的假设是：&lt;strong&gt;可能某些页面有特殊格式导致解析失败。&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;为了验证这个假设，我写了一个逐页诊断脚本：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# diagnose_pdf_official.py 核心逻辑
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;from &lt;&#x2F;span&gt;&lt;span&gt;pypdf &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;import &lt;&#x2F;span&gt;&lt;span&gt;PdfReader, PdfWriter
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;import &lt;&#x2F;span&gt;&lt;span&gt;tempfile
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;def &lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;diagnose_pdf&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;pdf_path&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;start_page&lt;&#x2F;span&gt;&lt;span&gt;=&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;1&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;end_page&lt;&#x2F;span&gt;&lt;span&gt;=&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;None&lt;&#x2F;span&gt;&lt;span&gt;):
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;&amp;quot;&amp;quot;&amp;quot;逐页提取并测试每一页&amp;quot;&amp;quot;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;    reader = &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;PdfReader&lt;&#x2F;span&gt;&lt;span&gt;(pdf_path)
-&lt;&#x2F;span&gt;&lt;span&gt;    total_pages = &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;len&lt;&#x2F;span&gt;&lt;span&gt;(reader.pages)
-&lt;&#x2F;span&gt;&lt;span&gt;    
-&lt;&#x2F;span&gt;&lt;span&gt;    results = []
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;for &lt;&#x2F;span&gt;&lt;span&gt;page_num &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;in &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;range&lt;&#x2F;span&gt;&lt;span&gt;(start_page, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;min&lt;&#x2F;span&gt;&lt;span&gt;(end_page or total_pages, total_pages) + &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;1&lt;&#x2F;span&gt;&lt;span&gt;):
-&lt;&#x2F;span&gt;&lt;span&gt;        &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 创建单页 PDF
-&lt;&#x2F;span&gt;&lt;span&gt;        writer = &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;PdfWriter&lt;&#x2F;span&gt;&lt;span&gt;()
-&lt;&#x2F;span&gt;&lt;span&gt;        writer.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;add_page&lt;&#x2F;span&gt;&lt;span&gt;(reader.pages[page_num - &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;1&lt;&#x2F;span&gt;&lt;span&gt;])
-&lt;&#x2F;span&gt;&lt;span&gt;        
-&lt;&#x2F;span&gt;&lt;span&gt;        &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;with &lt;&#x2F;span&gt;&lt;span&gt;tempfile.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;NamedTemporaryFile&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;suffix&lt;&#x2F;span&gt;&lt;span&gt;=&amp;#39;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;.pdf&lt;&#x2F;span&gt;&lt;span&gt;&amp;#39;) &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;as &lt;&#x2F;span&gt;&lt;span&gt;tmp:
-&lt;&#x2F;span&gt;&lt;span&gt;            writer.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;write&lt;&#x2F;span&gt;&lt;span&gt;(tmp.name)
-&lt;&#x2F;span&gt;&lt;span&gt;            
-&lt;&#x2F;span&gt;&lt;span&gt;            &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 调用 API 测试这一页
-&lt;&#x2F;span&gt;&lt;span&gt;            result = client.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;extract_file&lt;&#x2F;span&gt;&lt;span&gt;(tmp.name)
-&lt;&#x2F;span&gt;&lt;span&gt;            results.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;append&lt;&#x2F;span&gt;&lt;span&gt;({
-&lt;&#x2F;span&gt;&lt;span&gt;                &amp;#39;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;page&lt;&#x2F;span&gt;&lt;span&gt;&amp;#39;: page_num,
-&lt;&#x2F;span&gt;&lt;span&gt;                &amp;#39;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;success&lt;&#x2F;span&gt;&lt;span&gt;&amp;#39;: result.success,
-&lt;&#x2F;span&gt;&lt;span&gt;                &amp;#39;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;error&lt;&#x2F;span&gt;&lt;span&gt;&amp;#39;: result.error &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;if &lt;&#x2F;span&gt;&lt;span&gt;not result.success &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;else &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;None
-&lt;&#x2F;span&gt;&lt;span&gt;            })
-&lt;&#x2F;span&gt;&lt;span&gt;    
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;return &lt;&#x2F;span&gt;&lt;span&gt;results
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;ce-shi-jie-guo-quan-bu-tong-guo&quot;&gt;测试结果：全部通过！&lt;&#x2F;h3&gt;
-&lt;p&gt;运行诊断脚本测试前5页：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;python&lt;&#x2F;span&gt;&lt;span&gt; diagnose_pdf_official.py &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;Indonesia_Investment_Guidebook.pdf&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot; \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --start&lt;&#x2F;span&gt;&lt;span&gt; 1&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; --end&lt;&#x2F;span&gt;&lt;span&gt; 5&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; --model&lt;&#x2F;span&gt;&lt;span&gt; vlm
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;结果出人意料：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;📊 诊断结果汇总:
-&lt;&#x2F;span&gt;&lt;span&gt;================
-&lt;&#x2F;span&gt;&lt;span&gt;成功: 5&#x2F;5 页 (100.00%)
-&lt;&#x2F;span&gt;&lt;span&gt;失败: 0 页
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;✅ 所有测试页面均处理成功！
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;&lt;strong&gt;所有页面都能正常解析！&lt;&#x2F;strong&gt; 这意味着桌面版的失败可能是其他原因（内存、超时、或版本差异）。&lt;&#x2F;p&gt;
-&lt;p&gt;既然 API 可以正常工作，那就直接用 API 处理整个文档吧。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;part-3-wan-zheng-jie-xi-yu-fan-yi&quot;&gt;Part 3: 完整解析与翻译&lt;&#x2F;h2&gt;
-&lt;h3 id=&quot;shi-yong-vlm-mo-xing-jie-xi&quot;&gt;使用 VLM 模型解析&lt;&#x2F;h3&gt;
-&lt;p&gt;VLM（Vision Language Model）是 MinerU 提供的高级模型，相比传统 OCR 管道，对表格和复杂布局的处理更好。&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;python&lt;&#x2F;span&gt;&lt;span&gt; mineru_client.py &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;Indonesia_Investment_Guidebook.pdf&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot; \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --model&lt;&#x2F;span&gt;&lt;span&gt; vlm \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --output&lt;&#x2F;span&gt;&lt;span&gt; .&#x2F;output
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;约3分钟后，解析完成：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;✅ 提取成功!
-&lt;&#x2F;span&gt;&lt;span&gt;  批次ID: a5d6e18f-69d6-4428-bd3c-065adeaa2e8d
-&lt;&#x2F;span&gt;&lt;span&gt;  ZIP URL: https:&#x2F;&#x2F;cdn.mineru.net&#x2F;...
-&lt;&#x2F;span&gt;&lt;span&gt;  耗时: 188.2 秒
-&lt;&#x2F;span&gt;&lt;span&gt;📥 结果已下载到: .&#x2F;output
-&lt;&#x2F;span&gt;&lt;span&gt;  - full.md (168KB)
-&lt;&#x2F;span&gt;&lt;span&gt;  - images&#x2F; (119张图片)
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;jie-xi-jie-guo-tong-ji&quot;&gt;解析结果统计&lt;&#x2F;h3&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;指标&lt;&#x2F;th&gt;&lt;th&gt;数值&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;原 PDF 页数&lt;&#x2F;td&gt;&lt;td&gt;97 页&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;Markdown 行数&lt;&#x2F;td&gt;&lt;td&gt;2,242 行&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;总字符数&lt;&#x2F;td&gt;&lt;td&gt;172,160&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;图片数量&lt;&#x2F;td&gt;&lt;td&gt;119 张&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;HTML 表格数&lt;&#x2F;td&gt;&lt;td&gt;26 个&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;p&gt;表格被完美提取为 HTML 格式，包括复杂的合并单元格：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;html&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-html &quot;&gt;&lt;code class=&quot;language-html&quot; data-lang=&quot;html&quot;&gt;&lt;span&gt;&amp;lt;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;table&lt;&#x2F;span&gt;&lt;span&gt;&amp;gt;
-&lt;&#x2F;span&gt;&lt;span&gt;  &amp;lt;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;tr&lt;&#x2F;span&gt;&lt;span&gt;&amp;gt;
-&lt;&#x2F;span&gt;&lt;span&gt;    &amp;lt;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;td &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;rowspan&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;2&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&amp;gt;Tax Holiday&amp;lt;&#x2F;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;td&lt;&#x2F;span&gt;&lt;span&gt;&amp;gt;
-&lt;&#x2F;span&gt;&lt;span&gt;    &amp;lt;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;td &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;colspan&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;4&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&amp;gt;Applying general provisions...&amp;lt;&#x2F;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;td&lt;&#x2F;span&gt;&lt;span&gt;&amp;gt;
-&lt;&#x2F;span&gt;&lt;span&gt;    &amp;lt;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;td&lt;&#x2F;span&gt;&lt;span&gt;&amp;gt;TH is applicable&amp;lt;&#x2F;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;td&lt;&#x2F;span&gt;&lt;span&gt;&amp;gt;
-&lt;&#x2F;span&gt;&lt;span&gt;  &amp;lt;&#x2F;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;tr&lt;&#x2F;span&gt;&lt;span&gt;&amp;gt;
-&lt;&#x2F;span&gt;&lt;span&gt;  ...
-&lt;&#x2F;span&gt;&lt;span&gt;&amp;lt;&#x2F;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;table&lt;&#x2F;span&gt;&lt;span&gt;&amp;gt;
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;gou-jian-shu-yu-biao&quot;&gt;构建术语表&lt;&#x2F;h3&gt;
-&lt;p&gt;投资类文档最怕的就是术语翻译不一致——同一个机构名，前面叫&amp;quot;投资协调委员会&amp;quot;，后面又变成&amp;quot;投资管理局&amp;quot;，读者会懵。&lt;&#x2F;p&gt;
-&lt;p&gt;所以在翻译之前，我先让 Claude 基于文档内容构建了一个72条术语的专业术语表：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;json&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-json &quot;&gt;&lt;code class=&quot;language-json&quot; data-lang=&quot;json&quot;&gt;&lt;span&gt;[
-&lt;&#x2F;span&gt;&lt;span&gt;  {&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;term&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;FDI&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;, &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;translation&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;外国直接投资&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;, &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;note&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;Foreign Direct Investment&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;},
-&lt;&#x2F;span&gt;&lt;span&gt;  {&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;term&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;BKPM&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;, &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;translation&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;印尼投资协调委员会&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;, &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;note&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;Badan Koordinasi Penanaman Modal&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;},
-&lt;&#x2F;span&gt;&lt;span&gt;  {&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;term&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;OSS RBA&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;, &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;translation&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;在线单一提交系统（风险评估版）&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;, &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;note&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;Online Single Submission Risk Based Approach&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;},
-&lt;&#x2F;span&gt;&lt;span&gt;  {&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;term&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;Job Creation Law&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;, &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;translation&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;创造就业法&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;, &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;note&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;2020年第11号法律&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;},
-&lt;&#x2F;span&gt;&lt;span&gt;  {&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;term&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;SEZ&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;, &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;translation&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;经济特区&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;, &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;note&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;Special Economic Zone&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;},
-&lt;&#x2F;span&gt;&lt;span&gt;  {&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;term&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;Tax Holiday&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;, &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;translation&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;税收假期&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;, &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;note&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;对先驱产业的企业所得税减免&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;},
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;&#x2F;&#x2F; ... 还有66条
-&lt;&#x2F;span&gt;&lt;span&gt;]
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;这个术语表里有机构名称、法律法规、税收政策术语，还有印尼特有的一些制度名词。有了它，Master-Translator 在翻译时就能保证全文术语一致。&lt;&#x2F;p&gt;
-&lt;p&gt;这也是为朋友做事的态度吧——要么不做，要做就认真做。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;shi-yong-master-translator-fan-yi&quot;&gt;使用 Master-Translator 翻译&lt;&#x2F;h3&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span&gt;mcp_master-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;transl_translate_document&lt;&#x2F;span&gt;&lt;span&gt;(
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;document_path&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;&#x2F;path&#x2F;to&#x2F;output&#x2F;full.md&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;,
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;target_language&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;chinese&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;,
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;model&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;deepseek-official&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;)
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;翻译统计：&lt;&#x2F;p&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;指标&lt;&#x2F;th&gt;&lt;th&gt;数值&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;翻译模式&lt;&#x2F;td&gt;&lt;td&gt;并行 (5 并发)&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;分块数&lt;&#x2F;td&gt;&lt;td&gt;16 块&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;失败数&lt;&#x2F;td&gt;&lt;td&gt;0&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;输入字符&lt;&#x2F;td&gt;&lt;td&gt;172,033&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;输出字符&lt;&#x2F;td&gt;&lt;td&gt;66,432&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;耗时&lt;&#x2F;td&gt;&lt;td&gt;248 秒 (~4分钟)&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;估算成本&lt;&#x2F;td&gt;&lt;td&gt;$0.25&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;p&gt;使用 DeepSeek V3 官方 API，4分钟完成17万字符的翻译，成本不到2元人民币。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;part-4-fan-yi-zhi-liang-yan-zheng&quot;&gt;Part 4: 翻译质量验证&lt;&#x2F;h2&gt;
-&lt;p&gt;翻译完成后，我对中英文版本进行了详细对比：&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;jie-gou-wan-zheng-xing-jian-cha&quot;&gt;结构完整性检查&lt;&#x2F;h3&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 图片引用数量
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;grep -c &lt;&#x2F;span&gt;&lt;span&gt;&amp;#39;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;!\[&lt;&#x2F;span&gt;&lt;span&gt;&amp;#39; full.md full_chinese.md
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# full.md: 90
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# full_chinese.md: 90 ✅
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 表格数量
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;grep -c &lt;&#x2F;span&gt;&lt;span&gt;&amp;#39;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;&amp;lt;table&amp;gt;&lt;&#x2F;span&gt;&lt;span&gt;&amp;#39; full.md full_chinese.md
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# full.md: 26
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# full_chinese.md: 26 ✅
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;fa-xian-bing-xiu-fu-de-wen-ti&quot;&gt;发现并修复的问题&lt;&#x2F;h3&gt;
-&lt;p&gt;在 Pandoc 转换 Word 时，发现一个警告：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;[WARNING] Could not fetch resource images&#x2F;a935da19...0836c026f68.jpg
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;排查后发现：&lt;strong&gt;翻译过程中，图片路径中的一个字符被错误修改&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;原文: ...281d083f6c026f68.jpg  (f)
-&lt;&#x2F;span&gt;&lt;span&gt;译文: ...281d0836c026f68.jpg   (6) ← 错误！
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;这是一个罕见的 edge case——长 hash 字符串在 LLM 处理时偶尔会出现字符替换。用 sed 快速修复：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;sed -i &lt;&#x2F;span&gt;&lt;span&gt;&amp;#39;&amp;#39; &amp;#39;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;s&#x2F;281d0836c026f68&#x2F;281d083f6c026f68&#x2F;g&lt;&#x2F;span&gt;&lt;span&gt;&amp;#39; full_chinese.md
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;fan-yi-zhi-liang-ping-gu&quot;&gt;翻译质量评估&lt;&#x2F;h3&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;维度&lt;&#x2F;th&gt;&lt;th&gt;评分&lt;&#x2F;th&gt;&lt;th&gt;说明&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;完整性&lt;&#x2F;td&gt;&lt;td&gt;⭐⭐⭐⭐⭐&lt;&#x2F;td&gt;&lt;td&gt;所有内容均已翻译，无遗漏章节&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;准确性&lt;&#x2F;td&gt;&lt;td&gt;⭐⭐⭐⭐⭐&lt;&#x2F;td&gt;&lt;td&gt;专业术语翻译准确一致&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;格式保留&lt;&#x2F;td&gt;&lt;td&gt;⭐⭐⭐⭐⭐&lt;&#x2F;td&gt;&lt;td&gt;表格、图片、公式完整保留&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;流畅度&lt;&#x2F;td&gt;&lt;td&gt;⭐⭐⭐⭐☆&lt;&#x2F;td&gt;&lt;td&gt;语句通顺，偶有直译痕迹&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;p&gt;示例对比：&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;strong&gt;原文：&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
+&lt;li&gt;调用 &lt;code&gt;/api/v4/file-urls/batch&lt;/code&gt; 获取 OSS 上传 URL&lt;/li&gt;
+&lt;li&gt;PUT 文件到 OSS URL&lt;/li&gt;
+&lt;li&gt;轮询 &lt;code&gt;/api/v4/extract-results/batch/{batch_id}&lt;/code&gt; 获取结果&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;第一步成功了，但第二步——PUT 上传到阿里云 OSS——失败了：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;SSL: CERTIFICATE_VERIFY_FAILED&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;排查后发现：&lt;strong&gt;我的系统配置了代理，而阿里云 OSS 的 SSL 证书验证在代理环境下出了问题。&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;解决方案出奇的简单：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 创建一个不使用系统代理的 session&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;session&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span&gt; requests.Session()&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;session.trust_env&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; False&lt;/span&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;  # 关键！绕过系统代理&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 使用这个 session 进行 OSS 上传&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;session.put(oss_url,&lt;/span&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt; data&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span&gt;file_data)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;教训二：当 HTTPS 请求莫名其妙失败时，检查代理配置。&lt;/strong&gt;&lt;/p&gt;
+&lt;h3 id=&quot;content-type-de-wei-miao-chai-yi&quot;&gt;Content-Type 的微妙差异&lt;/h3&gt;
+&lt;p&gt;还有一个坑：上传到 OSS 时，&lt;strong&gt;不要设置 Content-Type header&lt;/strong&gt;。&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 错误 ❌&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;headers&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span&gt; {&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;Content-Type&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;application/pdf&amp;quot;&lt;/span&gt;&lt;span&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;requests.put(oss_url,&lt;/span&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt; data&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span&gt;data,&lt;/span&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt; headers&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span&gt;headers)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 正确 ✅ - OSS 签名 URL 已包含 Content-Type 信息&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;requests.put(oss_url,&lt;/span&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt; data&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span&gt;data)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;如果自己设置 Content-Type，会与预签名 URL 中的签名不匹配，导致 403 Forbidden。&lt;/p&gt;
+&lt;h2 id=&quot;part-2-zhu-ye-zhen-duan-pdf-wen-ti&quot;&gt;Part 2: 逐页诊断 PDF 问题&lt;/h2&gt;
+&lt;h3 id=&quot;wei-shen-me-zhuo-mian-ban-shi-bai&quot;&gt;为什么桌面版失败？&lt;/h3&gt;
+&lt;p&gt;MinerU 桌面版处理这份97页 PDF 时失败，但没有给出具体原因。我的假设是：&lt;strong&gt;可能某些页面有特殊格式导致解析失败。&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;为了验证这个假设，我写了一个逐页诊断脚本：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# diagnose_pdf_official.py 核心逻辑&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;from&lt;/span&gt;&lt;span&gt; pypdf&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; import&lt;/span&gt;&lt;span&gt; PdfReader, PdfWriter&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;import&lt;/span&gt;&lt;span&gt; tempfile&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;def&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; diagnose_pdf&lt;/span&gt;&lt;span&gt;(pdf_path, start_page&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;1&lt;/span&gt;&lt;span&gt;, end_page&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;None&lt;/span&gt;&lt;span&gt;):&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;    &amp;quot;&amp;quot;&amp;quot;逐页提取并测试每一页&amp;quot;&amp;quot;&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    reader&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span&gt; PdfReader(pdf_path)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    total_pages&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; len&lt;/span&gt;&lt;span&gt;(reader.pages)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    results&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span&gt; []&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;    for&lt;/span&gt;&lt;span&gt; page_num&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; in&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; range&lt;/span&gt;&lt;span&gt;(start_page,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; min&lt;/span&gt;&lt;span&gt;(end_page&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; or&lt;/span&gt;&lt;span&gt; total_pages, total_pages)&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; +&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 1&lt;/span&gt;&lt;span&gt;):&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;        # 创建单页 PDF&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;        writer&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span&gt; PdfWriter()&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;        writer.add_page(reader.pages[page_num&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; -&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 1&lt;/span&gt;&lt;span&gt;])&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;        &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;        with&lt;/span&gt;&lt;span&gt; tempfile.NamedTemporaryFile(&lt;/span&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;suffix&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;#39;.pdf&amp;#39;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; as&lt;/span&gt;&lt;span&gt; tmp:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;            writer.write(tmp.name)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;            &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;            # 调用 API 测试这一页&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;            result&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span&gt; client.extract_file(tmp.name)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;            results.append({&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;                &amp;#39;page&amp;#39;&lt;/span&gt;&lt;span&gt;: page_num,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;                &amp;#39;success&amp;#39;&lt;/span&gt;&lt;span&gt;: result.success,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;                &amp;#39;error&amp;#39;&lt;/span&gt;&lt;span&gt;: result.error&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; if not&lt;/span&gt;&lt;span&gt; result.success&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; else&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; None&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;            })&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;    return&lt;/span&gt;&lt;span&gt; results&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;ce-shi-jie-guo-quan-bu-tong-guo&quot;&gt;测试结果：全部通过！&lt;/h3&gt;
+&lt;p&gt;运行诊断脚本测试前5页：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;python&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; diagnose_pdf_official.py &amp;quot;Indonesia_Investment_Guidebook.pdf&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --start 1 --end 5 --model&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; vlm&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;结果出人意料：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;📊 诊断结果汇总:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;================&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;成功: 5/5 页 (100.00%)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;失败: 0 页&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;✅ 所有测试页面均处理成功！&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;所有页面都能正常解析！&lt;/strong&gt; 这意味着桌面版的失败可能是其他原因（内存、超时、或版本差异）。&lt;/p&gt;
+&lt;p&gt;既然 API 可以正常工作，那就直接用 API 处理整个文档吧。&lt;/p&gt;
+&lt;h2 id=&quot;part-3-wan-zheng-jie-xi-yu-fan-yi&quot;&gt;Part 3: 完整解析与翻译&lt;/h2&gt;
+&lt;h3 id=&quot;shi-yong-vlm-mo-xing-jie-xi&quot;&gt;使用 VLM 模型解析&lt;/h3&gt;
+&lt;p&gt;VLM（Vision Language Model）是 MinerU 提供的高级模型，相比传统 OCR 管道，对表格和复杂布局的处理更好。&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;python&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; mineru_client.py &amp;quot;Indonesia_Investment_Guidebook.pdf&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --model&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; vlm&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --output&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; ./output&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;约3分钟后，解析完成：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;✅ 提取成功!&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  批次ID: a5d6e18f-69d6-4428-bd3c-065adeaa2e8d&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ZIP URL: https://cdn.mineru.net/...&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  耗时: 188.2 秒&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;📥 结果已下载到: ./output&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  - full.md (168KB)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  - images/ (119张图片)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;jie-xi-jie-guo-tong-ji&quot;&gt;解析结果统计&lt;/h3&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;指标&lt;/th&gt;&lt;th&gt;数值&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;原 PDF 页数&lt;/td&gt;&lt;td&gt;97 页&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Markdown 行数&lt;/td&gt;&lt;td&gt;2,242 行&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;总字符数&lt;/td&gt;&lt;td&gt;172,160&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;图片数量&lt;/td&gt;&lt;td&gt;119 张&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;HTML 表格数&lt;/td&gt;&lt;td&gt;26 个&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;表格被完美提取为 HTML 格式，包括复杂的合并单元格：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;html&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;&amp;lt;&lt;/span&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;table&lt;/span&gt;&lt;span&gt;&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  &amp;lt;&lt;/span&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;tr&lt;/span&gt;&lt;span&gt;&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    &amp;lt;&lt;/span&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;td&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; rowspan&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;2&amp;quot;&lt;/span&gt;&lt;span&gt;&amp;gt;Tax Holiday&amp;lt;/&lt;/span&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;td&lt;/span&gt;&lt;span&gt;&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    &amp;lt;&lt;/span&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;td&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; colspan&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;4&amp;quot;&lt;/span&gt;&lt;span&gt;&amp;gt;Applying general provisions...&amp;lt;/&lt;/span&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;td&lt;/span&gt;&lt;span&gt;&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    &amp;lt;&lt;/span&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;td&lt;/span&gt;&lt;span&gt;&amp;gt;TH is applicable&amp;lt;/&lt;/span&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;td&lt;/span&gt;&lt;span&gt;&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  &amp;lt;/&lt;/span&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;tr&lt;/span&gt;&lt;span&gt;&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ...&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;&amp;lt;/&lt;/span&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;table&lt;/span&gt;&lt;span&gt;&amp;gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;gou-jian-shu-yu-biao&quot;&gt;构建术语表&lt;/h3&gt;
+&lt;p&gt;投资类文档最怕的就是术语翻译不一致——同一个机构名，前面叫&quot;投资协调委员会&quot;，后面又变成&quot;投资管理局&quot;，读者会懵。&lt;/p&gt;
+&lt;p&gt;所以在翻译之前，我先让 Claude 基于文档内容构建了一个72条术语的专业术语表：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;json&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  {&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;&amp;quot;term&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;FDI&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; &amp;quot;translation&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;外国直接投资&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; &amp;quot;note&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;Foreign Direct Investment&amp;quot;&lt;/span&gt;&lt;span&gt;},&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  {&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;&amp;quot;term&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;BKPM&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; &amp;quot;translation&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;印尼投资协调委员会&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; &amp;quot;note&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;Badan Koordinasi Penanaman Modal&amp;quot;&lt;/span&gt;&lt;span&gt;},&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  {&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;&amp;quot;term&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;OSS RBA&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; &amp;quot;translation&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;在线单一提交系统（风险评估版）&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; &amp;quot;note&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;Online Single Submission Risk Based Approach&amp;quot;&lt;/span&gt;&lt;span&gt;},&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  {&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;&amp;quot;term&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;Job Creation Law&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; &amp;quot;translation&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;创造就业法&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; &amp;quot;note&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;2020年第11号法律&amp;quot;&lt;/span&gt;&lt;span&gt;},&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  {&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;&amp;quot;term&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;SEZ&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; &amp;quot;translation&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;经济特区&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; &amp;quot;note&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;Special Economic Zone&amp;quot;&lt;/span&gt;&lt;span&gt;},&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  {&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;&amp;quot;term&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;Tax Holiday&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; &amp;quot;translation&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;税收假期&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; &amp;quot;note&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;对先驱产业的企业所得税减免&amp;quot;&lt;/span&gt;&lt;span&gt;},&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;  // ... 还有66条&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;]&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;这个术语表里有机构名称、法律法规、税收政策术语，还有印尼特有的一些制度名词。有了它，Master-Translator 在翻译时就能保证全文术语一致。&lt;/p&gt;
+&lt;p&gt;这也是为朋友做事的态度吧——要么不做，要做就认真做。&lt;/p&gt;
+&lt;h3 id=&quot;shi-yong-master-translator-fan-yi&quot;&gt;使用 Master-Translator 翻译&lt;/h3&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;mcp_master&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;-&lt;/span&gt;&lt;span&gt;transl_translate_document(&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;    document_path&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;/path/to/output/full.md&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;    target_language&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;chinese&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FFAB70;&quot;&gt;    model&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;deepseek-official&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;翻译统计：&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;指标&lt;/th&gt;&lt;th&gt;数值&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;翻译模式&lt;/td&gt;&lt;td&gt;并行 (5 并发)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;分块数&lt;/td&gt;&lt;td&gt;16 块&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;失败数&lt;/td&gt;&lt;td&gt;0&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;输入字符&lt;/td&gt;&lt;td&gt;172,033&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;输出字符&lt;/td&gt;&lt;td&gt;66,432&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;耗时&lt;/td&gt;&lt;td&gt;248 秒 (~4分钟)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;估算成本&lt;/td&gt;&lt;td&gt;$0.25&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;使用 DeepSeek V3 官方 API，4分钟完成17万字符的翻译，成本不到2元人民币。&lt;/p&gt;
+&lt;h2 id=&quot;part-4-fan-yi-zhi-liang-yan-zheng&quot;&gt;Part 4: 翻译质量验证&lt;/h2&gt;
+&lt;p&gt;翻译完成后，我对中英文版本进行了详细对比：&lt;/p&gt;
+&lt;h3 id=&quot;jie-gou-wan-zheng-xing-jian-cha&quot;&gt;结构完整性检查&lt;/h3&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 图片引用数量&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;grep&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -c&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;#39;!\[&amp;#39; full.md full_chinese.md&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# full.md: 90&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# full_chinese.md: 90 ✅&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 表格数量&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;grep&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -c&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;#39;&amp;lt;table&amp;gt;&amp;#39; full.md full_chinese.md&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# full.md: 26&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# full_chinese.md: 26 ✅&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;fa-xian-bing-xiu-fu-de-wen-ti&quot;&gt;发现并修复的问题&lt;/h3&gt;
+&lt;p&gt;在 Pandoc 转换 Word 时，发现一个警告：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[WARNING] Could not fetch resource images/a935da19...0836c026f68.jpg&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;排查后发现：&lt;strong&gt;翻译过程中，图片路径中的一个字符被错误修改&lt;/strong&gt;。&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;原文: ...281d083f6c026f68.jpg  (f)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;译文: ...281d0836c026f68.jpg   (6) ← 错误！&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;这是一个罕见的 edge case——长 hash 字符串在 LLM 处理时偶尔会出现字符替换。用 sed 快速修复：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;sed&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -i&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;#39;&amp;#39; &amp;#39;s/281d0836c026f68/281d083f6c026f68/g&amp;#39; full_chinese.md&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;fan-yi-zhi-liang-ping-gu&quot;&gt;翻译质量评估&lt;/h3&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;维度&lt;/th&gt;&lt;th&gt;评分&lt;/th&gt;&lt;th&gt;说明&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;完整性&lt;/td&gt;&lt;td&gt;⭐⭐⭐⭐⭐&lt;/td&gt;&lt;td&gt;所有内容均已翻译，无遗漏章节&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;准确性&lt;/td&gt;&lt;td&gt;⭐⭐⭐⭐⭐&lt;/td&gt;&lt;td&gt;专业术语翻译准确一致&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;格式保留&lt;/td&gt;&lt;td&gt;⭐⭐⭐⭐⭐&lt;/td&gt;&lt;td&gt;表格、图片、公式完整保留&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;流畅度&lt;/td&gt;&lt;td&gt;⭐⭐⭐⭐☆&lt;/td&gt;&lt;td&gt;语句通顺，偶有直译痕迹&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;示例对比：&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;原文：&lt;/strong&gt;&lt;/p&gt;
 &lt;blockquote&gt;
-&lt;p&gt;The Job Creation Law, a comprehensive law that governs and amends many provisions in various sectors, was signed by President Joko Widodo on 2 November 2020.&lt;&#x2F;p&gt;
-&lt;&#x2F;blockquote&gt;
-&lt;p&gt;&lt;strong&gt;译文：&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
+&lt;p&gt;The Job Creation Law, a comprehensive law that governs and amends many provisions in various sectors, was signed by President Joko Widodo on 2 November 2020.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;&lt;strong&gt;译文：&lt;/strong&gt;&lt;/p&gt;
 &lt;blockquote&gt;
-&lt;p&gt;《创造就业法》是一部综合性法律，旨在进行结构性改革并加速经济转型，于2020年11月2日由佐科·维多多总统签署，该法管辖并修订了多个领域的许多规定。&lt;&#x2F;p&gt;
-&lt;&#x2F;blockquote&gt;
-&lt;p&gt;术语一致性示例：&lt;&#x2F;p&gt;
+&lt;p&gt;《创造就业法》是一部综合性法律，旨在进行结构性改革并加速经济转型，于2020年11月2日由佐科·维多多总统签署，该法管辖并修订了多个领域的许多规定。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;术语一致性示例：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;code&gt;Ministry of Investment&#x2F;BKPM&lt;&#x2F;code&gt; → &lt;code&gt;投资部&#x2F;印度尼西亚投资协调委员会（BKPM）&lt;&#x2F;code&gt; ✅&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;code&gt;OSS RBA&lt;&#x2F;code&gt; → &lt;code&gt;在线单一提交系统（OSS RBA）&lt;&#x2F;code&gt; ✅&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;code&gt;Tax Holiday&lt;&#x2F;code&gt; → &lt;code&gt;税收假期&lt;&#x2F;code&gt; ✅&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;h2 id=&quot;part-5-word-dao-chu-de-liang-tiao-zhuan-huan&quot;&gt;Part 5: Word 导出的两跳转换&lt;&#x2F;h2&gt;
-&lt;p&gt;翻译完成后，需要导出为 Word 文档。这里有个技巧：&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;zhi-jie-zhuan-huan-de-wen-ti&quot;&gt;直接转换的问题&lt;&#x2F;h3&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 直接 MD → DOCX：表格格式丢失
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;pandoc&lt;&#x2F;span&gt;&lt;span&gt; full_chinese.md&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -o&lt;&#x2F;span&gt;&lt;span&gt; full_chinese.docx
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;Pandoc 直接转换时，HTML 表格（尤其是带 colspan&#x2F;rowspan 的）会变成纯文本。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;liang-tiao-zhuan-huan-fang-an&quot;&gt;两跳转换方案&lt;&#x2F;h3&gt;
-&lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 步骤1: Markdown → HTML（嵌入所有资源）
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;pandoc&lt;&#x2F;span&gt;&lt;span&gt; full_chinese.md&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -o&lt;&#x2F;span&gt;&lt;span&gt; full_chinese.html \
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;    --embed-resources --standalone --mathjax
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 步骤2: HTML → Word
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;pandoc&lt;&#x2F;span&gt;&lt;span&gt; full_chinese.html&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt; -o&lt;&#x2F;span&gt;&lt;span&gt; full_chinese.docx
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;这个方案的原理：&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;code&gt;Ministry of Investment/BKPM&lt;/code&gt; → &lt;code&gt;投资部/印度尼西亚投资协调委员会（BKPM）&lt;/code&gt; ✅&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;OSS RBA&lt;/code&gt; → &lt;code&gt;在线单一提交系统（OSS RBA）&lt;/code&gt; ✅&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;Tax Holiday&lt;/code&gt; → &lt;code&gt;税收假期&lt;/code&gt; ✅&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;part-5-word-dao-chu-de-liang-tiao-zhuan-huan&quot;&gt;Part 5: Word 导出的两跳转换&lt;/h2&gt;
+&lt;p&gt;翻译完成后，需要导出为 Word 文档。这里有个技巧：&lt;/p&gt;
+&lt;h3 id=&quot;zhi-jie-zhuan-huan-de-wen-ti&quot;&gt;直接转换的问题&lt;/h3&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 直接 MD → DOCX：表格格式丢失&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;pandoc&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; full_chinese.md&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -o&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; full_chinese.docx&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Pandoc 直接转换时，HTML 表格（尤其是带 colspan/rowspan 的）会变成纯文本。&lt;/p&gt;
+&lt;h3 id=&quot;liang-tiao-zhuan-huan-fang-an&quot;&gt;两跳转换方案&lt;/h3&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 步骤1: Markdown → HTML（嵌入所有资源）&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;pandoc&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; full_chinese.md&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -o&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; full_chinese.html&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    --embed-resources --standalone --mathjax&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 步骤2: HTML → Word&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;pandoc&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; full_chinese.html&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; -o&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; full_chinese.docx&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;这个方案的原理：&lt;/p&gt;
 &lt;ol&gt;
-&lt;li&gt;Pandoc 的 HTML 输出器完美保留 HTML 表格&lt;&#x2F;li&gt;
-&lt;li&gt;Pandoc 的 HTML→DOCX 转换器能正确解析已渲染的 HTML&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;p&gt;最终生成了 &lt;strong&gt;9.3MB&lt;&#x2F;strong&gt; 的完整 Word 文档：&lt;&#x2F;p&gt;
+&lt;li&gt;Pandoc 的 HTML 输出器完美保留 HTML 表格&lt;/li&gt;
+&lt;li&gt;Pandoc 的 HTML→DOCX 转换器能正确解析已渲染的 HTML&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;最终生成了 &lt;strong&gt;9.3MB&lt;/strong&gt; 的完整 Word 文档：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;✅ 119 张图片完整嵌入&lt;&#x2F;li&gt;
-&lt;li&gt;✅ 26 个表格正确渲染（包括合并单元格）&lt;&#x2F;li&gt;
-&lt;li&gt;✅ 数学公式通过 MathJax 完美呈现&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;h2 id=&quot;ji-shu-fu-pan&quot;&gt;技术复盘&lt;&#x2F;h2&gt;
-&lt;p&gt;既然博文都写到这里了，不如把整个工具链和踩过的坑也记录一下，方便日后参考。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;gong-ju-lian-zong-jie&quot;&gt;工具链总结&lt;&#x2F;h3&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;PDF 文档
-&lt;&#x2F;span&gt;&lt;span&gt;    ↓ (MinerU VLM API)
-&lt;&#x2F;span&gt;&lt;span&gt;Markdown + Images
-&lt;&#x2F;span&gt;&lt;span&gt;    ↓ (术语表构建)
-&lt;&#x2F;span&gt;&lt;span&gt;terminology.json
-&lt;&#x2F;span&gt;&lt;span&gt;    ↓ (Master-Translator + DeepSeek)
-&lt;&#x2F;span&gt;&lt;span&gt;中文 Markdown
-&lt;&#x2F;span&gt;&lt;span&gt;    ↓ (Pandoc 两跳转换)
-&lt;&#x2F;span&gt;&lt;span&gt;Word 文档
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;cai-keng-qing-dan&quot;&gt;踩坑清单&lt;&#x2F;h3&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;问题&lt;&#x2F;th&gt;&lt;th&gt;解决方案&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;API 端点 404&lt;&#x2F;td&gt;&lt;td&gt;查看官方 SDK 源码找到 v4 端点&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;OSS 上传 SSL 错误&lt;&#x2F;td&gt;&lt;td&gt;设置 &lt;code&gt;trust_env=False&lt;&#x2F;code&gt; 绕过代理&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;OSS 上传 403 错误&lt;&#x2F;td&gt;&lt;td&gt;不要手动设置 Content-Type&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;图片路径字符被改&lt;&#x2F;td&gt;&lt;td&gt;用 sed 修复，并对比检查&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;表格格式丢失&lt;&#x2F;td&gt;&lt;td&gt;使用 MD→HTML→DOCX 两跳转换&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;LaTeX 公式显示异常&lt;&#x2F;td&gt;&lt;td&gt;清理 OCR 产生的无效公式标记&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;h3 id=&quot;shi-jian-xian&quot;&gt;时间线&lt;&#x2F;h3&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;时间&lt;&#x2F;th&gt;&lt;th&gt;工作内容&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;下午 2:00&lt;&#x2F;td&gt;&lt;td&gt;开始研究 MinerU API&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;下午 3:00&lt;&#x2F;td&gt;&lt;td&gt;调通 API 端点，解决代理问题&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;下午 4:00&lt;&#x2F;td&gt;&lt;td&gt;完成逐页诊断脚本&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;下午 5:00&lt;&#x2F;td&gt;&lt;td&gt;全文解析完成，开始构建术语表&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;下午 6:00&lt;&#x2F;td&gt;&lt;td&gt;翻译完成，开始质量检查&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;晚上 7:00&lt;&#x2F;td&gt;&lt;td&gt;修复图片路径问题，完成 Word 导出&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;晚上 8:00&lt;&#x2F;td&gt;&lt;td&gt;&lt;strong&gt;项目完成&lt;&#x2F;strong&gt; 🎉&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;h2 id=&quot;cai-dan-ocr-de-huan-jue&quot;&gt;彩蛋：OCR 的&amp;quot;幻觉&amp;quot;&lt;&#x2F;h2&gt;
-&lt;p&gt;最后说个好玩的事。&lt;&#x2F;p&gt;
-&lt;p&gt;在质量检查时，我发现 Word 文档中有些地方显示着奇怪的 &lt;code&gt;\( xxx \)&lt;&#x2F;code&gt; 符号。追查发现，MinerU 的 VLM 模型在解析 PDF 封面时产生了&amp;quot;OCR 幻觉&amp;quot;：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;markdown&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-markdown &quot;&gt;&lt;code class=&quot;language-markdown&quot; data-lang=&quot;markdown&quot;&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;# 原文档第二部分封面被识别成了这些乱码：
-&lt;&#x2F;span&gt;&lt;span&gt;NO SMOKING
-&lt;&#x2F;span&gt;&lt;span&gt;PVEHICLEX1
-&lt;&#x2F;span&gt;&lt;span&gt;NO6CARDK
-&lt;&#x2F;span&gt;&lt;span&gt;(2) $\mathrm{{NaOH}}$ 扩散的体积为   ← 这是什么鬼？
-&lt;&#x2F;span&gt;&lt;span&gt;H21HxTg
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;是的，一份印尼投资指南的封面，被 OCR 成了化学方程式 &lt;code&gt;NaOH&lt;&#x2F;code&gt;。&lt;&#x2F;p&gt;
-&lt;p&gt;我把这个截图发给挚友，她说可以当成&amp;quot;AI 也会胡说八道&amp;quot;的案例存档。&lt;&#x2F;p&gt;
-&lt;p&gt;不过这也提醒我们：&lt;strong&gt;即使是最先进的 VLM 模型，在处理设计感强的封面页时，也可能产生完全离谱的输出&lt;&#x2F;strong&gt;。好在这些乱码只出现在封面区域，正文内容是没问题的。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;jie-yu-xin-nian-de-zheng-que-da-kai-fang-shi&quot;&gt;结语：新年的正确打开方式&lt;&#x2F;h2&gt;
-&lt;p&gt;晚上8点，我把最终的 Word 文档和术语表打包发给了挚友，让她转交给律所那边。&lt;&#x2F;p&gt;
-&lt;p&gt;发完消息，对方还没回复——大概还在享受新年假期吧。&lt;&#x2F;p&gt;
-&lt;p&gt;不过这不重要。重要的是，这次测试让我对 Master-Translator 的实战能力更有信心了：97页官方文档，从 PDF 解析到中文 Word 导出，6小时搞定，成本不到2块钱。当然，这6小时里有一半时间是在调 API、抓 Bug。但正是这些折腾，让整个过程变得有趣。&lt;&#x2F;p&gt;
-&lt;p&gt;2026年的第一天，就这样在 API Debug 和翻译校对中度过。没有跨年晚会，没有朋友聚餐，只有屏幕上跳动的代码和一份渐渐成型的中文译稿。&lt;&#x2F;p&gt;
-&lt;p&gt;窗外天色已暗，桌上的咖啡早就凉透了。&lt;&#x2F;p&gt;
-&lt;p&gt;但心里是热的——因为这个项目，正在从&amp;quot;个人工具&amp;quot;慢慢走向&amp;quot;可能真的有用&amp;quot;。&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;strong&gt;新年第一天，用来折腾有意义的事情——这大概就是我的仪式感吧。&lt;&#x2F;strong&gt; 🚀&lt;&#x2F;p&gt;
-&lt;hr &#x2F;&gt;
-&lt;p&gt;&lt;em&gt;本文使用的工具：&lt;&#x2F;em&gt;&lt;&#x2F;p&gt;
+&lt;li&gt;✅ 119 张图片完整嵌入&lt;/li&gt;
+&lt;li&gt;✅ 26 个表格正确渲染（包括合并单元格）&lt;/li&gt;
+&lt;li&gt;✅ 数学公式通过 MathJax 完美呈现&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;ji-shu-fu-pan&quot;&gt;技术复盘&lt;/h2&gt;
+&lt;p&gt;既然博文都写到这里了，不如把整个工具链和踩过的坑也记录一下，方便日后参考。&lt;/p&gt;
+&lt;h3 id=&quot;gong-ju-lian-zong-jie&quot;&gt;工具链总结&lt;/h3&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;PDF 文档&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    ↓ (MinerU VLM API)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Markdown + Images&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    ↓ (术语表构建)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;terminology.json&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    ↓ (Master-Translator + DeepSeek)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;中文 Markdown&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    ↓ (Pandoc 两跳转换)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Word 文档&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;cai-keng-qing-dan&quot;&gt;踩坑清单&lt;/h3&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;问题&lt;/th&gt;&lt;th&gt;解决方案&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;API 端点 404&lt;/td&gt;&lt;td&gt;查看官方 SDK 源码找到 v4 端点&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;OSS 上传 SSL 错误&lt;/td&gt;&lt;td&gt;设置 &lt;code&gt;trust_env=False&lt;/code&gt; 绕过代理&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;OSS 上传 403 错误&lt;/td&gt;&lt;td&gt;不要手动设置 Content-Type&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;图片路径字符被改&lt;/td&gt;&lt;td&gt;用 sed 修复，并对比检查&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;表格格式丢失&lt;/td&gt;&lt;td&gt;使用 MD→HTML→DOCX 两跳转换&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;LaTeX 公式显示异常&lt;/td&gt;&lt;td&gt;清理 OCR 产生的无效公式标记&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;h3 id=&quot;shi-jian-xian&quot;&gt;时间线&lt;/h3&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;时间&lt;/th&gt;&lt;th&gt;工作内容&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;下午 2:00&lt;/td&gt;&lt;td&gt;开始研究 MinerU API&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;下午 3:00&lt;/td&gt;&lt;td&gt;调通 API 端点，解决代理问题&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;下午 4:00&lt;/td&gt;&lt;td&gt;完成逐页诊断脚本&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;下午 5:00&lt;/td&gt;&lt;td&gt;全文解析完成，开始构建术语表&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;下午 6:00&lt;/td&gt;&lt;td&gt;翻译完成，开始质量检查&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;晚上 7:00&lt;/td&gt;&lt;td&gt;修复图片路径问题，完成 Word 导出&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;晚上 8:00&lt;/td&gt;&lt;td&gt;&lt;strong&gt;项目完成&lt;/strong&gt; 🎉&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;h2 id=&quot;cai-dan-ocr-de-huan-jue&quot;&gt;彩蛋：OCR 的&quot;幻觉&quot;&lt;/h2&gt;
+&lt;p&gt;最后说个好玩的事。&lt;/p&gt;
+&lt;p&gt;在质量检查时，我发现 Word 文档中有些地方显示着奇怪的 &lt;code&gt;\( xxx \)&lt;/code&gt; 符号。追查发现，MinerU 的 VLM 模型在解析 PDF 封面时产生了&quot;OCR 幻觉&quot;：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;markdown&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;font-weight: bold;&quot;&gt;# 原文档第二部分封面被识别成了这些乱码：&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;NO SMOKING&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;PVEHICLEX1&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;NO6CARDK&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;(2) $\mathrm{{NaOH}}$ 扩散的体积为   ← 这是什么鬼？&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;H21HxTg&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;是的，一份印尼投资指南的封面，被 OCR 成了化学方程式 &lt;code&gt;NaOH&lt;/code&gt;。&lt;/p&gt;
+&lt;p&gt;我把这个截图发给挚友，她说可以当成&quot;AI 也会胡说八道&quot;的案例存档。&lt;/p&gt;
+&lt;p&gt;不过这也提醒我们：&lt;strong&gt;即使是最先进的 VLM 模型，在处理设计感强的封面页时，也可能产生完全离谱的输出&lt;/strong&gt;。好在这些乱码只出现在封面区域，正文内容是没问题的。&lt;/p&gt;
+&lt;h2 id=&quot;jie-yu-xin-nian-de-zheng-que-da-kai-fang-shi&quot;&gt;结语：新年的正确打开方式&lt;/h2&gt;
+&lt;p&gt;晚上8点，我把最终的 Word 文档和术语表打包发给了挚友，让她转交给律所那边。&lt;/p&gt;
+&lt;p&gt;发完消息，对方还没回复——大概还在享受新年假期吧。&lt;/p&gt;
+&lt;p&gt;不过这不重要。重要的是，这次测试让我对 Master-Translator 的实战能力更有信心了：97页官方文档，从 PDF 解析到中文 Word 导出，6小时搞定，成本不到2块钱。当然，这6小时里有一半时间是在调 API、抓 Bug。但正是这些折腾，让整个过程变得有趣。&lt;/p&gt;
+&lt;p&gt;2026年的第一天，就这样在 API Debug 和翻译校对中度过。没有跨年晚会，没有朋友聚餐，只有屏幕上跳动的代码和一份渐渐成型的中文译稿。&lt;/p&gt;
+&lt;p&gt;窗外天色已暗，桌上的咖啡早就凉透了。&lt;/p&gt;
+&lt;p&gt;但心里是热的——因为这个项目，正在从&quot;个人工具&quot;慢慢走向&quot;可能真的有用&quot;。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;新年第一天，用来折腾有意义的事情——这大概就是我的仪式感吧。&lt;/strong&gt; 🚀&lt;/p&gt;
+&lt;hr /&gt;
+&lt;p&gt;&lt;em&gt;本文使用的工具：&lt;/em&gt;&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;em&gt;&lt;a href=&quot;https:&#x2F;&#x2F;mineru.net&quot;&gt;MinerU&lt;&#x2F;a&gt; - 高质量 PDF 解析 API&lt;&#x2F;em&gt;&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;em&gt;&lt;a href=&quot;https:&#x2F;&#x2F;github.com&#x2F;Polly2014&#x2F;Master-Translator-MCP-Server&quot;&gt;Master-Translator-MCP-Server&lt;&#x2F;a&gt; - 长文档翻译 MCP 工具&lt;&#x2F;em&gt;&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;em&gt;&lt;a href=&quot;https:&#x2F;&#x2F;platform.deepseek.com&quot;&gt;DeepSeek&lt;&#x2F;a&gt; - 大语言模型 API&lt;&#x2F;em&gt;&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;em&gt;&lt;a href=&quot;https:&#x2F;&#x2F;pandoc.org&#x2F;&quot;&gt;Pandoc&lt;&#x2F;a&gt; - 文档格式转换&lt;&#x2F;em&gt;&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;p&gt;&lt;em&gt;如果你对 AI 翻译或 MCP 开发感兴趣，欢迎在评论区交流！&lt;&#x2F;em&gt;&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;em&gt;&lt;a rel=&quot;external&quot; href=&quot;https://mineru.net&quot;&gt;MinerU&lt;/a&gt; - 高质量 PDF 解析 API&lt;/em&gt;&lt;/li&gt;
+&lt;li&gt;&lt;em&gt;&lt;a rel=&quot;external&quot; href=&quot;https://github.com/Polly2014/Master-Translator-MCP-Server&quot;&gt;Master-Translator-MCP-Server&lt;/a&gt; - 长文档翻译 MCP 工具&lt;/em&gt;&lt;/li&gt;
+&lt;li&gt;&lt;em&gt;&lt;a rel=&quot;external&quot; href=&quot;https://platform.deepseek.com&quot;&gt;DeepSeek&lt;/a&gt; - 大语言模型 API&lt;/em&gt;&lt;/li&gt;
+&lt;li&gt;&lt;em&gt;&lt;a rel=&quot;external&quot; href=&quot;https://pandoc.org/&quot;&gt;Pandoc&lt;/a&gt; - 文档格式转换&lt;/em&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;em&gt;如果你对 AI 翻译或 MCP 开发感兴趣，欢迎在评论区交流！&lt;/em&gt;&lt;/p&gt;
 </content>
         
     </entry>

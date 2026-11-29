@@ -13,97 +13,86 @@
         <updated>2026-06-05T00:00:00+00:00</updated>
         
         <author>
-          <name>
-            
-              Unknown
-            
-          </name>
+          <name>Unknown</name>
         </author>
         
         <link rel="alternate" type="text/html" href="https://baoli.wang/codex-meets-copilotx/"/>
         <id>https://baoli.wang/codex-meets-copilotx/</id>
         
-        <content type="html" xml:base="https://baoli.wang/codex-meets-copilotx/">&lt;p&gt;最近 Codex 的 Computer Use 能力刷屏了——让模型直接看屏幕、点窗口、读截图，俨然一个住在桌面里的 Agent。我也想一探究竟，于是把 Codex 桌面端接到了自家的 CopilotX 代理上。&lt;&#x2F;p&gt;
-&lt;p&gt;刚跑通的时候是真的爽：我让它&amp;quot;只描述当前可见窗口、不要操作&amp;quot;，它老老实实用 Computer Use 看了一眼桌面，连接层崩了还会自己恢复重试，最后准确报出了 VS Code、Edge、Chrome、Teams 一堆窗口。体验拉满。&lt;&#x2F;p&gt;
-&lt;p&gt;但在这之前，我先掉进了一个坑里——一个藏在&lt;strong&gt;一行 &lt;code&gt;if line:&lt;&#x2F;code&gt;&lt;&#x2F;strong&gt; 后面的坑。这篇就记录我怎么把它揪出来的。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;bei-jing-copilotx-shi-shen-me&quot;&gt;背景：CopilotX 是什么&lt;&#x2F;h2&gt;
-&lt;p&gt;CopilotX 是我自己写的一个小代理，把常用的大模型能力转译成标准 API，平时 Claude Code 和各种小工具都接它，跑得很稳。它的来龙去脉我之前写过一篇专门的介绍——&lt;a href=&quot;&#x2F;copilotx-turn-copilot-into-local-api&quot;&gt;《一个晚上，把 GitHub Copilot 变成本地 API 服务器》&lt;&#x2F;a&gt;，感兴趣可以翻翻，这里就不展开了。&lt;&#x2F;p&gt;
-&lt;p&gt;这次轮到 Codex。它走的是 OpenAI Responses API（&lt;code&gt;wire_api = &amp;quot;responses&amp;quot;&lt;&#x2F;code&gt;），配置上只要在 &lt;code&gt;~&#x2F;.codex&#x2F;config.toml&lt;&#x2F;code&gt; 里加个自定义 provider、指向我的代理就行——看起来天衣无缝。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;fan-che-stream-closed-before-response-completed&quot;&gt;翻车：stream closed before response.completed&lt;&#x2F;h2&gt;
-&lt;p&gt;结果一发请求就翻车：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;stream closed before response.completed
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;Codex 还很执着地&lt;strong&gt;重连了 5 次&lt;&#x2F;strong&gt;，每次都是同样的结局。更诡异的是：&lt;&#x2F;p&gt;
+        <content type="html" xml:base="https://baoli.wang/codex-meets-copilotx/">&lt;p&gt;最近 Codex 的 Computer Use 能力刷屏了——让模型直接看屏幕、点窗口、读截图，俨然一个住在桌面里的 Agent。我也想一探究竟，于是把 Codex 桌面端接到了自家的 CopilotX 代理上。&lt;/p&gt;
+&lt;p&gt;刚跑通的时候是真的爽：我让它&quot;只描述当前可见窗口、不要操作&quot;，它老老实实用 Computer Use 看了一眼桌面，连接层崩了还会自己恢复重试，最后准确报出了 VS Code、Edge、Chrome、Teams 一堆窗口。体验拉满。&lt;/p&gt;
+&lt;p&gt;但在这之前，我先掉进了一个坑里——一个藏在&lt;strong&gt;一行 &lt;code&gt;if line:&lt;/code&gt;&lt;/strong&gt; 后面的坑。这篇就记录我怎么把它揪出来的。&lt;/p&gt;
+&lt;h2 id=&quot;bei-jing-copilotx-shi-shen-me&quot;&gt;背景：CopilotX 是什么&lt;/h2&gt;
+&lt;p&gt;CopilotX 是我自己写的一个小代理，把常用的大模型能力转译成标准 API，平时 Claude Code 和各种小工具都接它，跑得很稳。它的来龙去脉我之前写过一篇专门的介绍——&lt;a href=&quot;/copilotx-turn-copilot-into-local-api&quot;&gt;《一个晚上，把 GitHub Copilot 变成本地 API 服务器》&lt;/a&gt;，感兴趣可以翻翻，这里就不展开了。&lt;/p&gt;
+&lt;p&gt;这次轮到 Codex。它走的是 OpenAI Responses API（&lt;code&gt;wire_api = &quot;responses&quot;&lt;/code&gt;），配置上只要在 &lt;code&gt;~/.codex/config.toml&lt;/code&gt; 里加个自定义 provider、指向我的代理就行——看起来天衣无缝。&lt;/p&gt;
+&lt;h2 id=&quot;fan-che-stream-closed-before-response-completed&quot;&gt;翻车：stream closed before response.completed&lt;/h2&gt;
+&lt;p&gt;结果一发请求就翻车：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;stream closed before response.completed&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Codex 还很执着地&lt;strong&gt;重连了 5 次&lt;/strong&gt;，每次都是同样的结局。更诡异的是：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;简单一句 &amp;quot;hi&amp;quot; &lt;strong&gt;有时&lt;&#x2F;strong&gt;能成功&lt;&#x2F;li&gt;
-&lt;li&gt;稍微复杂、带 reasoning 的请求&lt;strong&gt;必然&lt;&#x2F;strong&gt;失败&lt;&#x2F;li&gt;
-&lt;li&gt;失败时统计显示：消费 &lt;strong&gt;0 个事件、0 个 token&lt;&#x2F;strong&gt;&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;p&gt;最让我挠头的是——我用 Python 的 &lt;code&gt;httpx&lt;&#x2F;code&gt; 手动打同一个流式接口，&lt;strong&gt;一切正常&lt;&#x2F;strong&gt;，事件、token 全都在。那到底是谁的问题？&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;ding-wei-raw-byte-tan-zhen&quot;&gt;定位：raw byte 探针&lt;&#x2F;h2&gt;
-&lt;p&gt;既然高层客户端都说&amp;quot;没问题&amp;quot;，那就降到最底层，&lt;strong&gt;数原始字节&lt;&#x2F;strong&gt;。我写了个探针，直接抓 &lt;code&gt;&#x2F;v1&#x2F;responses&lt;&#x2F;code&gt; 的裸流，统计两个数字：&lt;&#x2F;p&gt;
+&lt;li&gt;简单一句 &quot;hi&quot; &lt;strong&gt;有时&lt;/strong&gt;能成功&lt;/li&gt;
+&lt;li&gt;稍微复杂、带 reasoning 的请求&lt;strong&gt;必然&lt;/strong&gt;失败&lt;/li&gt;
+&lt;li&gt;失败时统计显示：消费 &lt;strong&gt;0 个事件、0 个 token&lt;/strong&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;最让我挠头的是——我用 Python 的 &lt;code&gt;httpx&lt;/code&gt; 手动打同一个流式接口，&lt;strong&gt;一切正常&lt;/strong&gt;，事件、token 全都在。那到底是谁的问题？&lt;/p&gt;
+&lt;h2 id=&quot;ding-wei-raw-byte-tan-zhen&quot;&gt;定位：raw byte 探针&lt;/h2&gt;
+&lt;p&gt;既然高层客户端都说&quot;没问题&quot;，那就降到最底层，&lt;strong&gt;数原始字节&lt;/strong&gt;。我写了个探针，直接抓 &lt;code&gt;/v1/responses&lt;/code&gt; 的裸流，统计两个数字：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;code&gt;event:&lt;&#x2F;code&gt; 行有多少个（事件总数）&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;code&gt;\n\n&lt;&#x2F;code&gt;（空行分隔符）有多少个&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;p&gt;结果触目惊心：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;events:      54
-&lt;&#x2F;span&gt;&lt;span&gt;delimiters:   1
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;&lt;strong&gt;54 个事件，只有 1 个分隔符。&lt;&#x2F;strong&gt; 真相大白了。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;zhen-xiong-bei-tun-diao-de-sse-kong-xing&quot;&gt;真凶：被吞掉的 SSE 空行&lt;&#x2F;h2&gt;
-&lt;p&gt;这里要补一个 SSE（Server-Sent Events）的协议常识：&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;code&gt;event:&lt;/code&gt; 行有多少个（事件总数）&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;\n\n&lt;/code&gt;（空行分隔符）有多少个&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;结果触目惊心：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;events:      54&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;delimiters:   1&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;54 个事件，只有 1 个分隔符。&lt;/strong&gt; 真相大白了。&lt;/p&gt;
+&lt;h2 id=&quot;zhen-xiong-bei-tun-diao-de-sse-kong-xing&quot;&gt;真凶：被吞掉的 SSE 空行&lt;/h2&gt;
+&lt;p&gt;这里要补一个 SSE（Server-Sent Events）的协议常识：&lt;/p&gt;
 &lt;blockquote&gt;
-&lt;p&gt;SSE 规定，&lt;strong&gt;每个事件块之间必须用一个空行（&lt;code&gt;\n\n&lt;&#x2F;code&gt;）分隔&lt;&#x2F;strong&gt;。空行不是可有可无的排版，它是事件的&lt;strong&gt;结束信号&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
-&lt;&#x2F;blockquote&gt;
-&lt;p&gt;问题就出在 CopilotX 转发流的两个函数里。我用 httpx 的 &lt;code&gt;aiter_lines()&lt;&#x2F;code&gt; 逐行读上游的流，然后转发。罪魁祸首长这样：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;async for &lt;&#x2F;span&gt;&lt;span&gt;line &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;in &lt;&#x2F;span&gt;&lt;span&gt;resp.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;aiter_lines&lt;&#x2F;span&gt;&lt;span&gt;():
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;if &lt;&#x2F;span&gt;&lt;span&gt;line:                      &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# ← 凶手在这
-&lt;&#x2F;span&gt;&lt;span&gt;        &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;yield &lt;&#x2F;span&gt;&lt;span&gt;(line + &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;\n&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;).&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;encode&lt;&#x2F;span&gt;&lt;span&gt;(&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;utf-8&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;)
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;&lt;code&gt;aiter_lines()&lt;&#x2F;code&gt; 在遇到空行分隔符时，会吐出一个&lt;strong&gt;空字符串&lt;&#x2F;strong&gt; &lt;code&gt;&amp;quot;&amp;quot;&lt;&#x2F;code&gt;。而这句 &lt;code&gt;if line:&lt;&#x2F;code&gt; 直接把它当成&amp;quot;无用的空行&amp;quot;过滤掉了——于是所有事件被&lt;strong&gt;焊死成了一整块&lt;&#x2F;strong&gt;，中间一个分隔符都不剩。&lt;&#x2F;p&gt;
-&lt;p&gt;那为什么 httpx 手测又没事？因为 &lt;strong&gt;httpx 的 SSE 解析很宽容&lt;&#x2F;strong&gt;，没有严格分隔符它也能连蒙带猜地把事件切出来。而 Codex 的客户端是 &lt;strong&gt;Rust + reqwest 写的严格解析器&lt;&#x2F;strong&gt;——没有空行分隔符，它一个事件都不肯派发，干等到流结束，最后只能抛出 &lt;code&gt;stream closed before response.completed&lt;&#x2F;code&gt;。&lt;&#x2F;p&gt;
+&lt;p&gt;SSE 规定，&lt;strong&gt;每个事件块之间必须用一个空行（&lt;code&gt;\n\n&lt;/code&gt;）分隔&lt;/strong&gt;。空行不是可有可无的排版，它是事件的&lt;strong&gt;结束信号&lt;/strong&gt;。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;问题就出在 CopilotX 转发流的两个函数里。我用 httpx 的 &lt;code&gt;aiter_lines()&lt;/code&gt; 逐行读上游的流，然后转发。罪魁祸首长这样：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;async for&lt;/span&gt;&lt;span&gt; line&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; in&lt;/span&gt;&lt;span&gt; resp.aiter_lines():&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;    if&lt;/span&gt;&lt;span&gt; line:&lt;/span&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;                      # ← 凶手在这&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;        yield&lt;/span&gt;&lt;span&gt; (line&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; +&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;\n&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;).encode(&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;utf-8&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;code&gt;aiter_lines()&lt;/code&gt; 在遇到空行分隔符时，会吐出一个&lt;strong&gt;空字符串&lt;/strong&gt; &lt;code&gt;&quot;&quot;&lt;/code&gt;。而这句 &lt;code&gt;if line:&lt;/code&gt; 直接把它当成&quot;无用的空行&quot;过滤掉了——于是所有事件被&lt;strong&gt;焊死成了一整块&lt;/strong&gt;，中间一个分隔符都不剩。&lt;/p&gt;
+&lt;p&gt;那为什么 httpx 手测又没事？因为 &lt;strong&gt;httpx 的 SSE 解析很宽容&lt;/strong&gt;，没有严格分隔符它也能连蒙带猜地把事件切出来。而 Codex 的客户端是 &lt;strong&gt;Rust + reqwest 写的严格解析器&lt;/strong&gt;——没有空行分隔符，它一个事件都不肯派发，干等到流结束，最后只能抛出 &lt;code&gt;stream closed before response.completed&lt;/code&gt;。&lt;/p&gt;
 &lt;blockquote&gt;
-&lt;p&gt;一句话教训：&lt;strong&gt;宽容的客户端会掩盖协议 bug，严格的客户端会把它原形毕露。&lt;&#x2F;strong&gt; 永远不要因为&amp;quot;我本地测过没问题&amp;quot;就下结论，换个更严格的消费者再验一遍。&lt;&#x2F;p&gt;
-&lt;&#x2F;blockquote&gt;
-&lt;h2 id=&quot;xiu-fu-ba-kong-xing-huan-hui-qu&quot;&gt;修复：把空行还回去&lt;&#x2F;h2&gt;
-&lt;p&gt;修法非常简单——&lt;strong&gt;别把空行吞了，原样发回去&lt;&#x2F;strong&gt;：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;async for &lt;&#x2F;span&gt;&lt;span&gt;line &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;in &lt;&#x2F;span&gt;&lt;span&gt;resp.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;aiter_lines&lt;&#x2F;span&gt;&lt;span&gt;():
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 保留空行：它是 SSE 事件分隔符，必须原样转发
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;yield &lt;&#x2F;span&gt;&lt;span&gt;(line + &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;\n&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;).&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;encode&lt;&#x2F;span&gt;&lt;span&gt;(&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;utf-8&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;)
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;另一个做 ID 同步的包装函数 &lt;code&gt;fix_responses_stream&lt;&#x2F;code&gt; 里有同样的毛病，顺手一起修了：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;if &lt;&#x2F;span&gt;&lt;span&gt;not line:
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;yield b&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;\n&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;   &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 之前是 continue，把分隔符丢了
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;continue
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;有意思的是，处理 &lt;code&gt;&#x2F;v1&#x2F;chat&#x2F;completions&lt;&#x2F;code&gt; 的那个函数&lt;strong&gt;早就是对的&lt;&#x2F;strong&gt;，注释里白纸黑字写着&amp;quot;空行是 SSE 分隔符，必须保留&amp;quot;。这次的修复，本质上只是让 Responses 这条路&lt;strong&gt;对齐&lt;&#x2F;strong&gt;了 Chat 那条早就正确的实现。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;yan-zheng-cong-1-dao-75&quot;&gt;验证：从 1 到 75&lt;&#x2F;h2&gt;
-&lt;p&gt;部署到线上（&lt;code&gt;git pull&lt;&#x2F;code&gt; + &lt;code&gt;systemctl restart&lt;&#x2F;code&gt;）后，同一个探针再打一遍：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;events:      75
-&lt;&#x2F;span&gt;&lt;span&gt;delimiters:  75
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;&lt;strong&gt;75 个事件，75 个分隔符，完美一一对应。&lt;&#x2F;strong&gt; 紧接着 Codex CLI 端到端跑通，返回了真实答案，消费 296 个 token。再回到桌面端测 Computer Use——就是开头那段丝滑体验：&lt;&#x2F;p&gt;
+&lt;p&gt;一句话教训：&lt;strong&gt;宽容的客户端会掩盖协议 bug，严格的客户端会把它原形毕露。&lt;/strong&gt; 永远不要因为&quot;我本地测过没问题&quot;就下结论，换个更严格的消费者再验一遍。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h2 id=&quot;xiu-fu-ba-kong-xing-huan-hui-qu&quot;&gt;修复：把空行还回去&lt;/h2&gt;
+&lt;p&gt;修法非常简单——&lt;strong&gt;别把空行吞了，原样发回去&lt;/strong&gt;：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;async for&lt;/span&gt;&lt;span&gt; line&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; in&lt;/span&gt;&lt;span&gt; resp.aiter_lines():&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;    # 保留空行：它是 SSE 事件分隔符，必须原样转发&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;    yield&lt;/span&gt;&lt;span&gt; (line&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; +&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;\n&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;).encode(&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;utf-8&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;另一个做 ID 同步的包装函数 &lt;code&gt;fix_responses_stream&lt;/code&gt; 里有同样的毛病，顺手一起修了：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;if not&lt;/span&gt;&lt;span&gt; line:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;    yield b&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;\n&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;   # 之前是 continue，把分隔符丢了&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;    continue&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;有意思的是，处理 &lt;code&gt;/v1/chat/completions&lt;/code&gt; 的那个函数&lt;strong&gt;早就是对的&lt;/strong&gt;，注释里白纸黑字写着&quot;空行是 SSE 分隔符，必须保留&quot;。这次的修复，本质上只是让 Responses 这条路&lt;strong&gt;对齐&lt;/strong&gt;了 Chat 那条早就正确的实现。&lt;/p&gt;
+&lt;h2 id=&quot;yan-zheng-cong-1-dao-75&quot;&gt;验证：从 1 到 75&lt;/h2&gt;
+&lt;p&gt;部署到线上（&lt;code&gt;git pull&lt;/code&gt; + &lt;code&gt;systemctl restart&lt;/code&gt;）后，同一个探针再打一遍：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;events:      75&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;delimiters:  75&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;75 个事件，75 个分隔符，完美一一对应。&lt;/strong&gt; 紧接着 Codex CLI 端到端跑通，返回了真实答案，消费 296 个 token。再回到桌面端测 Computer Use——就是开头那段丝滑体验：&lt;/p&gt;
 &lt;figure style=&quot;text-align: center; margin: 24px auto; max-width: 680px;&quot;&gt;
-  &lt;img src=&quot;Screenshot-Codex.png&quot; alt=&quot;Codex 用 Computer Use 能力描述当前可见窗口，全程只观察、不点击、不输入&quot; style=&quot;width: 100%; height: auto; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,0.12);&quot; &#x2F;&gt;
-  &lt;figcaption style=&quot;font-size: 0.85em; color: #888; margin-top: 8px;&quot;&gt;Codex 用 Computer Use 能力描述当前可见窗口，全程只观察、不点击、不输入&lt;&#x2F;figcaption&gt;
-&lt;&#x2F;figure&gt;
-&lt;h2 id=&quot;cai-dan-shun-shou-gei-codex-shang-ge-gong-pai&quot;&gt;彩蛋：顺手给 Codex 上个工牌&lt;&#x2F;h2&gt;
-&lt;p&gt;修通之后，我想在 CopilotX 的统计里把 Codex 的流量单独标出来。好消息是 CopilotX 的 metrics 中间件&lt;strong&gt;早就支持&lt;&#x2F;strong&gt;按 &lt;code&gt;X-Client-Id&lt;&#x2F;code&gt; 请求头区分客户端（我其它几个客户端早就这么用了），所以&lt;strong&gt;服务端一行代码都不用改&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
-&lt;p&gt;只要在 Codex 的 provider 配置里加一个静态请求头：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;toml&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-toml &quot;&gt;&lt;code class=&quot;language-toml&quot; data-lang=&quot;toml&quot;&gt;&lt;span&gt;[model_providers.copilotx]
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# ...
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;http_headers &lt;&#x2F;span&gt;&lt;span&gt;= { &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;X-Client-Id&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot; = &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;codex&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot; }
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;从此 Codex 的每一笔请求都会自报家门，&lt;code&gt;request_log.client_id&lt;&#x2F;code&gt; 里清清楚楚记成 &lt;code&gt;codex&lt;&#x2F;code&gt;。统计面板上它终于有了自己的名字。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;fan-si&quot;&gt;反思&lt;&#x2F;h2&gt;
-&lt;p&gt;这次踩坑给我留下三条结论：&lt;&#x2F;p&gt;
+  &lt;img src=&quot;Screenshot-Codex.png&quot; alt=&quot;Codex 用 Computer Use 能力描述当前可见窗口，全程只观察、不点击、不输入&quot; style=&quot;width: 100%; height: auto; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,0.12);&quot; /&gt;
+  &lt;figcaption style=&quot;font-size: 0.85em; color: #888; margin-top: 8px;&quot;&gt;Codex 用 Computer Use 能力描述当前可见窗口，全程只观察、不点击、不输入&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;h2 id=&quot;cai-dan-shun-shou-gei-codex-shang-ge-gong-pai&quot;&gt;彩蛋：顺手给 Codex 上个工牌&lt;/h2&gt;
+&lt;p&gt;修通之后，我想在 CopilotX 的统计里把 Codex 的流量单独标出来。好消息是 CopilotX 的 metrics 中间件&lt;strong&gt;早就支持&lt;/strong&gt;按 &lt;code&gt;X-Client-Id&lt;/code&gt; 请求头区分客户端（我其它几个客户端早就这么用了），所以&lt;strong&gt;服务端一行代码都不用改&lt;/strong&gt;。&lt;/p&gt;
+&lt;p&gt;只要在 Codex 的 provider 配置里加一个静态请求头：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;toml&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;model_providers&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;copilotx&lt;/span&gt;&lt;span&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# ...&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;http_headers = { &amp;quot;X-Client-Id&amp;quot; =&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;codex&amp;quot;&lt;/span&gt;&lt;span&gt; }&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;从此 Codex 的每一笔请求都会自报家门，&lt;code&gt;request_log.client_id&lt;/code&gt; 里清清楚楚记成 &lt;code&gt;codex&lt;/code&gt;。统计面板上它终于有了自己的名字。&lt;/p&gt;
+&lt;h2 id=&quot;fan-si&quot;&gt;反思&lt;/h2&gt;
+&lt;p&gt;这次踩坑给我留下三条结论：&lt;/p&gt;
 &lt;ol&gt;
-&lt;li&gt;&lt;strong&gt;协议细节是魔鬼。&lt;&#x2F;strong&gt; 一个空行，足以让整条流式链路从&amp;quot;看起来能跑&amp;quot;变成&amp;quot;严格客户端一个字都收不到&amp;quot;。&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;测试要用最挑剔的消费者。&lt;&#x2F;strong&gt; httpx 的宽容差点让我把 bug 放过去。如果不是 Codex 的 Rust 解析器这么&amp;quot;较真&amp;quot;，这个隐患可能要潜伏很久。&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;好的架构让扩展几乎零成本。&lt;&#x2F;strong&gt; 加 &lt;code&gt;X-Client-Id&lt;&#x2F;code&gt; 统计这件事，服务端不用动，全靠当初把&amp;quot;客户端识别&amp;quot;做成了通用机制。&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;p&gt;现在 Codex + Computer Use + CopilotX 这条链路彻底打通了。那个住在我桌面里的 Agent，终于可以放心地睁眼看世界了。&lt;&#x2F;p&gt;
+&lt;li&gt;&lt;strong&gt;协议细节是魔鬼。&lt;/strong&gt; 一个空行，足以让整条流式链路从&quot;看起来能跑&quot;变成&quot;严格客户端一个字都收不到&quot;。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;测试要用最挑剔的消费者。&lt;/strong&gt; httpx 的宽容差点让我把 bug 放过去。如果不是 Codex 的 Rust 解析器这么&quot;较真&quot;，这个隐患可能要潜伏很久。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;好的架构让扩展几乎零成本。&lt;/strong&gt; 加 &lt;code&gt;X-Client-Id&lt;/code&gt; 统计这件事，服务端不用动，全靠当初把&quot;客户端识别&quot;做成了通用机制。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;现在 Codex + Computer Use + CopilotX 这条链路彻底打通了。那个住在我桌面里的 Agent，终于可以放心地睁眼看世界了。&lt;/p&gt;
 </content>
         
     </entry>
@@ -113,19 +102,14 @@
         <updated>2026-04-08T00:00:00+00:00</updated>
         
         <author>
-          <name>
-            
-              Unknown
-            
-          </name>
+          <name>Unknown</name>
         </author>
         
         <link rel="alternate" type="text/html" href="https://baoli.wang/tidewatch-jerry-first-bugfix/"/>
         <id>https://baoli.wang/tidewatch-jerry-first-bugfix/</id>
         
-        <summary type="html">&lt;p&gt;接上回：&lt;a href=&quot;&#x2F;tidewatch-jerry-first-homework&quot;&gt;观潮学徒记&lt;&#x2F;a&gt;——Jerry 出生第一天就交了作业。&lt;&#x2F;p&gt;
-&lt;p&gt;那篇讲了 Jerry 怎么把 TideWatch 的 Excel 报表翻译成微信朋友体。这篇讲的是它翻译出来的第一份自动简报——&lt;strong&gt;翻对了格式，翻错了数据&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
-</summary>
+        <summary type="html">&lt;p&gt;接上回：&lt;a href=&quot;/tidewatch-jerry-first-homework&quot;&gt;观潮学徒记&lt;/a&gt;——Jerry 出生第一天就交了作业。&lt;/p&gt;
+&lt;p&gt;那篇讲了 Jerry 怎么把 TideWatch 的 Excel 报表翻译成微信朋友体。这篇讲的是它翻译出来的第一份自动简报——&lt;strong&gt;翻对了格式，翻错了数据&lt;/strong&gt;。&lt;/p&gt;</summary>
         
     </entry>
     <entry xml:lang="en">
@@ -134,22 +118,17 @@
         <updated>2026-04-08T00:00:00+00:00</updated>
         
         <author>
-          <name>
-            
-              Unknown
-            
-          </name>
+          <name>Unknown</name>
         </author>
         
         <link rel="alternate" type="text/html" href="https://baoli.wang/tidewatch-jerry-self-healing/"/>
         <id>https://baoli.wang/tidewatch-jerry-self-healing/</id>
         
-        <summary type="html">&lt;p&gt;昨天的博文结尾，Jerry 说了一句话：&lt;&#x2F;p&gt;
+        <summary type="html">&lt;p&gt;昨天的博文结尾，Jerry 说了一句话：&lt;/p&gt;
 &lt;blockquote&gt;
-&lt;p&gt;明天 18:00 不能掉链子。&lt;&#x2F;p&gt;
-&lt;&#x2F;blockquote&gt;
-&lt;p&gt;今天，链子断了。但故事的走向，出乎意料。&lt;&#x2F;p&gt;
-</summary>
+&lt;p&gt;明天 18:00 不能掉链子。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;今天，链子断了。但故事的走向，出乎意料。&lt;/p&gt;</summary>
         
     </entry>
     <entry xml:lang="en">
@@ -158,143 +137,126 @@
         <updated>2026-03-28T00:00:00+00:00</updated>
         
         <author>
-          <name>
-            
-              Unknown
-            
-          </name>
+          <name>Unknown</name>
         </author>
         
         <link rel="alternate" type="text/html" href="https://baoli.wang/copilotx-vision-debug-journey/"/>
         <id>https://baoli.wang/copilotx-vision-debug-journey/</id>
         
-        <content type="html" xml:base="https://baoli.wang/copilotx-vision-debug-journey/">&lt;p&gt;周六晚上十点，我让小龙虾帮忙把几张课表截图整理成 Excel。它搞定了——但我想让 Claude Code 也试试。&lt;&#x2F;p&gt;
-&lt;p&gt;Claude Code 读完 6 张图，准备回复时：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;API Error: 400 {&amp;quot;type&amp;quot;:&amp;quot;error&amp;quot;,&amp;quot;error&amp;quot;:{&amp;quot;type&amp;quot;:&amp;quot;upstream_error&amp;quot;,&amp;quot;message&amp;quot;:&amp;quot;Bad Request\n&amp;quot;}}
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;一个裸的 Bad Request，什么信息都没给。&lt;&#x2F;p&gt;
-&lt;p&gt;接下来的两个小时，我修了三次，每次都以为修好了，每次都被打脸。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;di-yi-ceng-kan-de-jian-de-bug&quot;&gt;第一层：看得见的 bug&lt;&#x2F;h2&gt;
-&lt;p&gt;小龙虾翻了 CopilotX 的代码，很快定位了问题。&lt;&#x2F;p&gt;
-&lt;p&gt;CopilotX 有两条路由：&lt;code&gt;&#x2F;v1&#x2F;responses&lt;&#x2F;code&gt;（OpenAI Responses API）和 &lt;code&gt;&#x2F;v1&#x2F;messages&lt;&#x2F;code&gt;（Anthropic Messages API）。Claude Code 走的是后者。关键区别在于——Responses 路由有完整的 vision 检测：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# routes_responses.py — 已有的正确实现
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;def &lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;has_vision_input&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;body&lt;&#x2F;span&gt;&lt;span&gt;: dict) -&amp;gt; bool:
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;for &lt;&#x2F;span&gt;&lt;span&gt;item &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;in &lt;&#x2F;span&gt;&lt;span&gt;body.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;get&lt;&#x2F;span&gt;&lt;span&gt;(&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;input&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;, []):
-&lt;&#x2F;span&gt;&lt;span&gt;        &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;for &lt;&#x2F;span&gt;&lt;span&gt;part &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;in &lt;&#x2F;span&gt;&lt;span&gt;item.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;get&lt;&#x2F;span&gt;&lt;span&gt;(&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;content&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;, []):
-&lt;&#x2F;span&gt;&lt;span&gt;            &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;if &lt;&#x2F;span&gt;&lt;span&gt;part.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;get&lt;&#x2F;span&gt;&lt;span&gt;(&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;type&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;) == &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;input_image&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;:
-&lt;&#x2F;span&gt;&lt;span&gt;                &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;return &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;True
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;return &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;False
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;检测到图片后，会给 Copilot 后端加上 &lt;code&gt;copilot-vision-request: true&lt;&#x2F;code&gt; header。没这个 header，后端收到 &lt;code&gt;image_url&lt;&#x2F;code&gt; 类型的 content 就直接拒绝。&lt;&#x2F;p&gt;
-&lt;p&gt;但 Anthropic 路由？&lt;strong&gt;什么都没做。&lt;&#x2F;strong&gt; 原样转发，不带 header，后端一脸懵逼地返回 400。&lt;&#x2F;p&gt;
-&lt;p&gt;修复不复杂——加检测函数，传 vision 参数。Commit，push，SSH 到 Azure VM，重启。&lt;&#x2F;p&gt;
-&lt;p&gt;测试——单张图片 200 ✅，6 张一起 200 ✅。&lt;&#x2F;p&gt;
-&lt;p&gt;告诉用户&amp;quot;修好了，再试试&amp;quot;。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;di-er-ceng-cang-zai-ying-zi-li-de-bug&quot;&gt;第二层：藏在影子里的 bug&lt;&#x2F;h2&gt;
-&lt;p&gt;用户再跑 Claude Code，&lt;strong&gt;还是 400&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
-&lt;p&gt;拉服务端日志，报错信息变了：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;json&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-json &quot;&gt;&lt;code class=&quot;language-json&quot; data-lang=&quot;json&quot;&gt;&lt;span&gt;{&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;error&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;:{&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;message&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;:&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;The requested model is not supported.&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;,&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;code&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;:&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;model_not_supported&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;}}
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;不是 vision 的问题——是&lt;strong&gt;模型名&lt;&#x2F;strong&gt;的问题。&lt;&#x2F;p&gt;
-&lt;p&gt;Claude Code 每轮对话发两个请求：主模型用 &lt;code&gt;claude-opus-4.6&lt;&#x2F;code&gt;，小模型用 &lt;code&gt;claude-opus-4.6-fast&lt;&#x2F;code&gt;。主模型成功了，小模型挂了。&lt;&#x2F;p&gt;
-&lt;p&gt;翻模型映射逻辑：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;def &lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;map_anthropic_model_to_copilot&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;model&lt;&#x2F;span&gt;&lt;span&gt;: str) -&amp;gt; str:
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;if &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot; in model:
-&lt;&#x2F;span&gt;&lt;span&gt;        &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;return &lt;&#x2F;span&gt;&lt;span&gt;model  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# ← 有点号就认为是合法的 Copilot 格式
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;&lt;code&gt;claude-opus-4.6-fast&lt;&#x2F;code&gt; 里有 &lt;code&gt;.&lt;&#x2F;code&gt;（&lt;code&gt;4.6&lt;&#x2F;code&gt;），mapper 原样返回。但 Copilot 后端压根不认这个名字。&lt;&#x2F;p&gt;
-&lt;p&gt;&amp;quot;有点号就合法&amp;quot;——在 &lt;code&gt;4.6-fast&lt;&#x2F;code&gt; 面前碎了一地。&lt;&#x2F;p&gt;
-&lt;p&gt;修复思路：不在 CopilotX 里给虚构模型名兜底，而是改 Claude Code 配置，把 &lt;code&gt;ANTHROPIC_SMALL_FAST_MODEL&lt;&#x2F;code&gt; 从不存在的 &lt;code&gt;claude-opus-4.6-fast&lt;&#x2F;code&gt; 改成真实的 &lt;code&gt;claude-haiku-4.5&lt;&#x2F;code&gt;。&lt;&#x2F;p&gt;
-&lt;p&gt;部署，重启。这次 model 问题解决了——但故事才刚开始。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;di-san-ceng-xiu-hao-liao-de-huan-jue&quot;&gt;第三层：&amp;quot;修好了&amp;quot;的幻觉&lt;&#x2F;h2&gt;
-&lt;p&gt;让用户再试。&lt;strong&gt;还是 400&lt;&#x2F;strong&gt;。裸 Bad Request，跟一开始一模一样。&lt;&#x2F;p&gt;
-&lt;p&gt;这时候我开始怀疑人生。vision header 修了 ✅，model name 修了 ✅，为什么还崩？&lt;&#x2F;p&gt;
-&lt;p&gt;在 Anthropic 路由里加了详细的 per-message 日志——每条翻译后的 OpenAI 消息的 role、content 长度、tool_call 信息全打出来。部署，让用户再跑。&lt;&#x2F;p&gt;
-&lt;p&gt;日志揭示了一个关键模式：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;✅ 请求2: msgs=5  tools=36  size=155KB  → 200 OK
-&lt;&#x2F;span&gt;&lt;span&gt;❌ 请求3: msgs=13 tools=36  size=159KB  → 400 Bad Request
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;5 条消息成功，13 条消息失败。差了 8 条——恰好是 6 个 tool_result + 1 个 assistant + 1 个 user。&lt;&#x2F;p&gt;
-&lt;p&gt;放大看失败请求的消息结构：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;msg[0]  system     19KB
-&lt;&#x2F;span&gt;&lt;span&gt;msg[1]  user       38KB
-&lt;&#x2F;span&gt;&lt;span&gt;msg[2]  assistant  (tool_calls=2)
-&lt;&#x2F;span&gt;&lt;span&gt;msg[3]  tool       819B
-&lt;&#x2F;span&gt;&lt;span&gt;msg[4]  tool       645B
-&lt;&#x2F;span&gt;&lt;span&gt;msg[5]  assistant  (tool_calls=6)   ← 读 6 张图的 tool calls
-&lt;&#x2F;span&gt;&lt;span&gt;msg[6]  user       522B             ← 🔴 这是什么？
-&lt;&#x2F;span&gt;&lt;span&gt;msg[7]  tool       85B
-&lt;&#x2F;span&gt;&lt;span&gt;msg[8]  tool       85B
-&lt;&#x2F;span&gt;&lt;span&gt;...
-&lt;&#x2F;span&gt;&lt;span&gt;msg[12] tool       85B
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;&lt;strong&gt;&lt;code&gt;msg[6]&lt;&#x2F;code&gt; 是一条 user message，夹在 assistant (tool_calls) 和 tool (results) 之间。&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;OpenAI 格式有一个铁律：tool response messages 必须&lt;strong&gt;紧跟&lt;&#x2F;strong&gt;在带 tool_calls 的 assistant message 之后。中间不能插任何东西。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;xiao-xi-cuo-wei-de-gen-yin&quot;&gt;消息错位的根因&lt;&#x2F;h2&gt;
-&lt;p&gt;Anthropic 和 OpenAI 的 tool 交互格式不同：&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;strong&gt;Anthropic&lt;&#x2F;strong&gt;：一个 user message 可以同时包含 text blocks 和 tool_result blocks。&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;json&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-json &quot;&gt;&lt;code class=&quot;language-json&quot; data-lang=&quot;json&quot;&gt;&lt;span&gt;{
-&lt;&#x2F;span&gt;&lt;span&gt;  &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;role&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;user&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;,
-&lt;&#x2F;span&gt;&lt;span&gt;  &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;content&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: [
-&lt;&#x2F;span&gt;&lt;span&gt;    {&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;type&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;text&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;, &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;text&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;这是一些补充说明&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;},
-&lt;&#x2F;span&gt;&lt;span&gt;    {&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;type&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;tool_result&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;, &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;tool_use_id&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;xxx&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;, &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;content&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: [&lt;&#x2F;span&gt;&lt;span style=&quot;background-color:#bf616a;color:#2b303b;&quot;&gt;...&lt;&#x2F;span&gt;&lt;span&gt;]},
-&lt;&#x2F;span&gt;&lt;span&gt;    {&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;type&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;tool_result&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;, &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;tool_use_id&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;yyy&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;, &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;content&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: [&lt;&#x2F;span&gt;&lt;span style=&quot;background-color:#bf616a;color:#2b303b;&quot;&gt;...&lt;&#x2F;span&gt;&lt;span&gt;]}
-&lt;&#x2F;span&gt;&lt;span&gt;  ]
-&lt;&#x2F;span&gt;&lt;span&gt;}
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;&lt;strong&gt;OpenAI&lt;&#x2F;strong&gt;：tool results 是独立的 &lt;code&gt;tool&lt;&#x2F;code&gt; role messages，text 是 &lt;code&gt;user&lt;&#x2F;code&gt; role message。&lt;&#x2F;p&gt;
-&lt;p&gt;CopilotX 翻译时的逻辑是：&lt;strong&gt;先把 text 提取成 user message，再把 tool_results 转成 tool messages。&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 翻译顺序（修复前）
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;if &lt;&#x2F;span&gt;&lt;span&gt;text_parts:
-&lt;&#x2F;span&gt;&lt;span&gt;    messages.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;append&lt;&#x2F;span&gt;&lt;span&gt;({&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;role&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;user&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;, &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;content&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: text})  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# ← 先加 user
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;for &lt;&#x2F;span&gt;&lt;span&gt;tr &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;in &lt;&#x2F;span&gt;&lt;span&gt;tool_result_blocks:
-&lt;&#x2F;span&gt;&lt;span&gt;    messages.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;append&lt;&#x2F;span&gt;&lt;span&gt;({&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;role&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;tool&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;...&lt;&#x2F;span&gt;&lt;span&gt;})               &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# ← 再加 tools
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;结果：&lt;&#x2F;p&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;❌ assistant(tool_calls) → user(text) → tool × 6
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;Copilot 后端看到 assistant 请求了 6 个 tool，但第一个回复不是 tool 而是 user——格式校验失败，400。&lt;&#x2F;p&gt;
-&lt;p&gt;修复只需要&lt;strong&gt;调换顺序&lt;&#x2F;strong&gt;：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 翻译顺序（修复后）
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;for &lt;&#x2F;span&gt;&lt;span&gt;tr &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;in &lt;&#x2F;span&gt;&lt;span&gt;tool_result_blocks:
-&lt;&#x2F;span&gt;&lt;span&gt;    messages.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;append&lt;&#x2F;span&gt;&lt;span&gt;({&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;role&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;tool&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;...&lt;&#x2F;span&gt;&lt;span&gt;})               &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# ← 先加 tools
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;if &lt;&#x2F;span&gt;&lt;span&gt;text_parts:
-&lt;&#x2F;span&gt;&lt;span&gt;    messages.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;append&lt;&#x2F;span&gt;&lt;span&gt;({&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;role&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;user&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;, &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;content&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;: text})  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# ← 再加 user
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;✅ assistant(tool_calls) → tool × 6 → user(text)
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;部署，第七次重启服务。&lt;&#x2F;p&gt;
-&lt;p&gt;这次，Claude Code 终于读完 6 张图、解析完 Excel、开始正常生成课表了。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;zhong-jian-huan-zou-liao-yi-duan-wan-lu&quot;&gt;中间还走了一段弯路&lt;&#x2F;h2&gt;
-&lt;p&gt;在发现消息顺序 bug 之前，我还在图片内容上绕了一圈。&lt;&#x2F;p&gt;
-&lt;p&gt;日志显示 6 条 tool message 的 content 只有 2 字节——空字符串。原因是 Claude Code 读图片时，tool_result 里只有 &lt;code&gt;image&lt;&#x2F;code&gt; block 没有 &lt;code&gt;text&lt;&#x2F;code&gt; block，翻译器只提取 text，图片被直接丢弃。&lt;&#x2F;p&gt;
-&lt;p&gt;第一反应是把 base64 图片转成 OpenAI 的 &lt;code&gt;image_url&lt;&#x2F;code&gt; 格式塞进 tool message。结果 payload 从 159KB 暴涨到 702KB——Copilot 后端的 tool message 只接受纯文本，不认 multipart content，照样 400。&lt;&#x2F;p&gt;
-&lt;p&gt;最终方案：用描述性占位文本替代图片 binary。&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span&gt;tool_content = &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;[Tool returned 1 image(s) — content processed by the model in a previous turn]&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;这是合理的——Claude Code 已经在上一轮看过图片并生成了理解，对话继续时不需要重传。但这个修复只是必要条件，不是充分条件。真正卡住的是消息顺序。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;san-ge-bug-de-quan-jing&quot;&gt;三个 Bug 的全景&lt;&#x2F;h2&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;#&lt;&#x2F;th&gt;&lt;th&gt;Bug&lt;&#x2F;th&gt;&lt;th&gt;表现&lt;&#x2F;th&gt;&lt;th&gt;根因&lt;&#x2F;th&gt;&lt;th&gt;修复&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;1&lt;&#x2F;td&gt;&lt;td&gt;Vision header 缺失&lt;&#x2F;td&gt;&lt;td&gt;裸 400&lt;&#x2F;td&gt;&lt;td&gt;Anthropic 路由不检测图片&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;_has_vision_content()&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;2&lt;&#x2F;td&gt;&lt;td&gt;Model name 不存在&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;model_not_supported&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;4.6-fast&lt;&#x2F;code&gt; 穿透 dot-check&lt;&#x2F;td&gt;&lt;td&gt;改用 &lt;code&gt;claude-haiku-4.5&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;3&lt;&#x2F;td&gt;&lt;td&gt;&lt;strong&gt;消息顺序错误&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;裸 400&lt;&#x2F;td&gt;&lt;td&gt;&lt;strong&gt;user text 插在 tool_calls 和 tool results 之间&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;&lt;strong&gt;tool messages 先于 user text&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;p&gt;Bug 1 和 2 是真实的、独立存在的 bug，但它们被修好后并不能解决问题——因为 Bug 3 一直在。而 Bug 3 只在 Claude Code 做并行 tool calls（比如一次读 6 张图片）时才触发，普通对话不会。&lt;&#x2F;p&gt;
-&lt;p&gt;七次部署，四轮修复。前三轮每次都&amp;quot;修好了、测过了、部署了&amp;quot;——然后用户一跑还是崩。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;huan-you-ge-cai-dan&quot;&gt;还有个彩蛋&lt;&#x2F;h2&gt;
-&lt;p&gt;排查过程中发现 CopilotX 的 &lt;code&gt;logger.info()&lt;&#x2F;code&gt; 日志&lt;strong&gt;全被吞了&lt;&#x2F;strong&gt;——uvicorn 的 &lt;code&gt;log_level=&amp;quot;info&amp;quot;&lt;&#x2F;code&gt; 只影响 uvicorn 自己，Python 的 &lt;code&gt;logging.getLogger(__name__)&lt;&#x2F;code&gt; 默认级别是 WARNING。也就是说，我加的 debug 日志&lt;strong&gt;从来没输出过&lt;&#x2F;strong&gt;。改成 &lt;code&gt;logger.warning()&lt;&#x2F;code&gt; 才看到。&lt;&#x2F;p&gt;
-&lt;p&gt;紧急调试时看不到日志，比 bug 本身更让人崩溃。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;copilotx-ban-ben-xian&quot;&gt;CopilotX 版本线&lt;&#x2F;h2&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;日期&lt;&#x2F;th&gt;&lt;th&gt;版本&#x2F;修复&lt;&#x2F;th&gt;&lt;th&gt;主要更新&lt;&#x2F;th&gt;&lt;th&gt;文章&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;2026-02-09&lt;&#x2F;td&gt;&lt;td&gt;v1.0&lt;&#x2F;td&gt;&lt;td&gt;本地 API 服务器&lt;&#x2F;td&gt;&lt;td&gt;&lt;a href=&quot;&#x2F;copilotx-turn-copilot-into-local-api&quot;&gt;一个晚上的事&lt;&#x2F;a&gt;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;2026-02-09&lt;&#x2F;td&gt;&lt;td&gt;v2.0&lt;&#x2F;td&gt;&lt;td&gt;远程部署&lt;&#x2F;td&gt;&lt;td&gt;&lt;a href=&quot;&#x2F;copilotx-v2-remote-deployment&quot;&gt;从本地到远程&lt;&#x2F;a&gt;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;2026-02-13&lt;&#x2F;td&gt;&lt;td&gt;v2.3&lt;&#x2F;td&gt;&lt;td&gt;Tools 支持&lt;&#x2F;td&gt;&lt;td&gt;&lt;a href=&quot;&#x2F;copilotx-v23-tools-support-journey&quot;&gt;终于能动手了&lt;&#x2F;a&gt;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;2026-02-18&lt;&#x2F;td&gt;&lt;td&gt;v2.3.2&lt;&#x2F;td&gt;&lt;td&gt;错误透传&lt;&#x2F;td&gt;&lt;td&gt;&lt;a href=&quot;&#x2F;copilotx-v232-error-passthrough&quot;&gt;当 400 变成了「你猜怎么了」&lt;&#x2F;a&gt;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;2026-02-20&lt;&#x2F;td&gt;&lt;td&gt;v2.3.3&lt;&#x2F;td&gt;&lt;td&gt;SSE 流修复&lt;&#x2F;td&gt;&lt;td&gt;&lt;a href=&quot;&#x2F;copilotx-v233-sse-streaming-fix&quot;&gt;一个空行引发的「血案」&lt;&#x2F;a&gt;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;2026-03-28&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;&lt;strong&gt;三合一修复&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;&lt;strong&gt;Vision + Model + 消息顺序&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;&lt;strong&gt;本文&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;p&gt;每次以为&amp;quot;这下该稳了&amp;quot;，下一个 400 就在路上了。但这次不一样——这次是同一个 400 藏了三个 bug，像俄罗斯套娃一样，修完一个才露出下一个。&lt;&#x2F;p&gt;
-&lt;p&gt;有时候修好了第一个 bug，不是结束，只是让第二个有了出场的机会。而第三个，一直在最里面安静地等着。&lt;&#x2F;p&gt;
+        <content type="html" xml:base="https://baoli.wang/copilotx-vision-debug-journey/">&lt;p&gt;周六晚上十点，我让小龙虾帮忙把几张课表截图整理成 Excel。它搞定了——但我想让 Claude Code 也试试。&lt;/p&gt;
+&lt;p&gt;Claude Code 读完 6 张图，准备回复时：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;API Error: 400 {&amp;quot;type&amp;quot;:&amp;quot;error&amp;quot;,&amp;quot;error&amp;quot;:{&amp;quot;type&amp;quot;:&amp;quot;upstream_error&amp;quot;,&amp;quot;message&amp;quot;:&amp;quot;Bad Request\n&amp;quot;}}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;一个裸的 Bad Request，什么信息都没给。&lt;/p&gt;
+&lt;p&gt;接下来的两个小时，我修了三次，每次都以为修好了，每次都被打脸。&lt;/p&gt;
+&lt;h2 id=&quot;di-yi-ceng-kan-de-jian-de-bug&quot;&gt;第一层：看得见的 bug&lt;/h2&gt;
+&lt;p&gt;小龙虾翻了 CopilotX 的代码，很快定位了问题。&lt;/p&gt;
+&lt;p&gt;CopilotX 有两条路由：&lt;code&gt;/v1/responses&lt;/code&gt;（OpenAI Responses API）和 &lt;code&gt;/v1/messages&lt;/code&gt;（Anthropic Messages API）。Claude Code 走的是后者。关键区别在于——Responses 路由有完整的 vision 检测：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# routes_responses.py — 已有的正确实现&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;def&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; has_vision_input&lt;/span&gt;&lt;span&gt;(body:&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; dict&lt;/span&gt;&lt;span&gt;) -&amp;gt;&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; bool&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;    for&lt;/span&gt;&lt;span&gt; item&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; in&lt;/span&gt;&lt;span&gt; body.get(&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;input&amp;quot;&lt;/span&gt;&lt;span&gt;, []):&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;        for&lt;/span&gt;&lt;span&gt; part&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; in&lt;/span&gt;&lt;span&gt; item.get(&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;content&amp;quot;&lt;/span&gt;&lt;span&gt;, []):&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;            if&lt;/span&gt;&lt;span&gt; part.get(&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;type&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; ==&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;input_image&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;                return&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; True&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;    return&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; False&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;检测到图片后，会给 Copilot 后端加上 &lt;code&gt;copilot-vision-request: true&lt;/code&gt; header。没这个 header，后端收到 &lt;code&gt;image_url&lt;/code&gt; 类型的 content 就直接拒绝。&lt;/p&gt;
+&lt;p&gt;但 Anthropic 路由？&lt;strong&gt;什么都没做。&lt;/strong&gt; 原样转发，不带 header，后端一脸懵逼地返回 400。&lt;/p&gt;
+&lt;p&gt;修复不复杂——加检测函数，传 vision 参数。Commit，push，SSH 到 Azure VM，重启。&lt;/p&gt;
+&lt;p&gt;测试——单张图片 200 ✅，6 张一起 200 ✅。&lt;/p&gt;
+&lt;p&gt;告诉用户&quot;修好了，再试试&quot;。&lt;/p&gt;
+&lt;h2 id=&quot;di-er-ceng-cang-zai-ying-zi-li-de-bug&quot;&gt;第二层：藏在影子里的 bug&lt;/h2&gt;
+&lt;p&gt;用户再跑 Claude Code，&lt;strong&gt;还是 400&lt;/strong&gt;。&lt;/p&gt;
+&lt;p&gt;拉服务端日志，报错信息变了：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;json&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;{&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;&amp;quot;error&amp;quot;&lt;/span&gt;&lt;span&gt;:{&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;&amp;quot;message&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;The requested model is not supported.&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;&amp;quot;code&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;model_not_supported&amp;quot;&lt;/span&gt;&lt;span&gt;}}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;不是 vision 的问题——是&lt;strong&gt;模型名&lt;/strong&gt;的问题。&lt;/p&gt;
+&lt;p&gt;Claude Code 每轮对话发两个请求：主模型用 &lt;code&gt;claude-opus-4.6&lt;/code&gt;，小模型用 &lt;code&gt;claude-opus-4.6-fast&lt;/code&gt;。主模型成功了，小模型挂了。&lt;/p&gt;
+&lt;p&gt;翻模型映射逻辑：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;def&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; map_anthropic_model_to_copilot&lt;/span&gt;&lt;span&gt;(model:&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; str&lt;/span&gt;&lt;span&gt;) -&amp;gt;&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; str&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;    if&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;.&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; in&lt;/span&gt;&lt;span&gt; model:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;        return&lt;/span&gt;&lt;span&gt; model&lt;/span&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;  # ← 有点号就认为是合法的 Copilot 格式&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;code&gt;claude-opus-4.6-fast&lt;/code&gt; 里有 &lt;code&gt;.&lt;/code&gt;（&lt;code&gt;4.6&lt;/code&gt;），mapper 原样返回。但 Copilot 后端压根不认这个名字。&lt;/p&gt;
+&lt;p&gt;&quot;有点号就合法&quot;——在 &lt;code&gt;4.6-fast&lt;/code&gt; 面前碎了一地。&lt;/p&gt;
+&lt;p&gt;修复思路：不在 CopilotX 里给虚构模型名兜底，而是改 Claude Code 配置，把 &lt;code&gt;ANTHROPIC_SMALL_FAST_MODEL&lt;/code&gt; 从不存在的 &lt;code&gt;claude-opus-4.6-fast&lt;/code&gt; 改成真实的 &lt;code&gt;claude-haiku-4.5&lt;/code&gt;。&lt;/p&gt;
+&lt;p&gt;部署，重启。这次 model 问题解决了——但故事才刚开始。&lt;/p&gt;
+&lt;h2 id=&quot;di-san-ceng-xiu-hao-liao-de-huan-jue&quot;&gt;第三层：&quot;修好了&quot;的幻觉&lt;/h2&gt;
+&lt;p&gt;让用户再试。&lt;strong&gt;还是 400&lt;/strong&gt;。裸 Bad Request，跟一开始一模一样。&lt;/p&gt;
+&lt;p&gt;这时候我开始怀疑人生。vision header 修了 ✅，model name 修了 ✅，为什么还崩？&lt;/p&gt;
+&lt;p&gt;在 Anthropic 路由里加了详细的 per-message 日志——每条翻译后的 OpenAI 消息的 role、content 长度、tool_call 信息全打出来。部署，让用户再跑。&lt;/p&gt;
+&lt;p&gt;日志揭示了一个关键模式：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;✅ 请求2: msgs=5  tools=36  size=155KB  → 200 OK&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;❌ 请求3: msgs=13 tools=36  size=159KB  → 400 Bad Request&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;5 条消息成功，13 条消息失败。差了 8 条——恰好是 6 个 tool_result + 1 个 assistant + 1 个 user。&lt;/p&gt;
+&lt;p&gt;放大看失败请求的消息结构：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;msg[0]  system     19KB&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;msg[1]  user       38KB&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;msg[2]  assistant  (tool_calls=2)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;msg[3]  tool       819B&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;msg[4]  tool       645B&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;msg[5]  assistant  (tool_calls=6)   ← 读 6 张图的 tool calls&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;msg[6]  user       522B             ← 🔴 这是什么？&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;msg[7]  tool       85B&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;msg[8]  tool       85B&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;...&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;msg[12] tool       85B&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;&lt;code&gt;msg[6]&lt;/code&gt; 是一条 user message，夹在 assistant (tool_calls) 和 tool (results) 之间。&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;OpenAI 格式有一个铁律：tool response messages 必须&lt;strong&gt;紧跟&lt;/strong&gt;在带 tool_calls 的 assistant message 之后。中间不能插任何东西。&lt;/p&gt;
+&lt;h2 id=&quot;xiao-xi-cuo-wei-de-gen-yin&quot;&gt;消息错位的根因&lt;/h2&gt;
+&lt;p&gt;Anthropic 和 OpenAI 的 tool 交互格式不同：&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Anthropic&lt;/strong&gt;：一个 user message 可以同时包含 text blocks 和 tool_result blocks。&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;json&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;{&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;  &amp;quot;role&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;user&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;  &amp;quot;content&amp;quot;&lt;/span&gt;&lt;span&gt;: [&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    {&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;&amp;quot;type&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;text&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; &amp;quot;text&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;这是一些补充说明&amp;quot;&lt;/span&gt;&lt;span&gt;},&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    {&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;&amp;quot;type&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;tool_result&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; &amp;quot;tool_use_id&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;xxx&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; &amp;quot;content&amp;quot;&lt;/span&gt;&lt;span&gt;: [&lt;/span&gt;&lt;span style=&quot;color: #FDAEB7;font-style: italic;&quot;&gt;...&lt;/span&gt;&lt;span&gt;]},&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    {&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;&amp;quot;type&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;tool_result&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; &amp;quot;tool_use_id&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;yyy&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; &amp;quot;content&amp;quot;&lt;/span&gt;&lt;span&gt;: [&lt;/span&gt;&lt;span style=&quot;color: #FDAEB7;font-style: italic;&quot;&gt;...&lt;/span&gt;&lt;span&gt;]}&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  ]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;OpenAI&lt;/strong&gt;：tool results 是独立的 &lt;code&gt;tool&lt;/code&gt; role messages，text 是 &lt;code&gt;user&lt;/code&gt; role message。&lt;/p&gt;
+&lt;p&gt;CopilotX 翻译时的逻辑是：&lt;strong&gt;先把 text 提取成 user message，再把 tool_results 转成 tool messages。&lt;/strong&gt;&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 翻译顺序（修复前）&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;if&lt;/span&gt;&lt;span&gt; text_parts:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    messages.append({&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;role&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;user&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;content&amp;quot;&lt;/span&gt;&lt;span&gt;: text})&lt;/span&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;  # ← 先加 user&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;for&lt;/span&gt;&lt;span&gt; tr&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; in&lt;/span&gt;&lt;span&gt; tool_result_blocks:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    messages.append({&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;role&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;tool&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; ...&lt;/span&gt;&lt;span&gt;})&lt;/span&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;               # ← 再加 tools&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;结果：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;❌ assistant(tool_calls) → user(text) → tool × 6&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Copilot 后端看到 assistant 请求了 6 个 tool，但第一个回复不是 tool 而是 user——格式校验失败，400。&lt;/p&gt;
+&lt;p&gt;修复只需要&lt;strong&gt;调换顺序&lt;/strong&gt;：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;# 翻译顺序（修复后）&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;for&lt;/span&gt;&lt;span&gt; tr&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; in&lt;/span&gt;&lt;span&gt; tool_result_blocks:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    messages.append({&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;role&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;tool&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; ...&lt;/span&gt;&lt;span&gt;})&lt;/span&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;               # ← 先加 tools&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;if&lt;/span&gt;&lt;span&gt; text_parts:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    messages.append({&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;role&amp;quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;user&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;content&amp;quot;&lt;/span&gt;&lt;span&gt;: text})&lt;/span&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;  # ← 再加 user&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;✅ assistant(tool_calls) → tool × 6 → user(text)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;部署，第七次重启服务。&lt;/p&gt;
+&lt;p&gt;这次，Claude Code 终于读完 6 张图、解析完 Excel、开始正常生成课表了。&lt;/p&gt;
+&lt;h2 id=&quot;zhong-jian-huan-zou-liao-yi-duan-wan-lu&quot;&gt;中间还走了一段弯路&lt;/h2&gt;
+&lt;p&gt;在发现消息顺序 bug 之前，我还在图片内容上绕了一圈。&lt;/p&gt;
+&lt;p&gt;日志显示 6 条 tool message 的 content 只有 2 字节——空字符串。原因是 Claude Code 读图片时，tool_result 里只有 &lt;code&gt;image&lt;/code&gt; block 没有 &lt;code&gt;text&lt;/code&gt; block，翻译器只提取 text，图片被直接丢弃。&lt;/p&gt;
+&lt;p&gt;第一反应是把 base64 图片转成 OpenAI 的 &lt;code&gt;image_url&lt;/code&gt; 格式塞进 tool message。结果 payload 从 159KB 暴涨到 702KB——Copilot 后端的 tool message 只接受纯文本，不认 multipart content，照样 400。&lt;/p&gt;
+&lt;p&gt;最终方案：用描述性占位文本替代图片 binary。&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;tool_content&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;quot;[Tool returned 1 image(s) — content processed by the model in a previous turn]&amp;quot;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;这是合理的——Claude Code 已经在上一轮看过图片并生成了理解，对话继续时不需要重传。但这个修复只是必要条件，不是充分条件。真正卡住的是消息顺序。&lt;/p&gt;
+&lt;h2 id=&quot;san-ge-bug-de-quan-jing&quot;&gt;三个 Bug 的全景&lt;/h2&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;#&lt;/th&gt;&lt;th&gt;Bug&lt;/th&gt;&lt;th&gt;表现&lt;/th&gt;&lt;th&gt;根因&lt;/th&gt;&lt;th&gt;修复&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;Vision header 缺失&lt;/td&gt;&lt;td&gt;裸 400&lt;/td&gt;&lt;td&gt;Anthropic 路由不检测图片&lt;/td&gt;&lt;td&gt;&lt;code&gt;_has_vision_content()&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;Model name 不存在&lt;/td&gt;&lt;td&gt;&lt;code&gt;model_not_supported&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;4.6-fast&lt;/code&gt; 穿透 dot-check&lt;/td&gt;&lt;td&gt;改用 &lt;code&gt;claude-haiku-4.5&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;3&lt;/td&gt;&lt;td&gt;&lt;strong&gt;消息顺序错误&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;裸 400&lt;/td&gt;&lt;td&gt;&lt;strong&gt;user text 插在 tool_calls 和 tool results 之间&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;strong&gt;tool messages 先于 user text&lt;/strong&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;Bug 1 和 2 是真实的、独立存在的 bug，但它们被修好后并不能解决问题——因为 Bug 3 一直在。而 Bug 3 只在 Claude Code 做并行 tool calls（比如一次读 6 张图片）时才触发，普通对话不会。&lt;/p&gt;
+&lt;p&gt;七次部署，四轮修复。前三轮每次都&quot;修好了、测过了、部署了&quot;——然后用户一跑还是崩。&lt;/p&gt;
+&lt;h2 id=&quot;huan-you-ge-cai-dan&quot;&gt;还有个彩蛋&lt;/h2&gt;
+&lt;p&gt;排查过程中发现 CopilotX 的 &lt;code&gt;logger.info()&lt;/code&gt; 日志&lt;strong&gt;全被吞了&lt;/strong&gt;——uvicorn 的 &lt;code&gt;log_level=&quot;info&quot;&lt;/code&gt; 只影响 uvicorn 自己，Python 的 &lt;code&gt;logging.getLogger(__name__)&lt;/code&gt; 默认级别是 WARNING。也就是说，我加的 debug 日志&lt;strong&gt;从来没输出过&lt;/strong&gt;。改成 &lt;code&gt;logger.warning()&lt;/code&gt; 才看到。&lt;/p&gt;
+&lt;p&gt;紧急调试时看不到日志，比 bug 本身更让人崩溃。&lt;/p&gt;
+&lt;h2 id=&quot;copilotx-ban-ben-xian&quot;&gt;CopilotX 版本线&lt;/h2&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;日期&lt;/th&gt;&lt;th&gt;版本/修复&lt;/th&gt;&lt;th&gt;主要更新&lt;/th&gt;&lt;th&gt;文章&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;2026-02-09&lt;/td&gt;&lt;td&gt;v1.0&lt;/td&gt;&lt;td&gt;本地 API 服务器&lt;/td&gt;&lt;td&gt;&lt;a href=&quot;/copilotx-turn-copilot-into-local-api&quot;&gt;一个晚上的事&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;2026-02-09&lt;/td&gt;&lt;td&gt;v2.0&lt;/td&gt;&lt;td&gt;远程部署&lt;/td&gt;&lt;td&gt;&lt;a href=&quot;/copilotx-v2-remote-deployment&quot;&gt;从本地到远程&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;2026-02-13&lt;/td&gt;&lt;td&gt;v2.3&lt;/td&gt;&lt;td&gt;Tools 支持&lt;/td&gt;&lt;td&gt;&lt;a href=&quot;/copilotx-v23-tools-support-journey&quot;&gt;终于能动手了&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;2026-02-18&lt;/td&gt;&lt;td&gt;v2.3.2&lt;/td&gt;&lt;td&gt;错误透传&lt;/td&gt;&lt;td&gt;&lt;a href=&quot;/copilotx-v232-error-passthrough&quot;&gt;当 400 变成了「你猜怎么了」&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;2026-02-20&lt;/td&gt;&lt;td&gt;v2.3.3&lt;/td&gt;&lt;td&gt;SSE 流修复&lt;/td&gt;&lt;td&gt;&lt;a href=&quot;/copilotx-v233-sse-streaming-fix&quot;&gt;一个空行引发的「血案」&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;2026-03-28&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;strong&gt;三合一修复&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;strong&gt;Vision + Model + 消息顺序&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;strong&gt;本文&lt;/strong&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;每次以为&quot;这下该稳了&quot;，下一个 400 就在路上了。但这次不一样——这次是同一个 400 藏了三个 bug，像俄罗斯套娃一样，修完一个才露出下一个。&lt;/p&gt;
+&lt;p&gt;有时候修好了第一个 bug，不是结束，只是让第二个有了出场的机会。而第三个，一直在最里面安静地等着。&lt;/p&gt;
 </content>
         
     </entry>
@@ -304,20 +266,15 @@
         <updated>2026-02-27T00:00:00+00:00</updated>
         
         <author>
-          <name>
-            
-              Unknown
-            
-          </name>
+          <name>Unknown</name>
         </author>
         
         <link rel="alternate" type="text/html" href="https://baoli.wang/openclaw-github-copilot-native-auth/"/>
         <id>https://baoli.wang/openclaw-github-copilot-native-auth/</id>
         
-        <summary type="html">&lt;p&gt;下午打算让小龙虾帮忙干活，发现它不说话了。&lt;&#x2F;p&gt;
-&lt;p&gt;检查了一下，CopilotX 的 Azure VM 没响应——我这个月微软员工 150 美刀的 Azure 订阅额度用超了，虚机直接停了。&lt;&#x2F;p&gt;
-&lt;p&gt;好消息是：&lt;strong&gt;OpenClaw 自己就能登录 GitHub Copilot&lt;&#x2F;strong&gt;。坏消息是：登录成功不等于能用。&lt;&#x2F;p&gt;
-</summary>
+        <summary type="html">&lt;p&gt;下午打算让小龙虾帮忙干活，发现它不说话了。&lt;/p&gt;
+&lt;p&gt;检查了一下，CopilotX 的 Azure VM 没响应——我这个月微软员工 150 美刀的 Azure 订阅额度用超了，虚机直接停了。&lt;/p&gt;
+&lt;p&gt;好消息是：&lt;strong&gt;OpenClaw 自己就能登录 GitHub Copilot&lt;/strong&gt;。坏消息是：登录成功不等于能用。&lt;/p&gt;</summary>
         
     </entry>
     <entry xml:lang="en">
@@ -326,20 +283,14 @@
         <updated>2026-02-20T00:00:00+00:00</updated>
         
         <author>
-          <name>
-            
-              Unknown
-            
-          </name>
+          <name>Unknown</name>
         </author>
         
         <link rel="alternate" type="text/html" href="https://baoli.wang/copilotx-v233-sse-streaming-fix/"/>
         <id>https://baoli.wang/copilotx-v233-sse-streaming-fix/</id>
         
-        <summary type="html">&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;Extra data: line 2 column 1 (char 160)
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;跑翻译实验的时候，terminal 刷出了这行错误。三个 streaming 测试，全军覆没。&lt;&#x2F;p&gt;
-</summary>
+        <summary type="html">&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Extra data: line 2 column 1 (char 160)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;跑翻译实验的时候，terminal 刷出了这行错误。三个 streaming 测试，全军覆没。&lt;/p&gt;</summary>
         
     </entry>
 </feed>

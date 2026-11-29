@@ -13,90 +13,85 @@
         <updated>2026-04-14T00:00:00+00:00</updated>
         
         <author>
-          <name>
-            
-              Unknown
-            
-          </name>
+          <name>Unknown</name>
         </author>
         
         <link rel="alternate" type="text/html" href="https://baoli.wang/polly-chat-3-agent-loop/"/>
         <id>https://baoli.wang/polly-chat-3-agent-loop/</id>
         
         <content type="html" xml:base="https://baoli.wang/polly-chat-3-agent-loop/">&lt;blockquote&gt;
-&lt;p&gt;&lt;strong&gt;系列回顾&lt;&#x2F;strong&gt;：&lt;a href=&quot;&#x2F;Polly-Chat-2.0&quot;&gt;2.0 零后端重构&lt;&#x2F;a&gt; → &lt;a href=&quot;&#x2F;polly-chat-vision-support&quot;&gt;Vision 多模态&lt;&#x2F;a&gt; → &lt;a href=&quot;&#x2F;polly-chat-d1-persistence&quot;&gt;D1 持久化&lt;&#x2F;a&gt; → &lt;a href=&quot;&#x2F;polly-chat-v25-welcome-indexeddb&quot;&gt;v2.5 欢迎屏 + IndexedDB&lt;&#x2F;a&gt; → &lt;strong&gt;本篇 3.0&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;&#x2F;blockquote&gt;
-&lt;p&gt;2.0 系列从二月折腾到现在，SSE 流式响应、图片理解、D1 持久化、欢迎屏——前端体验打磨得越来越丝滑了。但有个问题一直在心里。&lt;&#x2F;p&gt;
-&lt;p&gt;访客问&amp;quot;你最近在做什么项目&amp;quot;，数字 Polly 只能凭 system prompt 里那几百字的静态描述硬编。我博客上 174 篇文章，它一篇都看不到。这感觉就像——你精心装修了一个图书馆，然后在前台放了个只会背自我介绍的人。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;san-ge-tian-hua-ban&quot;&gt;三个天花板&lt;&#x2F;h2&gt;
-&lt;p&gt;&lt;strong&gt;静态知识&lt;&#x2F;strong&gt;。system prompt 里硬编的项目列表，每次更新都要手动 rebuild。一周不更新，数字 Polly 就跟不上我了。&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;strong&gt;断裂记忆&lt;&#x2F;strong&gt;。访客刷新页面就是新对话。昨天深夜聊了半小时的那位，今天回来——陌生人。&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;strong&gt;只能聊天&lt;&#x2F;strong&gt;。不能搜索、不能引用、不能贴链接。访客问到某篇文章，数字 Polly 只能说&amp;quot;你可以在博客上搜搜看&amp;quot;。&lt;&#x2F;p&gt;
-&lt;p&gt;最根本的问题：&lt;strong&gt;数字 Polly 不知道我写了什么&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;guan-jian-ci-pi-pei-de-fen-chang&quot;&gt;关键词匹配的坟场&lt;&#x2F;h2&gt;
-&lt;p&gt;最先想到的方案：关键词匹配。Zola build 时生成 174 篇博文的索引，Worker 收到消息时做文本匹配，把相关文章注入 system prompt。&lt;&#x2F;p&gt;
-&lt;p&gt;效果凑合，但中文分词是灾难。&amp;quot;灵魂竞技场&amp;quot;被 bigram 分成&amp;quot;灵魂&amp;quot;&amp;quot;魂竞&amp;quot;&amp;quot;竞技&amp;quot;&amp;quot;技场&amp;quot;，然后&amp;quot;技场&amp;quot;匹配到一篇完全不相关的文章。加停用词、调阈值、引入标签精确匹配加分——打地鼠一样，修了这个冒出那个。&lt;&#x2F;p&gt;
-&lt;p&gt;小龙虾 Review 时直接把问题捅穿了：&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;strong&gt;系列回顾&lt;/strong&gt;：&lt;a href=&quot;/Polly-Chat-2.0&quot;&gt;2.0 零后端重构&lt;/a&gt; → &lt;a href=&quot;/polly-chat-vision-support&quot;&gt;Vision 多模态&lt;/a&gt; → &lt;a href=&quot;/polly-chat-d1-persistence&quot;&gt;D1 持久化&lt;/a&gt; → &lt;a href=&quot;/polly-chat-v25-welcome-indexeddb&quot;&gt;v2.5 欢迎屏 + IndexedDB&lt;/a&gt; → &lt;strong&gt;本篇 3.0&lt;/strong&gt;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;2.0 系列从二月折腾到现在，SSE 流式响应、图片理解、D1 持久化、欢迎屏——前端体验打磨得越来越丝滑了。但有个问题一直在心里。&lt;/p&gt;
+&lt;p&gt;访客问&quot;你最近在做什么项目&quot;，数字 Polly 只能凭 system prompt 里那几百字的静态描述硬编。我博客上 174 篇文章，它一篇都看不到。这感觉就像——你精心装修了一个图书馆，然后在前台放了个只会背自我介绍的人。&lt;/p&gt;
+&lt;h2 id=&quot;san-ge-tian-hua-ban&quot;&gt;三个天花板&lt;/h2&gt;
+&lt;p&gt;&lt;strong&gt;静态知识&lt;/strong&gt;。system prompt 里硬编的项目列表，每次更新都要手动 rebuild。一周不更新，数字 Polly 就跟不上我了。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;断裂记忆&lt;/strong&gt;。访客刷新页面就是新对话。昨天深夜聊了半小时的那位，今天回来——陌生人。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;只能聊天&lt;/strong&gt;。不能搜索、不能引用、不能贴链接。访客问到某篇文章，数字 Polly 只能说&quot;你可以在博客上搜搜看&quot;。&lt;/p&gt;
+&lt;p&gt;最根本的问题：&lt;strong&gt;数字 Polly 不知道我写了什么&lt;/strong&gt;。&lt;/p&gt;
+&lt;h2 id=&quot;guan-jian-ci-pi-pei-de-fen-chang&quot;&gt;关键词匹配的坟场&lt;/h2&gt;
+&lt;p&gt;最先想到的方案：关键词匹配。Zola build 时生成 174 篇博文的索引，Worker 收到消息时做文本匹配，把相关文章注入 system prompt。&lt;/p&gt;
+&lt;p&gt;效果凑合，但中文分词是灾难。&quot;灵魂竞技场&quot;被 bigram 分成&quot;灵魂&quot;&quot;魂竞&quot;&quot;竞技&quot;&quot;技场&quot;，然后&quot;技场&quot;匹配到一篇完全不相关的文章。加停用词、调阈值、引入标签精确匹配加分——打地鼠一样，修了这个冒出那个。&lt;/p&gt;
+&lt;p&gt;小龙虾 Review 时直接把问题捅穿了：&lt;/p&gt;
 &lt;blockquote&gt;
-&lt;p&gt;这种低效又不智能的关键词匹配，为什么不做成 LLM 来分析呢？&lt;&#x2F;p&gt;
-&lt;&#x2F;blockquote&gt;
-&lt;p&gt;我开始想：要不要加一层 LLM 预查询，让模型帮忙选博文？但小龙虾马上指出这条路的终点：&lt;&#x2F;p&gt;
+&lt;p&gt;这种低效又不智能的关键词匹配，为什么不做成 LLM 来分析呢？&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;我开始想：要不要加一层 LLM 预查询，让模型帮忙选博文？但小龙虾马上指出这条路的终点：&lt;/p&gt;
 &lt;blockquote&gt;
-&lt;p&gt;Phase 3 上了 tool use，LLM 预查询就无意义了——都是让 LLM 选博文，不如让生成回答的同一个 LLM 自己选。&lt;&#x2F;p&gt;
-&lt;&#x2F;blockquote&gt;
-&lt;p&gt;一句话省了一个中间态。删掉全部关键词匹配代码，两百多行，一行不留。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;yi-tiao-sse-liu-de-fen-cha-lu&quot;&gt;一条 SSE 流的分岔路&lt;&#x2F;h2&gt;
-&lt;p&gt;Phase 3 的核心：给 Claude 三个工具——&lt;code&gt;search_blog&lt;&#x2F;code&gt;、&lt;code&gt;get_article&lt;&#x2F;code&gt;、&lt;code&gt;get_recent_posts&lt;&#x2F;code&gt;。Claude 自己判断要不要搜，搜什么。&lt;&#x2F;p&gt;
-&lt;p&gt;关键的工程决策：&lt;strong&gt;怎么让 80% 不需要搜索的请求不受影响？&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;答案是 &lt;strong&gt;stream-first 架构&lt;&#x2F;strong&gt;。每次请求都 &lt;code&gt;stream: true&lt;&#x2F;code&gt;。Worker 不等全部响应回来，读到第一个 SSE &lt;code&gt;content_block_start&lt;&#x2F;code&gt; 事件就分流——text 直接透传，tool_use 才进入 Agent 循环。&lt;&#x2F;p&gt;
-&lt;p&gt;80% 的请求在读到第一个事件（通常不到 1KB）时就分道扬镳了。用户感知到的延迟和没有 Agent 时一模一样。&lt;&#x2F;p&gt;
-&lt;p&gt;两种路径到浏览器端的体验完全相同：thinking dots → 文字逐字流出。没有 loading spinner、没有&amp;quot;正在搜索&amp;quot;、没有任何穿帮。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;san-ci-tui-fan&quot;&gt;三次推翻&lt;&#x2F;h2&gt;
-&lt;h3 id=&quot;di-yi-ci-zheng-zai-sou-suo&quot;&gt;第一次：&amp;quot;正在搜索&amp;quot;&lt;&#x2F;h3&gt;
-&lt;p&gt;最初加了搜索状态提示——Claude 调 tool 时，Worker 往 SSE 流里注入一条&amp;quot;🔍 正在搜索相关博客...&amp;quot;。&lt;&#x2F;p&gt;
-&lt;p&gt;小龙虾反对。改成 Polly 风格的&amp;quot;容我翻翻博客...&amp;quot;，小龙虾继续追问：&lt;&#x2F;p&gt;
+&lt;p&gt;Phase 3 上了 tool use，LLM 预查询就无意义了——都是让 LLM 选博文，不如让生成回答的同一个 LLM 自己选。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;一句话省了一个中间态。删掉全部关键词匹配代码，两百多行，一行不留。&lt;/p&gt;
+&lt;h2 id=&quot;yi-tiao-sse-liu-de-fen-cha-lu&quot;&gt;一条 SSE 流的分岔路&lt;/h2&gt;
+&lt;p&gt;Phase 3 的核心：给 Claude 三个工具——&lt;code&gt;search_blog&lt;/code&gt;、&lt;code&gt;get_article&lt;/code&gt;、&lt;code&gt;get_recent_posts&lt;/code&gt;。Claude 自己判断要不要搜，搜什么。&lt;/p&gt;
+&lt;p&gt;关键的工程决策：&lt;strong&gt;怎么让 80% 不需要搜索的请求不受影响？&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;答案是 &lt;strong&gt;stream-first 架构&lt;/strong&gt;。每次请求都 &lt;code&gt;stream: true&lt;/code&gt;。Worker 不等全部响应回来，读到第一个 SSE &lt;code&gt;content_block_start&lt;/code&gt; 事件就分流——text 直接透传，tool_use 才进入 Agent 循环。&lt;/p&gt;
+&lt;p&gt;80% 的请求在读到第一个事件（通常不到 1KB）时就分道扬镳了。用户感知到的延迟和没有 Agent 时一模一样。&lt;/p&gt;
+&lt;p&gt;两种路径到浏览器端的体验完全相同：thinking dots → 文字逐字流出。没有 loading spinner、没有&quot;正在搜索&quot;、没有任何穿帮。&lt;/p&gt;
+&lt;h2 id=&quot;san-ci-tui-fan&quot;&gt;三次推翻&lt;/h2&gt;
+&lt;h3 id=&quot;di-yi-ci-zheng-zai-sou-suo&quot;&gt;第一次：&quot;正在搜索&quot;&lt;/h3&gt;
+&lt;p&gt;最初加了搜索状态提示——Claude 调 tool 时，Worker 往 SSE 流里注入一条&quot;🔍 正在搜索相关博客...&quot;。&lt;/p&gt;
+&lt;p&gt;小龙虾反对。改成 Polly 风格的&quot;容我翻翻博客...&quot;，小龙虾继续追问：&lt;/p&gt;
 &lt;blockquote&gt;
-&lt;p&gt;干脆什么都不显示。最好的体验是用户完全不感知搜索——Polly 的回答里自然带出&amp;quot;我之前写过一篇文章讲这个&amp;quot;，链接一贴。用户的感受是&amp;quot;这人记性真好&amp;quot;，而不是&amp;quot;这个 AI 在查数据库&amp;quot;。&lt;&#x2F;p&gt;
-&lt;&#x2F;blockquote&gt;
-&lt;p&gt;删掉了所有合成提示。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;di-er-ci-an-quan-vs-ti-yan&quot;&gt;第二次：安全 vs 体验&lt;&#x2F;h3&gt;
-&lt;p&gt;Polly 发现了一个隐藏 bug：Claude 可能返回 text + tool_use 混合——先说一句话再调工具。&lt;code&gt;detectFirstBlock&lt;&#x2F;code&gt; 看到 text 就直接透传了，后面的 tool_use 永远不执行。&lt;&#x2F;p&gt;
-&lt;p&gt;小龙虾提出方案：后续轮改成 &lt;code&gt;stream: false&lt;&#x2F;code&gt;，拿 JSON，彻底避免流解析风险。&lt;&#x2F;p&gt;
-&lt;p&gt;部署后问题立刻暴露——tool 触发后的回答往往是最长、最有内容的那段，非流式意味着用户等十几秒才看到一整屏文字突然出现。体验倒退了。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;di-san-ci-hui-dao-tong-yi&quot;&gt;第三次：回到统一&lt;&#x2F;h3&gt;
-&lt;p&gt;小龙虾自己推翻了自己的方案：&lt;&#x2F;p&gt;
+&lt;p&gt;干脆什么都不显示。最好的体验是用户完全不感知搜索——Polly 的回答里自然带出&quot;我之前写过一篇文章讲这个&quot;，链接一贴。用户的感受是&quot;这人记性真好&quot;，而不是&quot;这个 AI 在查数据库&quot;。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;删掉了所有合成提示。&lt;/p&gt;
+&lt;h3 id=&quot;di-er-ci-an-quan-vs-ti-yan&quot;&gt;第二次：安全 vs 体验&lt;/h3&gt;
+&lt;p&gt;Polly 发现了一个隐藏 bug：Claude 可能返回 text + tool_use 混合——先说一句话再调工具。&lt;code&gt;detectFirstBlock&lt;/code&gt; 看到 text 就直接透传了，后面的 tool_use 永远不执行。&lt;/p&gt;
+&lt;p&gt;小龙虾提出方案：后续轮改成 &lt;code&gt;stream: false&lt;/code&gt;，拿 JSON，彻底避免流解析风险。&lt;/p&gt;
+&lt;p&gt;部署后问题立刻暴露——tool 触发后的回答往往是最长、最有内容的那段，非流式意味着用户等十几秒才看到一整屏文字突然出现。体验倒退了。&lt;/p&gt;
+&lt;h3 id=&quot;di-san-ci-hui-dao-tong-yi&quot;&gt;第三次：回到统一&lt;/h3&gt;
+&lt;p&gt;小龙虾自己推翻了自己的方案：&lt;/p&gt;
 &lt;blockquote&gt;
-&lt;p&gt;后续轮 Claude 已经拿到了搜索结果，几乎不会再调 tool，text+tool_use 风险极低。为极低概率场景牺牲用户体验不值得——加监控告警，等真正发生了再说。&lt;&#x2F;p&gt;
-&lt;&#x2F;blockquote&gt;
-&lt;p&gt;所有轮次回到统一的 stream-first。代码反而比第一版少了 35 行：&lt;&#x2F;p&gt;
-&lt;pre data-lang=&quot;javascript&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-javascript &quot;&gt;&lt;code class=&quot;language-javascript&quot; data-lang=&quot;javascript&quot;&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;for &lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;let &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;round &lt;&#x2F;span&gt;&lt;span&gt;= &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;0&lt;&#x2F;span&gt;&lt;span&gt;; &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;round &lt;&#x2F;span&gt;&lt;span&gt;&amp;lt; &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;3&lt;&#x2F;span&gt;&lt;span&gt;; &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;round&lt;&#x2F;span&gt;&lt;span&gt;++) {
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;const &lt;&#x2F;span&gt;&lt;span&gt;{ &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;firstBlockType&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;bufferedChunks&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;reader &lt;&#x2F;span&gt;&lt;span&gt;} = 
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;await &lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;detectFirstBlock&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;resp&lt;&#x2F;span&gt;&lt;span&gt;.body);
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;if &lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;firstBlockType &lt;&#x2F;span&gt;&lt;span&gt;=== &amp;#39;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;text&lt;&#x2F;span&gt;&lt;span&gt;&amp;#39; || !&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;firstBlockType&lt;&#x2F;span&gt;&lt;span&gt;) {
-&lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;return &lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;streamToClient&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;bufferedChunks&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;reader&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;origin&lt;&#x2F;span&gt;&lt;span&gt;);
-&lt;&#x2F;span&gt;&lt;span&gt;  }
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;&#x2F;&#x2F; tool_use → 收集完整响应 → 执行 tool → 下一轮
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;const &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;fullResponse &lt;&#x2F;span&gt;&lt;span&gt;= &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;await &lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;collectFullResponse&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;bufferedChunks&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;reader&lt;&#x2F;span&gt;&lt;span&gt;);
-&lt;&#x2F;span&gt;&lt;span&gt;  &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;&#x2F;&#x2F; ...executeTool, push messages, continue loop
-&lt;&#x2F;span&gt;&lt;span&gt;}
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;三次推翻教会我一件事：&lt;strong&gt;最好的方案不一定是最安全的方案，而是复杂度最低的那个&lt;&#x2F;strong&gt;。非流式确实更安全，但用户体验退了。边流边监控确实更全面，但代码复杂度翻倍。十几行核心循环，所有轮次一个逻辑——反而是最简洁、最好维护、也最好用的。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;2-0-vs-3-0&quot;&gt;2.0 vs 3.0&lt;&#x2F;h2&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;维度&lt;&#x2F;th&gt;&lt;th&gt;2.0&lt;&#x2F;th&gt;&lt;th&gt;3.0&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;知识来源&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;system prompt 静态描述&lt;&#x2F;td&gt;&lt;td&gt;174 篇博文实时搜索&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;搜索决策&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;无&lt;&#x2F;td&gt;&lt;td&gt;Claude Tool Use 自主判断&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;链接引用&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;不能&lt;&#x2F;td&gt;&lt;td&gt;Markdown 链接，点击直达&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;回头客&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;不认识&lt;&#x2F;td&gt;&lt;td&gt;D1 数据库记忆上下文&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;架构&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;纯透传代理&lt;&#x2F;td&gt;&lt;td&gt;Agent Loop（最多 3 轮）&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;非搜索延迟&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;零&lt;&#x2F;td&gt;&lt;td&gt;零（stream-first 透传）&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;p&gt;2.0 的数字 Polly 是一个&amp;quot;会背台词的演员&amp;quot;——台词写得好，但完全不知道舞台后面的图书馆里有什么。3.0 是一个&amp;quot;记性好的朋友&amp;quot;——你问它任何关于我项目的事，它会自然地说&amp;quot;我之前写过一篇文章讲过这个&amp;quot;，然后把链接甩给你。&lt;&#x2F;p&gt;
-&lt;hr &#x2F;&gt;
-&lt;p&gt;凌晨两点半，第 14 个 commit 推上去。打开 polly.wang，问了一句&amp;quot;SoulArena 是什么项目&amp;quot;。三秒 thinking dots，然后文字开始逐字流出——从项目起源讲到赛博朋克重构，末尾自然地带出&amp;quot;更多细节可以看这篇：&lt;a href=&quot;https:&#x2F;&#x2F;polly.wang&#x2F;soularena-v2-cyberpunk-reborn&quot;&gt;灵魂竞技场 V2：一夜重铸赛博朋克&lt;&#x2F;a&gt;&amp;quot;。&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;polly-chat-3-agent-loop&#x2F;Blog_ScreenShot.png&quot; alt=&quot;Blog ScreenShot&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;Polly 可真是越来越像我了哈哈！&lt;&#x2F;p&gt;
+&lt;p&gt;后续轮 Claude 已经拿到了搜索结果，几乎不会再调 tool，text+tool_use 风险极低。为极低概率场景牺牲用户体验不值得——加监控告警，等真正发生了再说。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;所有轮次回到统一的 stream-first。代码反而比第一版少了 35 行：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;javascript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;for&lt;/span&gt;&lt;span&gt; (&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;let&lt;/span&gt;&lt;span&gt; round&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 0&lt;/span&gt;&lt;span&gt;; round&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; &amp;lt;&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 3&lt;/span&gt;&lt;span&gt;; round&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;++&lt;/span&gt;&lt;span&gt;) {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;  const&lt;/span&gt;&lt;span&gt; {&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; firstBlockType&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; bufferedChunks&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; reader&lt;/span&gt;&lt;span&gt; }&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; =&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;    await&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; detectFirstBlock&lt;/span&gt;&lt;span&gt;(resp.body);&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;  if&lt;/span&gt;&lt;span&gt; (firstBlockType&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; ===&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt; &amp;#39;text&amp;#39;&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; || !&lt;/span&gt;&lt;span&gt;firstBlockType) {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;    return&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; streamToClient&lt;/span&gt;&lt;span&gt;(bufferedChunks, reader, origin);&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  }&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;  // tool_use → 收集完整响应 → 执行 tool → 下一轮&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;  const&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; fullResponse&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt; = await&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; collectFullResponse&lt;/span&gt;&lt;span&gt;(bufferedChunks, reader);&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #6A737D;&quot;&gt;  // ...executeTool, push messages, continue loop&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;三次推翻教会我一件事：&lt;strong&gt;最好的方案不一定是最安全的方案，而是复杂度最低的那个&lt;/strong&gt;。非流式确实更安全，但用户体验退了。边流边监控确实更全面，但代码复杂度翻倍。十几行核心循环，所有轮次一个逻辑——反而是最简洁、最好维护、也最好用的。&lt;/p&gt;
+&lt;h2 id=&quot;2-0-vs-3-0&quot;&gt;2.0 vs 3.0&lt;/h2&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;维度&lt;/th&gt;&lt;th&gt;2.0&lt;/th&gt;&lt;th&gt;3.0&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;知识来源&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;system prompt 静态描述&lt;/td&gt;&lt;td&gt;174 篇博文实时搜索&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;搜索决策&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;无&lt;/td&gt;&lt;td&gt;Claude Tool Use 自主判断&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;链接引用&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;不能&lt;/td&gt;&lt;td&gt;Markdown 链接，点击直达&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;回头客&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;不认识&lt;/td&gt;&lt;td&gt;D1 数据库记忆上下文&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;架构&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;纯透传代理&lt;/td&gt;&lt;td&gt;Agent Loop（最多 3 轮）&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;非搜索延迟&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;零&lt;/td&gt;&lt;td&gt;零（stream-first 透传）&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;2.0 的数字 Polly 是一个&quot;会背台词的演员&quot;——台词写得好，但完全不知道舞台后面的图书馆里有什么。3.0 是一个&quot;记性好的朋友&quot;——你问它任何关于我项目的事，它会自然地说&quot;我之前写过一篇文章讲过这个&quot;，然后把链接甩给你。&lt;/p&gt;
+&lt;hr /&gt;
+&lt;p&gt;凌晨两点半，第 14 个 commit 推上去。打开 polly.wang，问了一句&quot;SoulArena 是什么项目&quot;。三秒 thinking dots，然后文字开始逐字流出——从项目起源讲到赛博朋克重构，末尾自然地带出&quot;更多细节可以看这篇：&lt;a rel=&quot;external&quot; href=&quot;https://polly.wang/soularena-v2-cyberpunk-reborn&quot;&gt;灵魂竞技场 V2：一夜重铸赛博朋克&lt;/a&gt;&quot;。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://baoli.wang/polly-chat-3-agent-loop/Blog_ScreenShot.png&quot; alt=&quot;Blog ScreenShot&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Polly 可真是越来越像我了哈哈！&lt;/p&gt;
 </content>
         
     </entry>
@@ -106,20 +101,15 @@
         <updated>2026-02-13T00:00:00+00:00</updated>
         
         <author>
-          <name>
-            
-              Unknown
-            
-          </name>
+          <name>Unknown</name>
         </author>
         
         <link rel="alternate" type="text/html" href="https://baoli.wang/Polly-Chat-2.0/"/>
         <id>https://baoli.wang/Polly-Chat-2.0/</id>
         
-        <summary type="html">&lt;p&gt;凌晨 1 点，朋友发消息抱怨：&amp;quot;你首页那个聊天机器人，太慢了，等半天才出来几个字。&amp;quot;&lt;&#x2F;p&gt;
-&lt;p&gt;我打开 Chrome DevTools 看了眼——确实，第一个字符要 5-15 秒，整个回复完要 20+ 秒。这体验，放在 2026 年简直是考古级别。&lt;&#x2F;p&gt;
-&lt;p&gt;是时候重构了。&lt;&#x2F;p&gt;
-</summary>
+        <summary type="html">&lt;p&gt;凌晨 1 点，朋友发消息抱怨：&quot;你首页那个聊天机器人，太慢了，等半天才出来几个字。&quot;&lt;/p&gt;
+&lt;p&gt;我打开 Chrome DevTools 看了眼——确实，第一个字符要 5-15 秒，整个回复完要 20+ 秒。这体验，放在 2026 年简直是考古级别。&lt;/p&gt;
+&lt;p&gt;是时候重构了。&lt;/p&gt;</summary>
         
     </entry>
     <entry xml:lang="en">
@@ -128,111 +118,103 @@
         <updated>2025-03-05T00:00:00+00:00</updated>
         
         <author>
-          <name>
-            
-              Unknown
-            
-          </name>
+          <name>Unknown</name>
         </author>
         
         <link rel="alternate" type="text/html" href="https://baoli.wang/integrate-giscus-into-blog/"/>
         <id>https://baoli.wang/integrate-giscus-into-blog/</id>
         
-        <content type="html" xml:base="https://baoli.wang/integrate-giscus-into-blog/">&lt;h2 id=&quot;jian-jie&quot;&gt;简介&lt;&#x2F;h2&gt;
-&lt;p&gt;本文将详细介绍如何在 Zola 博客中集成 Giscus 评论系统。Giscus 是一个现代化的评论系统，基于 GitHub Discussions，能够为你的博客提供无缝的用户互动体验。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;qian-ti-tiao-jian&quot;&gt;前提条件&lt;&#x2F;h2&gt;
+        <content type="html" xml:base="https://baoli.wang/integrate-giscus-into-blog/">&lt;h2 id=&quot;jian-jie&quot;&gt;简介&lt;/h2&gt;
+&lt;p&gt;本文将详细介绍如何在 Zola 博客中集成 Giscus 评论系统。Giscus 是一个现代化的评论系统，基于 GitHub Discussions，能够为你的博客提供无缝的用户互动体验。&lt;/p&gt;
+&lt;h2 id=&quot;qian-ti-tiao-jian&quot;&gt;前提条件&lt;/h2&gt;
 &lt;ul&gt;
-&lt;li&gt;一个基于 Zola 的博客系统。&lt;&#x2F;li&gt;
+&lt;li&gt;一个基于 Zola 的博客系统。&lt;/li&gt;
 &lt;li&gt;两个 GitHub 仓库：
 &lt;ul&gt;
-&lt;li&gt;&lt;code&gt;www.polly.com&lt;&#x2F;code&gt;（私有）：包含 Zola 源代码。&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;code&gt;polly2014.github.io&lt;&#x2F;code&gt;（公开）：托管编译后的 &lt;code&gt;public&lt;&#x2F;code&gt; 文件夹。&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;&#x2F;li&gt;
-&lt;li&gt;在 &lt;code&gt;polly2014.github.io&lt;&#x2F;code&gt; 仓库中启用了 GitHub Discussions。&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;h2 id=&quot;ji-cheng-bu-zou&quot;&gt;集成步骤&lt;&#x2F;h2&gt;
-&lt;h3 id=&quot;di-yi-bu-pei-zhi-giscus&quot;&gt;第一步：配置 Giscus&lt;&#x2F;h3&gt;
+&lt;li&gt;&lt;code&gt;www.polly.com&lt;/code&gt;（私有）：包含 Zola 源代码。&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;polly2014.github.io&lt;/code&gt;（公开）：托管编译后的 &lt;code&gt;public&lt;/code&gt; 文件夹。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;在 &lt;code&gt;polly2014.github.io&lt;/code&gt; 仓库中启用了 GitHub Discussions。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;ji-cheng-bu-zou&quot;&gt;集成步骤&lt;/h2&gt;
+&lt;h3 id=&quot;di-yi-bu-pei-zhi-giscus&quot;&gt;第一步：配置 Giscus&lt;/h3&gt;
 &lt;ol&gt;
 &lt;li&gt;
-&lt;p&gt;访问 &lt;a href=&quot;https:&#x2F;&#x2F;giscus.app&#x2F;&quot;&gt;Giscus&lt;&#x2F;a&gt; 并进行以下配置：&lt;&#x2F;p&gt;
+&lt;p&gt;访问 &lt;a rel=&quot;external&quot; href=&quot;https://giscus.app/&quot;&gt;Giscus&lt;/a&gt; 并进行以下配置：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;仓库&lt;&#x2F;strong&gt;：选择 &lt;code&gt;Polly2014&#x2F;polly2014.github.io&lt;&#x2F;code&gt;。&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;讨论分类&lt;&#x2F;strong&gt;：创建或选择一个分类（例如 &amp;quot;Announcements&amp;quot;）。&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;映射方式&lt;&#x2F;strong&gt;：选择 &lt;code&gt;pathname&lt;&#x2F;code&gt;，将讨论与博客页面进行映射。&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;主题&lt;&#x2F;strong&gt;：选择 &amp;quot;light&amp;quot; 或其他与你博客匹配的主题。&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;语言&lt;&#x2F;strong&gt;：设置为 &lt;code&gt;zh-CN&lt;&#x2F;code&gt;（中文）。&lt;&#x2F;li&gt;
-&lt;li&gt;&lt;strong&gt;懒加载&lt;&#x2F;strong&gt;：启用以优化性能。&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
-&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;strong&gt;仓库&lt;/strong&gt;：选择 &lt;code&gt;Polly2014/polly2014.github.io&lt;/code&gt;。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;讨论分类&lt;/strong&gt;：创建或选择一个分类（例如 &quot;Announcements&quot;）。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;映射方式&lt;/strong&gt;：选择 &lt;code&gt;pathname&lt;/code&gt;，将讨论与博客页面进行映射。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;主题&lt;/strong&gt;：选择 &quot;light&quot; 或其他与你博客匹配的主题。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;语言&lt;/strong&gt;：设置为 &lt;code&gt;zh-CN&lt;/code&gt;（中文）。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;懒加载&lt;/strong&gt;：启用以优化性能。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;复制生成的嵌入代码。&lt;&#x2F;p&gt;
-&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;h3 id=&quot;di-er-bu-geng-xin-bo-ke-mo-ban&quot;&gt;第二步：更新博客模板&lt;&#x2F;h3&gt;
+&lt;p&gt;复制生成的嵌入代码。&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3 id=&quot;di-er-bu-geng-xin-bo-ke-mo-ban&quot;&gt;第二步：更新博客模板&lt;/h3&gt;
 &lt;ol&gt;
-&lt;li&gt;打开 &lt;code&gt;templates&lt;&#x2F;code&gt; 文件夹中的 &lt;code&gt;blog.html&lt;&#x2F;code&gt; 模板文件。&lt;&#x2F;li&gt;
-&lt;li&gt;添加以下代码：&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;pre data-lang=&quot;html&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-html &quot;&gt;&lt;code class=&quot;language-html&quot; data-lang=&quot;html&quot;&gt;&lt;span&gt;&amp;lt;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;div &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;class&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;giscus&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&amp;gt;&amp;lt;&#x2F;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;div&lt;&#x2F;span&gt;&lt;span&gt;&amp;gt;
-&lt;&#x2F;span&gt;&lt;span&gt;&amp;lt;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;link &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;rel&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;stylesheet&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot; &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;href&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;&#x2F;static&#x2F;css&#x2F;style_new.css&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&amp;gt;
-&lt;&#x2F;span&gt;&lt;span&gt;&amp;lt;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;script &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;src&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;https:&#x2F;&#x2F;giscus.app&#x2F;client.js&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;        &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;data-repo&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;Polly2014&#x2F;polly2014.github.io&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;        &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;data-repo-id&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;R_kgDOL45duA&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;        &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;data-category&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;Announcements&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;        &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;data-category-id&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;DIC_kwDOL45duM4CnjaK&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;        &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;data-mapping&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;pathname&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;        &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;data-strict&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;0&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;        &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;data-reactions-enabled&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;1&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;        &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;data-emit-metadata&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;0&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;        &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;data-input-position&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;bottom&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;        &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;data-theme&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;light&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;        &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;data-lang&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;zh-CN&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;        &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;data-loading&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;lazy&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;        &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;crossorigin&lt;&#x2F;span&gt;&lt;span&gt;=&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;anonymous&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
-&lt;&#x2F;span&gt;&lt;span&gt;        &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;async&lt;&#x2F;span&gt;&lt;span&gt;&amp;gt;
-&lt;&#x2F;span&gt;&lt;span&gt;&amp;lt;&#x2F;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;script&lt;&#x2F;span&gt;&lt;span&gt;&amp;gt;
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;di-san-bu-zi-ding-yi-yang-shi&quot;&gt;第三步：自定义样式&lt;&#x2F;h3&gt;
+&lt;li&gt;打开 &lt;code&gt;templates&lt;/code&gt; 文件夹中的 &lt;code&gt;blog.html&lt;/code&gt; 模板文件。&lt;/li&gt;
+&lt;li&gt;添加以下代码：&lt;/li&gt;
+&lt;/ol&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;html&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;&amp;lt;&lt;/span&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;div&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; class&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;giscus&amp;quot;&lt;/span&gt;&lt;span&gt;&amp;gt;&amp;lt;/&lt;/span&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;div&lt;/span&gt;&lt;span&gt;&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;&amp;lt;&lt;/span&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;link&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; rel&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;stylesheet&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; href&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;/static/css/style_new.css&amp;quot;&lt;/span&gt;&lt;span&gt;&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;&amp;lt;&lt;/span&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;script&lt;/span&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt; src&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;https://giscus.app/client.js&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;        data-repo&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;Polly2014/polly2014.github.io&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;        data-repo-id&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;R_kgDOL45duA&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;        data-category&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;Announcements&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;        data-category-id&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;DIC_kwDOL45duM4CnjaK&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;        data-mapping&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;pathname&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;        data-strict&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;0&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;        data-reactions-enabled&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;1&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;        data-emit-metadata&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;0&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;        data-input-position&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;bottom&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;        data-theme&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;light&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;        data-lang&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;zh-CN&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;        data-loading&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;lazy&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;        crossorigin&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span style=&quot;color: #9ECBFF;&quot;&gt;&amp;quot;anonymous&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;        async&lt;/span&gt;&lt;span&gt;&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;&amp;lt;/&lt;/span&gt;&lt;span style=&quot;color: #85E89D;&quot;&gt;script&lt;/span&gt;&lt;span&gt;&amp;gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;di-san-bu-zi-ding-yi-yang-shi&quot;&gt;第三步：自定义样式&lt;/h3&gt;
 &lt;ol&gt;
-&lt;li&gt;打开 &lt;code&gt;static&#x2F;css&lt;&#x2F;code&gt; 文件夹中的 &lt;code&gt;style_new.css&lt;&#x2F;code&gt; 文件。&lt;&#x2F;li&gt;
-&lt;li&gt;添加以下样式以确保 Giscus 与博客主题一致：&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;pre data-lang=&quot;css&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-css &quot;&gt;&lt;code class=&quot;language-css&quot; data-lang=&quot;css&quot;&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;giscus &lt;&#x2F;span&gt;&lt;span&gt;{
-&lt;&#x2F;span&gt;&lt;span&gt;    background-color: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;#f2f2f2&lt;&#x2F;span&gt;&lt;span&gt;;
-&lt;&#x2F;span&gt;&lt;span&gt;    font-family: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;Arial&lt;&#x2F;span&gt;&lt;span&gt;, sans-serif;
-&lt;&#x2F;span&gt;&lt;span&gt;    color: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;#333&lt;&#x2F;span&gt;&lt;span&gt;;
-&lt;&#x2F;span&gt;&lt;span&gt;    padding: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;20px&lt;&#x2F;span&gt;&lt;span&gt;;
-&lt;&#x2F;span&gt;&lt;span&gt;    border-radius: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;8px&lt;&#x2F;span&gt;&lt;span&gt;;
-&lt;&#x2F;span&gt;&lt;span&gt;    box-shadow: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;0 4px 6px &lt;&#x2F;span&gt;&lt;span style=&quot;color:#96b5b4;&quot;&gt;rgba&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;0&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;0&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;0&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;0.1&lt;&#x2F;span&gt;&lt;span&gt;);
-&lt;&#x2F;span&gt;&lt;span&gt;    margin-top: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;20px&lt;&#x2F;span&gt;&lt;span&gt;;
-&lt;&#x2F;span&gt;&lt;span&gt;}
-&lt;&#x2F;span&gt;&lt;span&gt;
-&lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;giscus-frame &lt;&#x2F;span&gt;&lt;span&gt;{
-&lt;&#x2F;span&gt;&lt;span&gt;    border: none;
-&lt;&#x2F;span&gt;&lt;span&gt;    width: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;100%&lt;&#x2F;span&gt;&lt;span&gt;;
-&lt;&#x2F;span&gt;&lt;span&gt;}
-&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;di-si-bu-ce-shi-yu-bu-shu&quot;&gt;第四步：测试与部署&lt;&#x2F;h3&gt;
+&lt;li&gt;打开 &lt;code&gt;static/css&lt;/code&gt; 文件夹中的 &lt;code&gt;style_new.css&lt;/code&gt; 文件。&lt;/li&gt;
+&lt;li&gt;添加以下样式以确保 Giscus 与博客主题一致：&lt;/li&gt;
+&lt;/ol&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #E1E4E8; background-color: #24292E;&quot; &gt;&lt;code data-lang=&quot;css&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;.giscus&lt;/span&gt;&lt;span&gt; {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    background-color&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; #f2f2f2&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    font-family&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; Arial&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; sans-serif&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    color&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; #333&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    padding&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 20&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;px&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    border-radius&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 8&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;px&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    box-shadow&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 0 4&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;px&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 6&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;px&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; rgba&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;0&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 0&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 0&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 0.1&lt;/span&gt;&lt;span&gt;);&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    margin-top&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 20&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;px&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #B392F0;&quot;&gt;.giscus-frame&lt;/span&gt;&lt;span&gt; {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    border&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; none&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt;    width&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: #79B8FF;&quot;&gt; 100&lt;/span&gt;&lt;span style=&quot;color: #F97583;&quot;&gt;%&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;di-si-bu-ce-shi-yu-bu-shu&quot;&gt;第四步：测试与部署&lt;/h3&gt;
 &lt;ol&gt;
-&lt;li&gt;使用 Zola 编译你的博客。&lt;&#x2F;li&gt;
-&lt;li&gt;将更新后的 &lt;code&gt;public&lt;&#x2F;code&gt; 文件夹推送到 &lt;code&gt;polly2014.github.io&lt;&#x2F;code&gt; 仓库。&lt;&#x2F;li&gt;
-&lt;li&gt;访问你的博客，验证 Giscus 评论系统是否正常工作。&lt;&#x2F;li&gt;
-&lt;&#x2F;ol&gt;
-&lt;h2 id=&quot;ping-lun-xi-tong-dui-bi-fen-xi&quot;&gt;评论系统对比分析&lt;&#x2F;h2&gt;
-&lt;p&gt;除了 Giscus，以下是其他常见评论系统的对比：&lt;&#x2F;p&gt;
-&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;评论系统&lt;&#x2F;th&gt;&lt;th&gt;特点&lt;&#x2F;th&gt;&lt;th&gt;优点&lt;&#x2F;th&gt;&lt;th&gt;缺点&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Giscus&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;基于 GitHub Discussions，支持 Markdown 和多语言。&lt;&#x2F;td&gt;&lt;td&gt;免费、无广告、与 GitHub 集成。&lt;&#x2F;td&gt;&lt;td&gt;需要 GitHub 账号，适合技术博客。&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Disqus&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;流行的第三方评论系统，支持社交登录。&lt;&#x2F;td&gt;&lt;td&gt;易于集成，功能丰富。&lt;&#x2F;td&gt;&lt;td&gt;免费版有广告，隐私性较差。&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Commento&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;开源评论系统，可自托管。&lt;&#x2F;td&gt;&lt;td&gt;无广告，隐私性好。&lt;&#x2F;td&gt;&lt;td&gt;自托管需要服务器资源。&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Remark42&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;开源自托管，支持匿名评论和社交登录。&lt;&#x2F;td&gt;&lt;td&gt;无广告，支持多种登录方式。&lt;&#x2F;td&gt;&lt;td&gt;自托管需要维护，功能较简单。&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Utterances&lt;&#x2F;strong&gt;&lt;&#x2F;td&gt;&lt;td&gt;基于 GitHub Issues，轻量化。&lt;&#x2F;td&gt;&lt;td&gt;免费、无广告、与 GitHub 集成。&lt;&#x2F;td&gt;&lt;td&gt;需要 GitHub 账号，功能较简单。&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
-&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
-&lt;h2 id=&quot;xiao-guo&quot;&gt;效果&lt;&#x2F;h2&gt;
-&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;integrate-giscus-into-blog&#x2F;Blog_Comment.png&quot; alt=&quot;Blog Comment&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;zong-jie&quot;&gt;总结&lt;&#x2F;h2&gt;
-&lt;p&gt;通过本文的步骤，即可轻松在 Zola 博客中集成 Giscus 评论系统，并为用户提供现代化的互动体验。根据你的需求，也可以选择其他评论系统。&lt;&#x2F;p&gt;
-&lt;p&gt;欢迎在评论区分享你的想法或提出问题！&lt;&#x2F;p&gt;
+&lt;li&gt;使用 Zola 编译你的博客。&lt;/li&gt;
+&lt;li&gt;将更新后的 &lt;code&gt;public&lt;/code&gt; 文件夹推送到 &lt;code&gt;polly2014.github.io&lt;/code&gt; 仓库。&lt;/li&gt;
+&lt;li&gt;访问你的博客，验证 Giscus 评论系统是否正常工作。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&quot;ping-lun-xi-tong-dui-bi-fen-xi&quot;&gt;评论系统对比分析&lt;/h2&gt;
+&lt;p&gt;除了 Giscus，以下是其他常见评论系统的对比：&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;评论系统&lt;/th&gt;&lt;th&gt;特点&lt;/th&gt;&lt;th&gt;优点&lt;/th&gt;&lt;th&gt;缺点&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Giscus&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;基于 GitHub Discussions，支持 Markdown 和多语言。&lt;/td&gt;&lt;td&gt;免费、无广告、与 GitHub 集成。&lt;/td&gt;&lt;td&gt;需要 GitHub 账号，适合技术博客。&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Disqus&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;流行的第三方评论系统，支持社交登录。&lt;/td&gt;&lt;td&gt;易于集成，功能丰富。&lt;/td&gt;&lt;td&gt;免费版有广告，隐私性较差。&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Commento&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;开源评论系统，可自托管。&lt;/td&gt;&lt;td&gt;无广告，隐私性好。&lt;/td&gt;&lt;td&gt;自托管需要服务器资源。&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Remark42&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;开源自托管，支持匿名评论和社交登录。&lt;/td&gt;&lt;td&gt;无广告，支持多种登录方式。&lt;/td&gt;&lt;td&gt;自托管需要维护，功能较简单。&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Utterances&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;基于 GitHub Issues，轻量化。&lt;/td&gt;&lt;td&gt;免费、无广告、与 GitHub 集成。&lt;/td&gt;&lt;td&gt;需要 GitHub 账号，功能较简单。&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;h2 id=&quot;xiao-guo&quot;&gt;效果&lt;/h2&gt;
+&lt;p&gt;&lt;img src=&quot;https://baoli.wang/integrate-giscus-into-blog/Blog_Comment.png&quot; alt=&quot;Blog Comment&quot; /&gt;&lt;/p&gt;
+&lt;h2 id=&quot;zong-jie&quot;&gt;总结&lt;/h2&gt;
+&lt;p&gt;通过本文的步骤，即可轻松在 Zola 博客中集成 Giscus 评论系统，并为用户提供现代化的互动体验。根据你的需求，也可以选择其他评论系统。&lt;/p&gt;
+&lt;p&gt;欢迎在评论区分享你的想法或提出问题！&lt;/p&gt;
 </content>
         
     </entry>
