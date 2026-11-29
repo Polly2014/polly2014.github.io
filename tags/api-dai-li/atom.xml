@@ -2,22 +2,28 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
     <title>Polly Blog - AI Assistant, Tutorials, and Insights - API 代理</title>
     <subtitle>Explore Polly Blog for AI tutorials, insights, and updates on cutting-edge technology.</subtitle>
-    <link href="https://polly.wang/tags/api-dai-li/atom.xml" rel="self" type="application/atom+xml"/>
-    <link href="https://polly.wang"/>
+    <link rel="self" type="application/atom+xml" href="https://baoli.wang/tags/api-dai-li/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://baoli.wang"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
     <updated>2026-08-13T00:00:00+00:00</updated>
-    <id>https://polly.wang/tags/api-dai-li/atom.xml</id>
+    <id>https://baoli.wang/tags/api-dai-li/atom.xml</id>
     <entry xml:lang="en">
         <title>Claude Code 遇上 GPT-5.6：一次跨协议桥接的完整优化之旅</title>
         <published>2026-08-13T00:00:00+00:00</published>
         <updated>2026-08-13T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/claude-code-gpt-5-6-protocol-bridge/" type="text/html"/>
-        <id>https://polly.wang/claude-code-gpt-5-6-protocol-bridge/</id>
         
-        <content type="html">&lt;p&gt;最近，公司的 GitHub Copilot 订阅取消了 Claude 系列模型。Claude Code 还在，但之前配置的 Claude 模型随之失效——客户端仍然能打开，背后的那颗大脑却已经不可用了。&lt;&#x2F;p&gt;
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/claude-code-gpt-5-6-protocol-bridge/"/>
+        <id>https://baoli.wang/claude-code-gpt-5-6-protocol-bridge/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/claude-code-gpt-5-6-protocol-bridge/">&lt;p&gt;最近，公司的 GitHub Copilot 订阅取消了 Claude 系列模型。Claude Code 还在，但之前配置的 Claude 模型随之失效——客户端仍然能打开，背后的那颗大脑却已经不可用了。&lt;&#x2F;p&gt;
 &lt;p&gt;既然 Claude Code 本身支持通过自定义 API 接入其他模型，我便把它切到自己的 CopilotX，改用 &lt;code&gt;gpt-5.6-sol&lt;&#x2F;code&gt;。本以为只是换一个模型继续干活，配置完成后，我对它说了最简单的一句：&lt;&#x2F;p&gt;
 &lt;blockquote&gt;
 &lt;p&gt;hi&lt;&#x2F;p&gt;
@@ -76,7 +82,7 @@
 &lt;&#x2F;ul&gt;
 &lt;p&gt;工具调用尤其不能只做“字段名翻译”。Anthropic 用 content block 表达工具请求和结果，Responses 则使用 function call 与 function call output item。桥接时必须保持 call ID 不变，否则下一轮的工具结果就找不到上一轮的问题，Agent 会在最关键的一步断链。&lt;&#x2F;p&gt;
 &lt;p&gt;流式更像是在做一个小型状态机。Responses 发来的是“某个 output item 出现了”“文本增加了一段”“函数参数增加了一段”“响应完成了”；Claude Code 等待的却是 Anthropic 的 &lt;code&gt;message_start&lt;&#x2F;code&gt;、&lt;code&gt;content_block_*&lt;&#x2F;code&gt;、&lt;code&gt;message_delta&lt;&#x2F;code&gt; 和 &lt;code&gt;message_stop&lt;&#x2F;code&gt;。CopilotX 必须按正确顺序开关每个内容块，而且成功时只能发出一次终止序列。上游如果意外断流，也不能伪装成正常结束。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;wei-shi-yao-huan-yao-bao-liu-reasoning-de-shen-fen-zheng&quot;&gt;为什么还要保留 reasoning 的“身份证”&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;wei-shen-me-huan-yao-bao-liu-reasoning-de-shen-fen-zheng&quot;&gt;为什么还要保留 reasoning 的“身份证”&lt;&#x2F;h2&gt;
 &lt;p&gt;这次最容易被忽略的细节，是 reasoning provenance。&lt;&#x2F;p&gt;
 &lt;p&gt;Responses API 的 reasoning item 不只有一段可见摘要，它还有成对出现的 item ID 与 encrypted content。Claude Code 下一轮会把之前的 thinking block 随完整历史送回来；如果桥接层只保留摘要、丢掉这对来源信息，上游就无法验证这段 reasoning 是否真的是自己上一轮产生的。&lt;&#x2F;p&gt;
 &lt;p&gt;CopilotX 因此把 &lt;strong&gt;reasoning item ID + encrypted content&lt;&#x2F;strong&gt; 一起封装进 Anthropic thinking block 的 signature。下一轮请求回来时，再把二者原样还原成 Responses reasoning item。&lt;&#x2F;p&gt;
@@ -103,7 +109,7 @@
 &lt;code&gt;CLAUDE-TOOL-BRIDGE-OK&lt;&#x2F;code&gt;&lt;&#x2F;p&gt;
 &lt;&#x2F;blockquote&gt;
 &lt;p&gt;到这里，CopilotX v2.8.0 才算真正上线。服务健康检查返回 200，版本正确，进程保持 active，当前进程日志没有新增错误。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;copilotx-v2-8-zhen-zheng-sheng-ji-liao-shi-yao&quot;&gt;CopilotX v2.8 真正升级了什么&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;copilotx-v2-8-zhen-zheng-sheng-ji-liao-shen-me&quot;&gt;CopilotX v2.8 真正升级了什么&lt;&#x2F;h2&gt;
 &lt;p&gt;表面上，这次增加了大约两千行实现与测试，新增一条 Anthropic ↔ Responses 桥，顺便修了 GPT-5.4 的 token 字段。&lt;&#x2F;p&gt;
 &lt;p&gt;但我觉得真正值得记下来的，不是代码量，也不是“终于用上 GPT-5.6”。而是 CopilotX 的职责发生了一次变化：&lt;&#x2F;p&gt;
 &lt;p&gt;过去，它认为自己的任务是&lt;strong&gt;把一种请求格式翻译成另一种固定格式&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
@@ -137,13 +143,19 @@
         <title>🔍 CopilotX v2.4：盲飞三个月后，它终于睁开了眼</title>
         <published>2026-04-06T00:00:00+00:00</published>
         <updated>2026-04-06T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/copilotx-dashboard-first-eyes/" type="text/html"/>
-        <id>https://polly.wang/copilotx-dashboard-first-eyes/</id>
         
-        <content type="html">&lt;p&gt;CopilotX 上线三个月了。&lt;&#x2F;p&gt;
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/copilotx-dashboard-first-eyes/"/>
+        <id>https://baoli.wang/copilotx-dashboard-first-eyes/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/copilotx-dashboard-first-eyes/">&lt;p&gt;CopilotX 上线三个月了。&lt;&#x2F;p&gt;
 &lt;p&gt;从 &lt;a href=&quot;&#x2F;copilotx-v23-tools-support-journey&quot;&gt;v2.3.0 的 tools 支持&lt;&#x2F;a&gt;，到 &lt;a href=&quot;&#x2F;copilotx-v233-sse-streaming-fix&quot;&gt;v2.3.3 的流式修复&lt;&#x2F;a&gt;，再到上周那个 &lt;a href=&quot;&#x2F;copilotx-vision-debug-journey&quot;&gt;藏着三个 bug 的 400&lt;&#x2F;a&gt;——它转发了多少请求？烧了多少 token？帮我省了多少钱？&lt;&#x2F;p&gt;
 &lt;p&gt;我一个数字都说不出来。&lt;&#x2F;p&gt;
 &lt;p&gt;这就像开了三个月的出租车，不知道跑了多少公里，不知道油耗，不知道收入。仪表盘是黑的，全凭感觉飞。&lt;&#x2F;p&gt;
@@ -213,7 +225,7 @@
 &lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
 &lt;p&gt;有 header 的请求，CLIENT 列青色显示服务名；没有的，灰色显示 IP。脸盲治好了。&lt;&#x2F;p&gt;
 &lt;h2 id=&quot;916-xing-de-quan-mao&quot;&gt;916 行的全貌&lt;&#x2F;h2&gt;
-&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;polly.wang&#x2F;copilotx-dashboard-first-eyes&#x2F;dashboard.png&quot; alt=&quot;CopilotX Dashboard&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;copilotx-dashboard-first-eyes&#x2F;dashboard.png&quot; alt=&quot;CopilotX Dashboard&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
 &lt;p&gt;全部嵌在一个 Python 文件里。SQLite WAL 模式，线程安全，零外部依赖。打开浏览器就能看到：48 小时请求时间线、按官方定价估算的成本、真实的端到端延迟分布、模型调用比例，还有每条请求的完整明细——从 token 数到 Client 身份。&lt;&#x2F;p&gt;
 &lt;p&gt;暗色主题，霓虹色点缀。看起来像个正经的 DevOps 监控面板，其实只是个 Python 字符串。&lt;&#x2F;p&gt;
 &lt;h2 id=&quot;mang-fei-jie-shu&quot;&gt;盲飞结束&lt;&#x2F;h2&gt;
@@ -238,13 +250,19 @@
         <title>🔍 CopilotX：一个 400 背后藏着三个 Bug</title>
         <published>2026-03-28T00:00:00+00:00</published>
         <updated>2026-03-28T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/copilotx-vision-debug-journey/" type="text/html"/>
-        <id>https://polly.wang/copilotx-vision-debug-journey/</id>
         
-        <content type="html">&lt;p&gt;周六晚上十点，我让小龙虾帮忙把几张课表截图整理成 Excel。它搞定了——但我想让 Claude Code 也试试。&lt;&#x2F;p&gt;
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/copilotx-vision-debug-journey/"/>
+        <id>https://baoli.wang/copilotx-vision-debug-journey/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/copilotx-vision-debug-journey/">&lt;p&gt;周六晚上十点，我让小龙虾帮忙把几张课表截图整理成 Excel。它搞定了——但我想让 Claude Code 也试试。&lt;&#x2F;p&gt;
 &lt;p&gt;Claude Code 读完 6 张图，准备回复时：&lt;&#x2F;p&gt;
 &lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;API Error: 400 {&amp;quot;type&amp;quot;:&amp;quot;error&amp;quot;,&amp;quot;error&amp;quot;:{&amp;quot;type&amp;quot;:&amp;quot;upstream_error&amp;quot;,&amp;quot;message&amp;quot;:&amp;quot;Bad Request\n&amp;quot;}}
 &lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
@@ -378,11 +396,17 @@
         <title>🔍 CopilotX v2.3.3：一个空行引发的「血案」</title>
         <published>2026-02-20T00:00:00+00:00</published>
         <updated>2026-02-20T00:00:00+00:00</updated>
+        
         <author>
-          <name>Unknown</name>
+          <name>
+            
+              Unknown
+            
+          </name>
         </author>
-        <link rel="alternate" href="https://polly.wang/copilotx-v233-sse-streaming-fix/" type="text/html"/>
-        <id>https://polly.wang/copilotx-v233-sse-streaming-fix/</id>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/copilotx-v233-sse-streaming-fix/"/>
+        <id>https://baoli.wang/copilotx-v233-sse-streaming-fix/</id>
         
         <summary type="html">&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;Extra data: line 2 column 1 (char 160)
 &lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
@@ -394,11 +418,17 @@
         <title>🔍 CopilotX v2.3.2：当 400 变成了「你猜怎么了」</title>
         <published>2026-02-18T00:00:00+00:00</published>
         <updated>2026-02-18T00:00:00+00:00</updated>
+        
         <author>
-          <name>Unknown</name>
+          <name>
+            
+              Unknown
+            
+          </name>
         </author>
-        <link rel="alternate" href="https://polly.wang/copilotx-v232-error-passthrough/" type="text/html"/>
-        <id>https://polly.wang/copilotx-v232-error-passthrough/</id>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/copilotx-v232-error-passthrough/"/>
+        <id>https://baoli.wang/copilotx-v232-error-passthrough/</id>
         
         <summary type="html">&lt;p&gt;晚上六点半，我让小龙虾（我的 AI 助手）帮我测试一下 CopilotX，看看还有什么不足。&lt;&#x2F;p&gt;
 &lt;p&gt;它回来交了一份 18 项测试报告，17 项全过，1 项标红。但让我真正动手改代码的，不是那个红色的 ❌——而是红色背后那句毫无信息量的错误信息。&lt;&#x2F;p&gt;
@@ -409,11 +439,17 @@
         <title>🔧 CopilotX v2.3: 让 OpenClaw 终于能动手了</title>
         <published>2026-02-13T00:00:00+00:00</published>
         <updated>2026-02-13T00:00:00+00:00</updated>
+        
         <author>
-          <name>Unknown</name>
+          <name>
+            
+              Unknown
+            
+          </name>
         </author>
-        <link rel="alternate" href="https://polly.wang/copilotx-v23-tools-support-journey/" type="text/html"/>
-        <id>https://polly.wang/copilotx-v23-tools-support-journey/</id>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/copilotx-v23-tools-support-journey/"/>
+        <id>https://baoli.wang/copilotx-v23-tools-support-journey/</id>
         
         <summary type="html">&lt;p&gt;凌晨 12:24，小龙虾终于写下了它的第一行字：&lt;&#x2F;p&gt;
 &lt;pre data-lang=&quot;markdown&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-markdown &quot;&gt;&lt;code class=&quot;language-markdown&quot; data-lang=&quot;markdown&quot;&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;# 👋 Hello from the Claw

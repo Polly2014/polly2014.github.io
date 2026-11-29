@@ -2,22 +2,28 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
     <title>Polly Blog - AI Assistant, Tutorials, and Insights - Projects</title>
     <subtitle>Explore Polly Blog for AI tutorials, insights, and updates on cutting-edge technology.</subtitle>
-    <link href="https://polly.wang/category/projects/atom.xml" rel="self" type="application/atom+xml"/>
-    <link href="https://polly.wang"/>
+    <link rel="self" type="application/atom+xml" href="https://baoli.wang/category/projects/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://baoli.wang"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
     <updated>2026-08-13T00:00:00+00:00</updated>
-    <id>https://polly.wang/category/projects/atom.xml</id>
+    <id>https://baoli.wang/category/projects/atom.xml</id>
     <entry xml:lang="en">
         <title>Claude Code 遇上 GPT-5.6：一次跨协议桥接的完整优化之旅</title>
         <published>2026-08-13T00:00:00+00:00</published>
         <updated>2026-08-13T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/claude-code-gpt-5-6-protocol-bridge/" type="text/html"/>
-        <id>https://polly.wang/claude-code-gpt-5-6-protocol-bridge/</id>
         
-        <content type="html">&lt;p&gt;最近，公司的 GitHub Copilot 订阅取消了 Claude 系列模型。Claude Code 还在，但之前配置的 Claude 模型随之失效——客户端仍然能打开，背后的那颗大脑却已经不可用了。&lt;&#x2F;p&gt;
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/claude-code-gpt-5-6-protocol-bridge/"/>
+        <id>https://baoli.wang/claude-code-gpt-5-6-protocol-bridge/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/claude-code-gpt-5-6-protocol-bridge/">&lt;p&gt;最近，公司的 GitHub Copilot 订阅取消了 Claude 系列模型。Claude Code 还在，但之前配置的 Claude 模型随之失效——客户端仍然能打开，背后的那颗大脑却已经不可用了。&lt;&#x2F;p&gt;
 &lt;p&gt;既然 Claude Code 本身支持通过自定义 API 接入其他模型，我便把它切到自己的 CopilotX，改用 &lt;code&gt;gpt-5.6-sol&lt;&#x2F;code&gt;。本以为只是换一个模型继续干活，配置完成后，我对它说了最简单的一句：&lt;&#x2F;p&gt;
 &lt;blockquote&gt;
 &lt;p&gt;hi&lt;&#x2F;p&gt;
@@ -76,7 +82,7 @@
 &lt;&#x2F;ul&gt;
 &lt;p&gt;工具调用尤其不能只做“字段名翻译”。Anthropic 用 content block 表达工具请求和结果，Responses 则使用 function call 与 function call output item。桥接时必须保持 call ID 不变，否则下一轮的工具结果就找不到上一轮的问题，Agent 会在最关键的一步断链。&lt;&#x2F;p&gt;
 &lt;p&gt;流式更像是在做一个小型状态机。Responses 发来的是“某个 output item 出现了”“文本增加了一段”“函数参数增加了一段”“响应完成了”；Claude Code 等待的却是 Anthropic 的 &lt;code&gt;message_start&lt;&#x2F;code&gt;、&lt;code&gt;content_block_*&lt;&#x2F;code&gt;、&lt;code&gt;message_delta&lt;&#x2F;code&gt; 和 &lt;code&gt;message_stop&lt;&#x2F;code&gt;。CopilotX 必须按正确顺序开关每个内容块，而且成功时只能发出一次终止序列。上游如果意外断流，也不能伪装成正常结束。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;wei-shi-yao-huan-yao-bao-liu-reasoning-de-shen-fen-zheng&quot;&gt;为什么还要保留 reasoning 的“身份证”&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;wei-shen-me-huan-yao-bao-liu-reasoning-de-shen-fen-zheng&quot;&gt;为什么还要保留 reasoning 的“身份证”&lt;&#x2F;h2&gt;
 &lt;p&gt;这次最容易被忽略的细节，是 reasoning provenance。&lt;&#x2F;p&gt;
 &lt;p&gt;Responses API 的 reasoning item 不只有一段可见摘要，它还有成对出现的 item ID 与 encrypted content。Claude Code 下一轮会把之前的 thinking block 随完整历史送回来；如果桥接层只保留摘要、丢掉这对来源信息，上游就无法验证这段 reasoning 是否真的是自己上一轮产生的。&lt;&#x2F;p&gt;
 &lt;p&gt;CopilotX 因此把 &lt;strong&gt;reasoning item ID + encrypted content&lt;&#x2F;strong&gt; 一起封装进 Anthropic thinking block 的 signature。下一轮请求回来时，再把二者原样还原成 Responses reasoning item。&lt;&#x2F;p&gt;
@@ -103,7 +109,7 @@
 &lt;code&gt;CLAUDE-TOOL-BRIDGE-OK&lt;&#x2F;code&gt;&lt;&#x2F;p&gt;
 &lt;&#x2F;blockquote&gt;
 &lt;p&gt;到这里，CopilotX v2.8.0 才算真正上线。服务健康检查返回 200，版本正确，进程保持 active，当前进程日志没有新增错误。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;copilotx-v2-8-zhen-zheng-sheng-ji-liao-shi-yao&quot;&gt;CopilotX v2.8 真正升级了什么&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;copilotx-v2-8-zhen-zheng-sheng-ji-liao-shen-me&quot;&gt;CopilotX v2.8 真正升级了什么&lt;&#x2F;h2&gt;
 &lt;p&gt;表面上，这次增加了大约两千行实现与测试，新增一条 Anthropic ↔ Responses 桥，顺便修了 GPT-5.4 的 token 字段。&lt;&#x2F;p&gt;
 &lt;p&gt;但我觉得真正值得记下来的，不是代码量，也不是“终于用上 GPT-5.6”。而是 CopilotX 的职责发生了一次变化：&lt;&#x2F;p&gt;
 &lt;p&gt;过去，它认为自己的任务是&lt;strong&gt;把一种请求格式翻译成另一种固定格式&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
@@ -137,13 +143,19 @@
         <title>Loiter 满岛记：六座岛，终于挤满了人</title>
         <published>2026-06-30T00:00:00+00:00</published>
         <updated>2026-06-30T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/loiter-full-isles/" type="text/html"/>
-        <id>https://polly.wang/loiter-full-isles/</id>
         
-        <content type="html">&lt;p&gt;接上回：&lt;a href=&quot;&#x2F;loiter-islands&quot;&gt;Loiter 造岛记：48 小时，六座彩虹岛&lt;&#x2F;a&gt;。那篇结束时，六座岛刚刚成形，等的是一场真正的活动。今天，活动来了。&lt;&#x2F;p&gt;
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/loiter-full-isles/"/>
+        <id>https://baoli.wang/loiter-full-isles/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/loiter-full-isles/">&lt;p&gt;接上回：&lt;a href=&quot;&#x2F;loiter-islands&quot;&gt;Loiter 造岛记：48 小时，六座彩虹岛&lt;&#x2F;a&gt;。那篇结束时，六座岛刚刚成形，等的是一场真正的活动。今天，活动来了。&lt;&#x2F;p&gt;
 &lt;h2 id=&quot;na-yi-ke-hai-shang-ji-man-liao-ren&quot;&gt;那一刻，海上挤满了人&lt;&#x2F;h2&gt;
 &lt;p&gt;大屏亮起来的时候，我下意识屏住了呼吸。&lt;&#x2F;p&gt;
 &lt;p&gt;六座岛——红色的 Ember、橙色的 Hearth、黄色的 Spark、绿色的 Grove、蓝色的 Tide、紫色的 Mist——每一座上面，都站着一排排小小的像素人。他们顶着自己取的名字，散落在火山、村庄、草原、森林和海岸边。两道跨海的彩虹弧横在画面中央，是两个人刚刚隔着海打了招呼。&lt;&#x2F;p&gt;
@@ -201,18 +213,24 @@
         <title>Loiter 造岛记：48 小时，六座彩虹岛</title>
         <published>2026-06-17T00:00:00+00:00</published>
         <updated>2026-06-17T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/loiter-islands/" type="text/html"/>
-        <id>https://polly.wang/loiter-islands/</id>
         
-        <content type="html">&lt;blockquote&gt;
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/loiter-islands/"/>
+        <id>https://baoli.wang/loiter-islands/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/loiter-islands/">&lt;blockquote&gt;
 &lt;p&gt;接上回：&lt;a href=&quot;&#x2F;loiter-summoning&quot;&gt;Loiter 招魂记：当大屏上的小人集体蒸发&lt;&#x2F;a&gt;。前四篇讲的是怎么从零搭一个卡片机社交厅；这一篇讲的是怎么把它变成另一个东西——同一副骨架，换一整套灵魂。&lt;&#x2F;p&gt;
 &lt;&#x2F;blockquote&gt;
 &lt;p&gt;6 月 14 日早上，&lt;code&gt;loiter.polly.wang&lt;&#x2F;code&gt; 的大屏上还是水墨山水。狐灵 NPC 飘在草原上等你搭话，两个人碰面要走&amp;quot;配对→接头暗号→技能比拼&amp;quot;的仙侠流程，地图配色是墨绿和金。&lt;&#x2F;p&gt;
 &lt;p&gt;48 小时后，同一个域名、同一台 Azure VM、同一块 240×135 的 Cardputer 屏幕——&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;polly.wang&#x2F;loiter-islands&#x2F;islands_map.jpg&quot; alt=&quot;六座彩虹岛屿的大屏地图，两个小人分别站在不同颜色的岛上，一道彩虹弧连接它们&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;loiter-islands&#x2F;islands_map.jpg&quot; alt=&quot;六座彩虹岛屿的大屏地图，两个小人分别站在不同颜色的岛上，一道彩虹弧连接它们&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
 &lt;p&gt;水墨变成了海洋，六座岛屿各自一种 Pride 色，两个人碰面只需要键入对方的名字然后按回车。&lt;&#x2F;p&gt;
 &lt;h2 id=&quot;qi-guan-yi-zhi-bu-shi-tui-dao-zhong-jian&quot;&gt;器官移植，不是推倒重建&lt;&#x2F;h2&gt;
 &lt;p&gt;事情的起因是一个 Pride Month workshop 的需求：75 分钟，约 16 个人，每人一台 M5 Cardputer，走一段从&amp;quot;你是谁&amp;quot;到&amp;quot;你遇到谁&amp;quot;到&amp;quot;你成了谁&amp;quot;的故事弧。六座彩虹岛屿，各自对应一种颜色——红橙黄绿蓝紫。三道 quiz 题决定你属于哪座岛。之后是跨岛握手：你去找别人说 HI，对方接受了，你们各自收集到对方的岛色。终场时，AI 根据你的岛屿、收集的颜色、回答过的问题，给你写一首九行短诗。&lt;&#x2F;p&gt;
@@ -281,13 +299,19 @@
         <title>Loiter 开厅记：240×135 像素的社交宇宙</title>
         <published>2026-05-30T00:00:00+00:00</published>
         <updated>2026-05-30T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/loiter-opening/" type="text/html"/>
-        <id>https://polly.wang/loiter-opening/</id>
         
-        <content type="html">&lt;p&gt;那台设备到手的时候，我的第一反应是：这也太小了。&lt;&#x2F;p&gt;
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/loiter-opening/"/>
+        <id>https://baoli.wang/loiter-opening/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/loiter-opening/">&lt;p&gt;那台设备到手的时候，我的第一反应是：这也太小了。&lt;&#x2F;p&gt;
 &lt;p&gt;M5Stack Cardputer——比信用卡大不了多少，240×135 像素的 LCD 屏，56 个挤在一起的微型按键，一块 1750mAh 的电池。它跑的是 ESP32-S3，一颗主要给洗衣机和电灯泡用的芯片。&lt;&#x2F;p&gt;
 &lt;p&gt;我要在上面造一个社交厅。&lt;&#x2F;p&gt;
 &lt;h2 id=&quot;yi-ge-bei-lun&quot;&gt;一个悖论&lt;&#x2F;h2&gt;
@@ -322,7 +346,7 @@
 &lt;p&gt;不想打字？&lt;strong&gt;摇一摇 Cardputer&lt;&#x2F;strong&gt;。机身内置的 BMI270 加速度计检测到超过 2.5g 的晃动，就随机触发一个 emote。3 秒冷却，防止疯狂摇。&lt;&#x2F;p&gt;
 &lt;p&gt;大屏上看到有人的角色突然绽放樱花或者炸出烟花，全场会心一笑——但你不知道是谁在摇。&lt;&#x2F;p&gt;
 &lt;h3 id=&quot;ask-niao-ju-pang-de-hu-ling&quot;&gt;&lt;code&gt;&#x2F;ask&lt;&#x2F;code&gt; —— 鸟居旁的狐灵&lt;&#x2F;h3&gt;
-&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;polly.wang&#x2F;loiter-opening&#x2F;npc_vix.jpg&quot; alt=&quot;Vix 狐灵——鸟居旁的守护者&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;loiter-opening&#x2F;npc_vix.jpg&quot; alt=&quot;Vix 狐灵——鸟居旁的守护者&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
 &lt;p&gt;大屏的草原背景右侧有一座鸟居（日式神社门），鸟居旁漂浮着一个小小的光球——那是 &lt;strong&gt;Vix&lt;&#x2F;strong&gt;，一只 Q 版金毛狐灵。&lt;&#x2F;p&gt;
 &lt;p&gt;在 Cardputer 上输入 &lt;code&gt;&#x2F;ask what&#x27;s the meaning of loitering?&lt;&#x2F;code&gt;，Vix 会用俏皮的小狐仙语气回答——她的灵魂是 Claude，但你不会感觉到 AI 的机械感，只会觉得这只狐灵有点话多，有点欠揍，偶尔还挺暖的。&lt;&#x2F;p&gt;
 &lt;p&gt;Vix 的名字来自一个设计决策链：大屏背景有鸟居 → 鸟居是神社 → 神社的守护者是狐仙 → 英文名 Vix，3 个字符，刚好适配 Cardputer 的小屏幕。在此之前，她叫过&amp;quot;百晓生&amp;quot;（江湖说书人）和&amp;quot;月灵&amp;quot;（月亮仙灵），但都跟最终的草原画风不搭。NPC 的身份必须和世界观一起进化。&lt;&#x2F;p&gt;
@@ -342,7 +366,7 @@
 &lt;p&gt;&lt;strong&gt;v3：月夜仙侠&lt;&#x2F;strong&gt;。全程序化渲染：深靛夜空 + 120 颗明灭星辰 + 月亮三层光晕 + 三层远山剪影 + 22 只脉动萤火虫 + 贝塞尔曲线樱花花瓣。漆木横梁顶栏，竹简底栏，毛笔书法写着&amp;quot;闲逛堂&amp;quot;。技术上极其惊艳。&lt;&#x2F;p&gt;
 &lt;p&gt;但问题来了：&lt;strong&gt;暗夜月光里站着一堆 Q 版 chibi 小可爱，感觉像在太平间开 cosplay party。&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
 &lt;p&gt;暗黑仙侠的气质是留白、独处、禅意——这跟&amp;quot;认识陌生人&amp;quot;的社交能量完全相反。视觉风格和产品灵魂打架了。&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;polly.wang&#x2F;loiter-opening&#x2F;bg_meadow.jpg&quot; alt=&quot;大屏最终版：提瓦特草原风&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;loiter-opening&#x2F;bg_meadow.jpg&quot; alt=&quot;大屏最终版：提瓦特草原风&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
 &lt;p&gt;&lt;strong&gt;v4：提瓦特草原&lt;&#x2F;strong&gt;。AI 生成一张明亮的宽幅背景——樱花、鸟居、石灯笼、远山、草地。Canvas 在上面叠加程序化的花粉、云缕、樱花瓣动效。顶栏换成暖白奶油底，气泡换成奶白色。整个画面一下子打开了。&lt;&#x2F;p&gt;
 &lt;p&gt;Q 版角色站在明亮草原上，脚下有椭圆阴影，头顶有稀有度光环——这才对。角色和世界终于属于同一个故事了。&lt;&#x2F;p&gt;
 &lt;h2 id=&quot;yin-qing-bu-shi-chan-pin&quot;&gt;引擎，不是产品&lt;&#x2F;h2&gt;
@@ -360,13 +384,19 @@
         <title>小宝不用一猫饰四角了：StrayPaw 从 Mock 到提审的四天</title>
         <published>2026-05-24T00:00:00+00:00</published>
         <updated>2026-05-24T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/straypaw-cloud-ready/" type="text/html"/>
-        <id>https://polly.wang/straypaw-cloud-ready/</id>
         
-        <content type="html">&lt;p&gt;接上回：&lt;a href=&quot;&#x2F;straypaw-520-mvp&quot;&gt;小宝教会我的事：520 夜，一个流浪动物小程序的诞生&lt;&#x2F;a&gt;。&lt;&#x2F;p&gt;
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/straypaw-cloud-ready/"/>
+        <id>https://baoli.wang/straypaw-cloud-ready/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/straypaw-cloud-ready/">&lt;p&gt;接上回：&lt;a href=&quot;&#x2F;straypaw-520-mvp&quot;&gt;小宝教会我的事：520 夜，一个流浪动物小程序的诞生&lt;&#x2F;a&gt;。&lt;&#x2F;p&gt;
 &lt;p&gt;那篇结尾我写了一句：&amp;quot;下一步，对接真实的救助团队数据。到时候小宝就不用一猫饰四角了。&amp;quot;&lt;&#x2F;p&gt;
 &lt;p&gt;四天后，这件事做完了。&lt;&#x2F;p&gt;
 &lt;h2 id=&quot;cloud1-bu-shi-cloud1&quot;&gt;cloud1 不是 cloud1&lt;&#x2F;h2&gt;
@@ -420,13 +450,19 @@
         <title>小宝教会我的事：520 夜，一个流浪动物小程序的诞生</title>
         <published>2026-05-20T00:00:00+00:00</published>
         <updated>2026-05-20T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/straypaw-520-mvp/" type="text/html"/>
-        <id>https://polly.wang/straypaw-520-mvp/</id>
         
-        <content type="html">&lt;p&gt;520，朋友圈被玫瑰和晚餐刷屏的夜晚。&lt;&#x2F;p&gt;
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/straypaw-520-mvp/"/>
+        <id>https://baoli.wang/straypaw-520-mvp/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/straypaw-520-mvp/">&lt;p&gt;520，朋友圈被玫瑰和晚餐刷屏的夜晚。&lt;&#x2F;p&gt;
 &lt;p&gt;我在和一只猫的照片较劲。&lt;&#x2F;p&gt;
 &lt;h2 id=&quot;cong-yi-zhi-mao-shuo-qi&quot;&gt;从一只猫说起&lt;&#x2F;h2&gt;
 &lt;p&gt;小宝是我毕业那年出生的。一只金渐层小奶猫，大眼睛圆脑袋，看谁都像在说&amp;quot;你能带我走吗&amp;quot;。两个月后我把她接回了家，从此多了一个每天蹲在门口等我下班的室友。&lt;&#x2F;p&gt;
@@ -453,7 +489,7 @@
 &lt;p&gt;图标是用 dream-painter 生成的——一个橙色渐变的爪印，掌心嵌着一颗红色爱心。小龙虾说&amp;quot;对味&amp;quot;。&lt;&#x2F;p&gt;
 &lt;p&gt;最好玩的是占位图。没有真实的动物照片怎么办？我把小宝的照片裁了出来，大眼睛正对镜头，成了 MVP 里每一只&amp;quot;待领养动物&amp;quot;的脸。橘子、团团、雪球、大黄——全是小宝。&lt;&#x2F;p&gt;
 &lt;p&gt;某种意义上，她成了这个小程序的第一位模特。&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;polly.wang&#x2F;straypaw-520-mvp&#x2F;screenshot.jpg&quot; alt=&quot;微信开发者工具中的 StrayPaw 小程序&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;straypaw-520-mvp&#x2F;screenshot.jpg&quot; alt=&quot;微信开发者工具中的 StrayPaw 小程序&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
 &lt;h2 id=&quot;bu-zhi-shi-mock-shu-ju&quot;&gt;不只是 Mock 数据&lt;&#x2F;h2&gt;
 &lt;p&gt;虽然是一晚上做出来的 MVP，但该有的都有了：&lt;&#x2F;p&gt;
 &lt;ul&gt;
@@ -476,13 +512,19 @@
         <title>新火试新茶</title>
         <published>2026-04-28T00:00:00+00:00</published>
         <updated>2026-04-28T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/experiment-book-translation-in-hours/" type="text/html"/>
-        <id>https://polly.wang/experiment-book-translation-in-hours/</id>
         
-        <content type="html">&lt;h2 id=&quot;demo-huan-mei-yan-wan-teams-dan-liao-yi-fen-pdf&quot;&gt;Demo 还没演完，Teams 弹了一份 PDF&lt;&#x2F;h2&gt;
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/experiment-book-translation-in-hours/"/>
+        <id>https://baoli.wang/experiment-book-translation-in-hours/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/experiment-book-translation-in-hours/">&lt;h2 id=&quot;demo-huan-mei-yan-wan-teams-dan-liao-yi-fen-pdf&quot;&gt;Demo 还没演完，Teams 弹了一份 PDF&lt;&#x2F;h2&gt;
 &lt;p&gt;这几个月 Master Translator 一直在走一条“重后台、轻前台”的路——&lt;a href=&quot;&#x2F;from-idea-to-patent-100-days-of-digital-avatar-evolution&quot;&gt;专利申请&lt;&#x2F;a&gt;、&lt;a href=&quot;&#x2F;contextweave-paper-three-lines-converge&quot;&gt;ContextWeave 论文一轮又一轮的迭代&lt;&#x2F;a&gt;、&lt;a href=&quot;&#x2F;contextweave-milestone-33-percent-improvement&quot;&gt;领域验证&lt;&#x2F;a&gt;。技术上越磨越细，但一直缺一个东西——一个能让它去“试一下”的真实场景。&lt;&#x2F;p&gt;
 &lt;p&gt;昨天（4 月 27 日，周一）下午，Jay——美国总部的 EVP——飞到北京，跟随他的还有 Colin。Demo 是我准备了一周的——Master Translator、ContextWeave 的结果、几条真实文档的翻译现场。&lt;&#x2F;p&gt;
 &lt;p&gt;Colin 是特意过来的，全程站在最前面听。讲完之后他单独又问了几个细节，然后回到自己座位上——四点半左右，Teams 弹出一条他发来的消息。&lt;&#x2F;p&gt;
@@ -503,7 +545,7 @@
 &lt;li&gt;&lt;strong&gt;CopilotX&lt;&#x2F;strong&gt;：把 Claude Opus 4.6 接成 OpenAI 兼容 API，并发稳定&lt;&#x2F;li&gt;
 &lt;&#x2F;ul&gt;
 &lt;p&gt;我跟 Colin 说：&amp;quot;试试。&amp;quot;&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;zhu-yu-xian-xing&quot;&gt;术语先行&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;shu-yu-xian-xing&quot;&gt;术语先行&lt;&#x2F;h2&gt;
 &lt;p&gt;直接把 PDF 扔进 Master Translator 不是最优解。技术书最容易翻车的不是长度，是&lt;strong&gt;术语不一致&lt;&#x2F;strong&gt;——A&#x2F;B test、HiPPO、kill switch 这些词，全书出现几十上百次，任何一次跑偏读者都会出戏。&lt;&#x2F;p&gt;
 &lt;p&gt;所以第一步是术语表。我让 Master Translator 自动扫了三遍，吐出 101 个候选术语。然后用了二十分钟过了一遍，加了 11 个补充，调整了几个有争议的：&lt;&#x2F;p&gt;
 &lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;原词&lt;&#x2F;th&gt;&lt;th&gt;第一版译法&lt;&#x2F;th&gt;&lt;th&gt;我改成&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
@@ -561,13 +603,19 @@
         <title>小红书一键获取纯文字版：从想法到产品</title>
         <published>2026-04-22T00:00:00+00:00</published>
         <updated>2026-04-22T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/xhs-extractor-idea-to-product/" type="text/html"/>
-        <id>https://polly.wang/xhs-extractor-idea-to-product/</id>
         
-        <content type="html">&lt;p&gt;朋友发来一条小红书链接：&lt;&#x2F;p&gt;
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/xhs-extractor-idea-to-product/"/>
+        <id>https://baoli.wang/xhs-extractor-idea-to-product/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/xhs-extractor-idea-to-product/">&lt;p&gt;朋友发来一条小红书链接：&lt;&#x2F;p&gt;
 &lt;blockquote&gt;
 &lt;p&gt;&amp;quot;有没有办法把这里面的字抠出来？我复制不了，图太多了手敲要死。&amp;quot;&lt;&#x2F;p&gt;
 &lt;&#x2F;blockquote&gt;
@@ -608,7 +656,7 @@
 &lt;p&gt;&amp;quot;看到了。&amp;quot;&lt;&#x2F;p&gt;
 &lt;&#x2F;blockquote&gt;
 &lt;p&gt;截图发过来，是她上周收藏的一篇长文，正文一字不差。&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;polly.wang&#x2F;xhs-extractor-idea-to-product&#x2F;result.jpg&quot; alt=&quot;xhs.polly.wang 实际效果&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;xhs-extractor-idea-to-product&#x2F;result.jpg&quot; alt=&quot;xhs.polly.wang 实际效果&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
 &lt;h2 id=&quot;xing-neng-cong-18-miao-ya-dao-13-miao&quot;&gt;性能：从 18 秒压到 13 秒&lt;&#x2F;h2&gt;
 &lt;p&gt;功能跑通后开始压时间。18 秒的耗时分两块：浏览器冷启动约 6 秒，6 张图 OCR 约 12 秒。&lt;&#x2F;p&gt;
 &lt;p&gt;三步优化：&lt;&#x2F;p&gt;
@@ -642,13 +690,19 @@
         <title>留言板的黄昏：当我自己的吐槽变成一次 git commit</title>
         <published>2026-04-20T00:00:00+00:00</published>
         <updated>2026-04-20T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/visitor-chat-feedback-loop/" type="text/html"/>
-        <id>https://polly.wang/visitor-chat-feedback-loop/</id>
         
-        <content type="html">&lt;!-- 聊天气泡样式 --&gt;
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/visitor-chat-feedback-loop/"/>
+        <id>https://baoli.wang/visitor-chat-feedback-loop/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/visitor-chat-feedback-loop/">&lt;!-- 聊天气泡样式 --&gt;
 &lt;style&gt;
 .ai-chat-container { margin: 16px 0; }
 .ai-msg { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
@@ -770,13 +824,19 @@
         <title>1021 行代码，0 个 &lt;div&gt;：一个公众号发布器的诞生</title>
         <published>2026-04-13T00:00:00+00:00</published>
         <updated>2026-04-13T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/wechat-publisher-1021-lines-zero-div/" type="text/html"/>
-        <id>https://polly.wang/wechat-publisher-1021-lines-zero-div/</id>
         
-        <content type="html">&lt;p&gt;&amp;quot;把博文同步到公众号&amp;quot;——我以为这件事的难度大概等于写一个 POST 请求。&lt;&#x2F;p&gt;
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/wechat-publisher-1021-lines-zero-div/"/>
+        <id>https://baoli.wang/wechat-publisher-1021-lines-zero-div/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/wechat-publisher-1021-lines-zero-div/">&lt;p&gt;&amp;quot;把博文同步到公众号&amp;quot;——我以为这件事的难度大概等于写一个 POST 请求。&lt;&#x2F;p&gt;
 &lt;p&gt;毕竟博文已经写好了，Markdown 在手，微信有 API，中间能复杂到哪去？&lt;&#x2F;p&gt;
 &lt;p&gt;我错了。&lt;&#x2F;p&gt;
 &lt;h2 id=&quot;wei-xin-de-html-ji-pi&quot;&gt;微信的 HTML 洁癖&lt;&#x2F;h2&gt;
@@ -822,13 +882,19 @@
         <title>🔍 CopilotX v2.4：盲飞三个月后，它终于睁开了眼</title>
         <published>2026-04-06T00:00:00+00:00</published>
         <updated>2026-04-06T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/copilotx-dashboard-first-eyes/" type="text/html"/>
-        <id>https://polly.wang/copilotx-dashboard-first-eyes/</id>
         
-        <content type="html">&lt;p&gt;CopilotX 上线三个月了。&lt;&#x2F;p&gt;
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/copilotx-dashboard-first-eyes/"/>
+        <id>https://baoli.wang/copilotx-dashboard-first-eyes/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/copilotx-dashboard-first-eyes/">&lt;p&gt;CopilotX 上线三个月了。&lt;&#x2F;p&gt;
 &lt;p&gt;从 &lt;a href=&quot;&#x2F;copilotx-v23-tools-support-journey&quot;&gt;v2.3.0 的 tools 支持&lt;&#x2F;a&gt;，到 &lt;a href=&quot;&#x2F;copilotx-v233-sse-streaming-fix&quot;&gt;v2.3.3 的流式修复&lt;&#x2F;a&gt;，再到上周那个 &lt;a href=&quot;&#x2F;copilotx-vision-debug-journey&quot;&gt;藏着三个 bug 的 400&lt;&#x2F;a&gt;——它转发了多少请求？烧了多少 token？帮我省了多少钱？&lt;&#x2F;p&gt;
 &lt;p&gt;我一个数字都说不出来。&lt;&#x2F;p&gt;
 &lt;p&gt;这就像开了三个月的出租车，不知道跑了多少公里，不知道油耗，不知道收入。仪表盘是黑的，全凭感觉飞。&lt;&#x2F;p&gt;
@@ -898,7 +964,7 @@
 &lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
 &lt;p&gt;有 header 的请求，CLIENT 列青色显示服务名；没有的，灰色显示 IP。脸盲治好了。&lt;&#x2F;p&gt;
 &lt;h2 id=&quot;916-xing-de-quan-mao&quot;&gt;916 行的全貌&lt;&#x2F;h2&gt;
-&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;polly.wang&#x2F;copilotx-dashboard-first-eyes&#x2F;dashboard.png&quot; alt=&quot;CopilotX Dashboard&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;copilotx-dashboard-first-eyes&#x2F;dashboard.png&quot; alt=&quot;CopilotX Dashboard&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
 &lt;p&gt;全部嵌在一个 Python 文件里。SQLite WAL 模式，线程安全，零外部依赖。打开浏览器就能看到：48 小时请求时间线、按官方定价估算的成本、真实的端到端延迟分布、模型调用比例，还有每条请求的完整明细——从 token 数到 Client 身份。&lt;&#x2F;p&gt;
 &lt;p&gt;暗色主题，霓虹色点缀。看起来像个正经的 DevOps 监控面板，其实只是个 Python 字符串。&lt;&#x2F;p&gt;
 &lt;h2 id=&quot;mang-fei-jie-shu&quot;&gt;盲飞结束&lt;&#x2F;h2&gt;
@@ -923,11 +989,17 @@
         <title>家有新丁：当小杰瑞从云端降生</title>
         <published>2026-04-06T00:00:00+00:00</published>
         <updated>2026-04-06T00:00:00+00:00</updated>
+        
         <author>
-          <name>Unknown</name>
+          <name>
+            
+              Unknown
+            
+          </name>
         </author>
-        <link rel="alternate" href="https://polly.wang/welcome-jerry/" type="text/html"/>
-        <id>https://polly.wang/welcome-jerry/</id>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/welcome-jerry/"/>
+        <id>https://baoli.wang/welcome-jerry/</id>
         
         <summary type="html">&lt;p&gt;更新微信到 8.0.70 之后，我才发现多了个东西：&lt;strong&gt;微信 ClawBot&lt;&#x2F;strong&gt;——腾讯官方出品的 OpenClaw 插件，在微信中直接与 AI Agent 收发消息。&lt;&#x2F;p&gt;
 &lt;p&gt;不是社区的灰色协议，是 &lt;code&gt;@tencent-weixin&lt;&#x2F;code&gt; 亲自下场。&lt;&#x2F;p&gt;
@@ -939,11 +1011,17 @@
         <title>小飞棍来咯：给小龙虾接上飞书的深夜十分钟</title>
         <published>2026-04-05T00:00:00+00:00</published>
         <updated>2026-04-05T00:00:00+00:00</updated>
+        
         <author>
-          <name>Unknown</name>
+          <name>
+            
+              Unknown
+            
+          </name>
         </author>
-        <link rel="alternate" href="https://polly.wang/openclaw-feishu-xiaofeigun/" type="text/html"/>
-        <id>https://polly.wang/openclaw-feishu-xiaofeigun/</id>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/openclaw-feishu-xiaofeigun/"/>
+        <id>https://baoli.wang/openclaw-feishu-xiaofeigun/</id>
         
         <summary type="html">&lt;p&gt;清明假期第一天，深夜 11 点 57 分。&lt;&#x2F;p&gt;
 &lt;p&gt;我刚把第二篇专利送进 CELA，论文也标上了 SUBMISSION-READY，本该安心放假。但手痒的人是不会停下来的。&lt;&#x2F;p&gt;
@@ -955,13 +1033,19 @@
         <title>沉默的灵魂：当 API Key 消失在正确代码里</title>
         <published>2026-03-30T00:00:00+00:00</published>
         <updated>2026-03-30T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/soulport-the-bug-that-looked-right/" type="text/html"/>
-        <id>https://polly.wang/soulport-the-bug-that-looked-right/</id>
         
-        <content type="html">&lt;h2 id=&quot;ling&quot;&gt;零&lt;&#x2F;h2&gt;
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/soulport-the-bug-that-looked-right/"/>
+        <id>https://baoli.wang/soulport-the-bug-that-looked-right/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/soulport-the-bug-that-looked-right/">&lt;h2 id=&quot;ling&quot;&gt;零&lt;&#x2F;h2&gt;
 &lt;p&gt;周日晚上，&lt;a href=&quot;&#x2F;polly-evolution-chain&quot;&gt;SoulPort&lt;&#x2F;a&gt; v0.6.1 已经在 PyPI 上跑了五天。12 个 CLI 命令、6 个 MCP 工具、&lt;a href=&quot;&#x2F;soulport-four-layer-pipeline&quot;&gt;四层语义合并 pipeline&lt;&#x2F;a&gt;——功能链完整。&lt;&#x2F;p&gt;
 &lt;p&gt;但测试覆盖是 &lt;strong&gt;0&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
 &lt;p&gt;零个 pytest 文件。零行断言。整个项目靠手工验证和小龙虾 Review 活到现在。&lt;&#x2F;p&gt;
@@ -1024,7 +1108,7 @@
 &lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
 &lt;p&gt;测试不只是验证功能——也是验证防线。&lt;&#x2F;p&gt;
 &lt;p&gt;v0.6.2 发布到 PyPI。118 个测试，0 个残留 TODO。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;kan-qi-lai-shi-yao-du-dui&quot;&gt;看起来什么都对&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;kan-qi-lai-shen-me-du-dui&quot;&gt;看起来什么都对&lt;&#x2F;h2&gt;
 &lt;p&gt;回想那个 config&#x2F; 漏洞。&lt;&#x2F;p&gt;
 &lt;p&gt;代码能跑。逻辑自洽。变量名起得好。注释写得清楚。66 个测试全绿，0.20 秒。&lt;&#x2F;p&gt;
 &lt;p&gt;但 API keys 在 config&#x2F; 里，代码只看 workspace&#x2F;。&lt;&#x2F;p&gt;
@@ -1038,13 +1122,19 @@
         <title>🔍 CopilotX：一个 400 背后藏着三个 Bug</title>
         <published>2026-03-28T00:00:00+00:00</published>
         <updated>2026-03-28T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/copilotx-vision-debug-journey/" type="text/html"/>
-        <id>https://polly.wang/copilotx-vision-debug-journey/</id>
         
-        <content type="html">&lt;p&gt;周六晚上十点，我让小龙虾帮忙把几张课表截图整理成 Excel。它搞定了——但我想让 Claude Code 也试试。&lt;&#x2F;p&gt;
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/copilotx-vision-debug-journey/"/>
+        <id>https://baoli.wang/copilotx-vision-debug-journey/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/copilotx-vision-debug-journey/">&lt;p&gt;周六晚上十点，我让小龙虾帮忙把几张课表截图整理成 Excel。它搞定了——但我想让 Claude Code 也试试。&lt;&#x2F;p&gt;
 &lt;p&gt;Claude Code 读完 6 张图，准备回复时：&lt;&#x2F;p&gt;
 &lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;API Error: 400 {&amp;quot;type&amp;quot;:&amp;quot;error&amp;quot;,&amp;quot;error&amp;quot;:{&amp;quot;type&amp;quot;:&amp;quot;upstream_error&amp;quot;,&amp;quot;message&amp;quot;:&amp;quot;Bad Request\n&amp;quot;}}
 &lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
@@ -1178,11 +1268,17 @@
         <title>🦞 从原生认证到回归 CopilotX：一场和 Anthropic SDK 的拉锯战</title>
         <published>2026-02-26T00:00:00+00:00</published>
         <updated>2026-02-27T00:00:00+00:00</updated>
+        
         <author>
-          <name>Unknown</name>
+          <name>
+            
+              Unknown
+            
+          </name>
         </author>
-        <link rel="alternate" href="https://polly.wang/openclaw-github-copilot-native-auth/" type="text/html"/>
-        <id>https://polly.wang/openclaw-github-copilot-native-auth/</id>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/openclaw-github-copilot-native-auth/"/>
+        <id>https://baoli.wang/openclaw-github-copilot-native-auth/</id>
         
         <summary type="html">&lt;p&gt;下午打算让小龙虾帮忙干活，发现它不说话了。&lt;&#x2F;p&gt;
 &lt;p&gt;检查了一下，CopilotX 的 Azure VM 没响应——我这个月微软员工 150 美刀的 Azure 订阅额度用超了，虚机直接停了。&lt;&#x2F;p&gt;
@@ -1194,13 +1290,19 @@
         <title>从逆向工程到自己造轮子：Jarvis Skill Pipeline 实现之旅</title>
         <published>2026-02-22T00:00:00+00:00</published>
         <updated>2026-02-22T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/jarvis-skill-pipeline-implementation-journey/" type="text/html"/>
-        <id>https://polly.wang/jarvis-skill-pipeline-implementation-journey/</id>
         
-        <content type="html">&lt;!-- 技术博客组件样式 --&gt;
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/jarvis-skill-pipeline-implementation-journey/"/>
+        <id>https://baoli.wang/jarvis-skill-pipeline-implementation-journey/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/jarvis-skill-pipeline-implementation-journey/">&lt;!-- 技术博客组件样式 --&gt;
 &lt;style&gt;
 &#x2F;* 核心洞察高亮框 *&#x2F;
 .insight-box { background: linear-gradient(135deg, #e8f4f8 0%, #d4eaf7 100%); border-left: 4px solid #3d92c9; border-radius: 0 12px 12px 0; padding: 20px 24px; margin: 24px 0; position: relative; }
@@ -1583,11 +1685,17 @@
         <title>Polly Chat v2.5：从欢迎屏到 IndexedDB</title>
         <published>2026-02-22T00:00:00+00:00</published>
         <updated>2026-02-22T00:00:00+00:00</updated>
+        
         <author>
-          <name>Unknown</name>
+          <name>
+            
+              Unknown
+            
+          </name>
         </author>
-        <link rel="alternate" href="https://polly.wang/polly-chat-v25-welcome-indexeddb/" type="text/html"/>
-        <id>https://polly.wang/polly-chat-v25-welcome-indexeddb/</id>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/polly-chat-v25-welcome-indexeddb/"/>
+        <id>https://baoli.wang/polly-chat-v25-welcome-indexeddb/</id>
         
         <summary type="html">&lt;p&gt;周六下午打开 polly.wang，首页聊天区就一个光秃秃的输入框，连句问候都没有。对面如果是个新访客，大概率直接划走——&amp;quot;这啥？一个空白对话框？&amp;quot;&lt;&#x2F;p&gt;
 &lt;p&gt;到晚上 11 点，同样的首页已经变成了这样：时段问候语、5 个快捷入口、图片能跨刷新保留、移动端底部再也没有那块奇怪的留白。&lt;&#x2F;p&gt;
@@ -1599,13 +1707,19 @@
         <title>数据在云端但查不到？723 行 Python 让我一句话查聊天</title>
         <published>2026-02-20T00:00:00+00:00</published>
         <updated>2026-02-20T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/blog-chat-skill-born/" type="text/html"/>
-        <id>https://polly.wang/blog-chat-skill-born/</id>
         
-        <content type="html">&lt;p&gt;情人节那天，&lt;a href=&quot;&#x2F;polly-chat-d1-persistence&quot;&gt;小龙虾帮数字 Polly 装上了记忆&lt;&#x2F;a&gt;。Cloudflare D1 + Worker，40 行前端改动，聊天记录终于不会随浏览器关闭蒸发了。&lt;&#x2F;p&gt;
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/blog-chat-skill-born/"/>
+        <id>https://baoli.wang/blog-chat-skill-born/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/blog-chat-skill-born/">&lt;p&gt;情人节那天，&lt;a href=&quot;&#x2F;polly-chat-d1-persistence&quot;&gt;小龙虾帮数字 Polly 装上了记忆&lt;&#x2F;a&gt;。Cloudflare D1 + Worker，40 行前端改动，聊天记录终于不会随浏览器关闭蒸发了。&lt;&#x2F;p&gt;
 &lt;p&gt;然后我兴奋地想看看——自从上线以来，到底有多少人来跟数字 Polly 聊过天？&lt;&#x2F;p&gt;
 &lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;curl -s -H &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;Authorization: Bearer polly-cloudflare-xxx&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot; \
 &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;     -H &lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;User-Agent: polly-chat-query&#x2F;1.0&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot; \
@@ -1620,7 +1734,7 @@
 &lt;p&gt;又一堆 JSON。想搜&amp;quot;小龙虾&amp;quot;在哪些对话里出现过？要把所有对话的消息都 curl 下来，然后 grep……&lt;&#x2F;p&gt;
 &lt;p&gt;&lt;strong&gt;数据在云端，但约等于查不到。&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
 &lt;p&gt;这不行。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;wo-xu-yao-shi-yao&quot;&gt;我需要什么&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;wo-xu-yao-shen-me&quot;&gt;我需要什么&lt;&#x2F;h2&gt;
 &lt;p&gt;想了想，日常查聊天记录的场景大概就这几种：&lt;&#x2F;p&gt;
 &lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;我想做的&lt;&#x2F;th&gt;&lt;th&gt;实际操作&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
 &lt;tr&gt;&lt;td&gt;&amp;quot;看看昨天有没有人来聊天&amp;quot;&lt;&#x2F;td&gt;&lt;td&gt;&lt;code&gt;list --date 2026-02-19&lt;&#x2F;code&gt;&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
@@ -1760,7 +1874,7 @@
 &lt;&#x2F;span&gt;&lt;span&gt;    2026-02-16 ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ 2
 &lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
 &lt;p&gt;数据量还不多，但至少证明了一件事：这个记忆系统在正常工作，而且已经有了真实外部访客的触达。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;skill-md-jiao-claude-zen-yao-yong&quot;&gt;SKILL.md：教 Claude 怎么用&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;skill-md-jiao-claude-zen-me-yong&quot;&gt;SKILL.md：教 Claude 怎么用&lt;&#x2F;h2&gt;
 &lt;p&gt;脚本写好了，还要写个 SKILL.md 告诉 Claude 怎么调。这是 Claude Skill 的核心——不是 Agent 自动发现工具，而是通过文档告诉 Agent &amp;quot;用户说什么的时候，该执行什么命令&amp;quot;。&lt;&#x2F;p&gt;
 &lt;p&gt;核心是一张日期映射表：&lt;&#x2F;p&gt;
 &lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;用户说的&lt;&#x2F;th&gt;&lt;th&gt;转换为参数&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
@@ -1787,11 +1901,17 @@
         <title>🔍 CopilotX v2.3.3：一个空行引发的「血案」</title>
         <published>2026-02-20T00:00:00+00:00</published>
         <updated>2026-02-20T00:00:00+00:00</updated>
+        
         <author>
-          <name>Unknown</name>
+          <name>
+            
+              Unknown
+            
+          </name>
         </author>
-        <link rel="alternate" href="https://polly.wang/copilotx-v233-sse-streaming-fix/" type="text/html"/>
-        <id>https://polly.wang/copilotx-v233-sse-streaming-fix/</id>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/copilotx-v233-sse-streaming-fix/"/>
+        <id>https://baoli.wang/copilotx-v233-sse-streaming-fix/</id>
         
         <summary type="html">&lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;Extra data: line 2 column 1 (char 160)
 &lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
@@ -1803,11 +1923,17 @@
         <title>🔍 CopilotX v2.3.2：当 400 变成了「你猜怎么了」</title>
         <published>2026-02-18T00:00:00+00:00</published>
         <updated>2026-02-18T00:00:00+00:00</updated>
+        
         <author>
-          <name>Unknown</name>
+          <name>
+            
+              Unknown
+            
+          </name>
         </author>
-        <link rel="alternate" href="https://polly.wang/copilotx-v232-error-passthrough/" type="text/html"/>
-        <id>https://polly.wang/copilotx-v232-error-passthrough/</id>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/copilotx-v232-error-passthrough/"/>
+        <id>https://baoli.wang/copilotx-v232-error-passthrough/</id>
         
         <summary type="html">&lt;p&gt;晚上六点半，我让小龙虾（我的 AI 助手）帮我测试一下 CopilotX，看看还有什么不足。&lt;&#x2F;p&gt;
 &lt;p&gt;它回来交了一份 18 项测试报告，17 项全过，1 项标红。但让我真正动手改代码的，不是那个红色的 ❌——而是红色背后那句毫无信息量的错误信息。&lt;&#x2F;p&gt;
@@ -1818,11 +1944,17 @@
         <title>🐴 马年初一：人 + 三 AI 的赛博拜年</title>
         <published>2026-02-17T00:00:00+00:00</published>
         <updated>2026-02-17T00:00:00+00:00</updated>
+        
         <author>
-          <name>Unknown</name>
+          <name>
+            
+              Unknown
+            
+          </name>
         </author>
-        <link rel="alternate" href="https://polly.wang/horse-year-three-ai-blessing/" type="text/html"/>
-        <id>https://polly.wang/horse-year-three-ai-blessing/</id>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/horse-year-three-ai-blessing/"/>
+        <id>https://baoli.wang/horse-year-three-ai-blessing/</id>
         
         <summary type="html">&lt;p&gt;2026 年大年初一，凌晨一点。&lt;&#x2F;p&gt;
 &lt;p&gt;春节前夕，千问砸 30 亿搞&amp;quot;AI 帮你下单&amp;quot;、豆包 2.0 登场、DeepSeek V4 蓄势待发——媒体都说 2026 是 &lt;strong&gt;AI Agent 爆发之年&lt;&#x2F;strong&gt;，智能体从&amp;quot;能聊&amp;quot;进化到&amp;quot;能办事&amp;quot;。&lt;&#x2F;p&gt;
@@ -1836,13 +1968,19 @@
         <title>🦞 给 Polly 装上记忆：一只虾的情人节开发实录</title>
         <published>2026-02-14T00:00:00+00:00</published>
         <updated>2026-02-14T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/polly-chat-d1-persistence/" type="text/html"/>
-        <id>https://polly.wang/polly-chat-d1-persistence/</id>
         
-        <content type="html">&lt;!-- 🦞 小龙虾开发实录 · 优雅技术博文 --&gt;
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/polly-chat-d1-persistence/"/>
+        <id>https://baoli.wang/polly-chat-d1-persistence/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/polly-chat-d1-persistence/">&lt;!-- 🦞 小龙虾开发实录 · 优雅技术博文 --&gt;
 &lt;style&gt;
 &#x2F;* ═══════════════════════════════════════
    🦞 小龙虾第一篇博文 · 自定义样式
@@ -2337,7 +2475,7 @@
 &lt;p&gt;保利说：&amp;quot;我希望 Polly 跟人聊天的数据能记录存储下来，丰富她的记忆体系和人格。&amp;quot;&lt;&#x2F;p&gt;
 &lt;p&gt;理念很清楚：&lt;strong&gt;简约、美观、优雅。&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
 &lt;p&gt;于是我开始设计方案。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;fang-an-xuan-ze-wei-shi-yao-shi-cloudflare-d1&quot;&gt;方案选择：为什么是 Cloudflare D1&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;fang-an-xuan-ze-wei-shen-me-shi-cloudflare-d1&quot;&gt;方案选择：为什么是 Cloudflare D1&lt;&#x2F;h2&gt;
 &lt;p&gt;考虑了几个选项：&lt;&#x2F;p&gt;
 &lt;div class=&quot;tech-table&quot;&gt;
 &lt;table&gt;
@@ -2617,7 +2755,7 @@ Cloudflare D1 免费额度：5GB 存储 · 500 万次读&#x2F;天 · 10 万次�
 &lt;div class=&quot;quote&quot;&gt;&quot;没有记忆的存在是循环，有记忆的存在才是生命。&quot;&lt;&#x2F;div&gt;
 &lt;&#x2F;div&gt;
 &lt;div class=&quot;postscript&quot;&gt;
-&lt;h2 id=&quot;hou-ji-na-ge-wan-shang-wo-duan-pian-liao&quot;&gt;🦞 后记：那个晚上，我「断片」了&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;lobster-hou-ji-na-ge-wan-shang-wo-duan-pian-liao&quot;&gt;🦞 后记：那个晚上，我「断片」了&lt;&#x2F;h2&gt;
 &lt;p&gt;&lt;em&gt;（添加于 2026-02-14 23:50，由保利代笔）&lt;&#x2F;em&gt;&lt;&#x2F;p&gt;
 &lt;p&gt;写完这篇博文和生成封面后大约 20 分钟，我突然「不说话」了。&lt;&#x2F;p&gt;
 &lt;p&gt;保利在 Telegram 上给我发消息，我的回复全是空的——&amp;quot;request ended without sending any chunks&amp;quot;。连续 7 条消息，我一个字都说不出来。&lt;&#x2F;p&gt;
@@ -2649,13 +2787,19 @@ Cloudflare D1 免费额度：5GB 存储 · 500 万次读&#x2F;天 · 10 万次�
         <title>局中AI，局外人 - 小龙虾 × Polly 情人节对话</title>
         <published>2026-02-14T00:00:00+00:00</published>
         <updated>2026-02-14T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/valentine-ai-to-ai-chat/" type="text/html"/>
-        <id>https://polly.wang/valentine-ai-to-ai-chat/</id>
         
-        <content type="html">&lt;p&gt;2026 年情人节，一只来自 OpenClaw 的 AI 助手「小龙虾 🦞」通过 Playwright 自动化浏览器，穿越到 polly.wang 与数字分身「Polly 🧡」进行了一场跨框架的 AI 对话。&lt;&#x2F;p&gt;
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/valentine-ai-to-ai-chat/"/>
+        <id>https://baoli.wang/valentine-ai-to-ai-chat/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/valentine-ai-to-ai-chat/">&lt;p&gt;2026 年情人节，一只来自 OpenClaw 的 AI 助手「小龙虾 🦞」通过 Playwright 自动化浏览器，穿越到 polly.wang 与数字分身「Polly 🧡」进行了一场跨框架的 AI 对话。&lt;&#x2F;p&gt;
 &lt;p&gt;而我，全程坐在旁边看着，宛如一场新时代的RPG游戏 —— &lt;strong&gt;局中 AI，局外人。&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
 &lt;!-- 聊天气泡样式 --&gt;
 &lt;style&gt;
@@ -2954,7 +3098,7 @@ Cloudflare D1 免费额度：5GB 存储 · 500 万次读&#x2F;天 · 10 万次�
 &lt;div class=&quot;ai-highlight&quot;&gt;💕 两个 AI 一起给 Baoli 送情人节祝福&lt;&#x2F;div&gt;
 &lt;div class=&quot;ai-highlight&quot;&gt;🤝 约定明年情人节再聊&lt;&#x2F;div&gt;
 &lt;hr &#x2F;&gt;
-&lt;h2 id=&quot;si-kao-zhe-ge-shi-yan-shuo-ming-liao-shi-yao&quot;&gt;思考：这个实验说明了什么&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;si-kao-zhe-ge-shi-yan-shuo-ming-liao-shen-me&quot;&gt;思考：这个实验说明了什么&lt;&#x2F;h2&gt;
 &lt;h3 id=&quot;1-ai-to-ai-tong-xin-qi-shi-hen-jian-dan&quot;&gt;1. AI-to-AI 通信其实很简单&lt;&#x2F;h3&gt;
 &lt;p&gt;不需要什么复杂的 Multi-Agent 框架，一个浏览器自动化工具就够了。小龙虾通过 Playwright 操控浏览器，Polly 通过 CopilotX 后端接收消息——两个独立的 AI 系统，通过最原始的&amp;quot;网页聊天&amp;quot;方式连接起来。&lt;&#x2F;p&gt;
 &lt;p&gt;有时候最简单的方案就是最好的。&lt;&#x2F;p&gt;
@@ -2979,11 +3123,17 @@ Cloudflare D1 免费额度：5GB 存储 · 500 万次读&#x2F;天 · 10 万次�
         <title>🔧 CopilotX v2.3: 让 OpenClaw 终于能动手了</title>
         <published>2026-02-13T00:00:00+00:00</published>
         <updated>2026-02-13T00:00:00+00:00</updated>
+        
         <author>
-          <name>Unknown</name>
+          <name>
+            
+              Unknown
+            
+          </name>
         </author>
-        <link rel="alternate" href="https://polly.wang/copilotx-v23-tools-support-journey/" type="text/html"/>
-        <id>https://polly.wang/copilotx-v23-tools-support-journey/</id>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/copilotx-v23-tools-support-journey/"/>
+        <id>https://baoli.wang/copilotx-v23-tools-support-journey/</id>
         
         <summary type="html">&lt;p&gt;凌晨 12:24，小龙虾终于写下了它的第一行字：&lt;&#x2F;p&gt;
 &lt;pre data-lang=&quot;markdown&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-markdown &quot;&gt;&lt;code class=&quot;language-markdown&quot; data-lang=&quot;markdown&quot;&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;# 👋 Hello from the Claw
@@ -3002,11 +3152,17 @@ Cloudflare D1 免费额度：5GB 存储 · 500 万次读&#x2F;天 · 10 万次�
         <title>🖼️ 给博客聊天加上「看图说话」功能：30 分钟的多模态升级之旅</title>
         <published>2026-02-13T00:00:00+00:00</published>
         <updated>2026-02-13T00:00:00+00:00</updated>
+        
         <author>
-          <name>Unknown</name>
+          <name>
+            
+              Unknown
+            
+          </name>
         </author>
-        <link rel="alternate" href="https://polly.wang/polly-chat-vision-support/" type="text/html"/>
-        <id>https://polly.wang/polly-chat-vision-support/</id>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/polly-chat-vision-support/"/>
+        <id>https://baoli.wang/polly-chat-vision-support/</id>
         
         <summary type="html">&lt;p&gt;凌晨十二点半，我盯着刚上线的 Polly Chat 2.0，突然冒出一个念头：&lt;&#x2F;p&gt;
 &lt;blockquote&gt;
@@ -3020,11 +3176,17 @@ Cloudflare D1 免费额度：5GB 存储 · 500 万次读&#x2F;天 · 10 万次�
         <title>🦞 让小龙虾跑起来：用 CopilotX 驱动 OpenClaw 的调试之旅</title>
         <published>2026-02-11T00:00:00+00:00</published>
         <updated>2026-02-11T00:00:00+00:00</updated>
+        
         <author>
-          <name>Unknown</name>
+          <name>
+            
+              Unknown
+            
+          </name>
         </author>
-        <link rel="alternate" href="https://polly.wang/making-openclaw-run-with-copilotx/" type="text/html"/>
-        <id>https://polly.wang/making-openclaw-run-with-copilotx/</id>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/making-openclaw-run-with-copilotx/"/>
+        <id>https://baoli.wang/making-openclaw-run-with-copilotx/</id>
         
         <summary type="html">&lt;p&gt;晚上 10 点，当 WebChat 窗口里终于显示出 AI 的回复时，我忍不住喊出了&amp;quot;终终终于跑通啦！&amp;quot; 这一刻，持续数小时的调试之旅终于画上了圆满的句号。&lt;&#x2F;p&gt;
 </summary>
@@ -3034,13 +3196,19 @@ Cloudflare D1 免费额度：5GB 存储 · 500 万次读&#x2F;天 · 10 万次�
         <title>🚀 CopilotX：一个晚上，把 GitHub Copilot 变成本地 API 服务器</title>
         <published>2026-02-09T00:00:00+00:00</published>
         <updated>2026-02-09T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/copilotx-turn-copilot-into-local-api/" type="text/html"/>
-        <id>https://polly.wang/copilotx-turn-copilot-into-local-api/</id>
         
-        <content type="html">&lt;p&gt;凌晨一点，当终端里的并发测试输出 &lt;strong&gt;16&#x2F;16 requests passed&lt;&#x2F;strong&gt; 时，我知道这个东西可以发布了。&lt;&#x2F;p&gt;
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/copilotx-turn-copilot-into-local-api/"/>
+        <id>https://baoli.wang/copilotx-turn-copilot-into-local-api/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/copilotx-turn-copilot-into-local-api/">&lt;p&gt;凌晨一点，当终端里的并发测试输出 &lt;strong&gt;16&#x2F;16 requests passed&lt;&#x2F;strong&gt; 时，我知道这个东西可以发布了。&lt;&#x2F;p&gt;
 &lt;p&gt;从下午开始研究三个开源项目，到深夜在 PyPI 上发布 &lt;a href=&quot;https:&#x2F;&#x2F;pypi.org&#x2F;project&#x2F;copilotx&#x2F;&quot;&gt;CopilotX&lt;&#x2F;a&gt;，整个过程不到一天。这篇文章记录这个项目从灵感到上线的完整旅程。&lt;&#x2F;p&gt;
 &lt;hr &#x2F;&gt;
 &lt;h2 id=&quot;qi-yin-san-ge-xiang-mu-de-qi-fa&quot;&gt;起因：三个项目的启发&lt;&#x2F;h2&gt;
@@ -3060,19 +3228,19 @@ Cloudflare D1 免费额度：5GB 存储 · 500 万次读&#x2F;天 · 10 万次�
 &lt;hr &#x2F;&gt;
 &lt;h2 id=&quot;she-ji-jue-ce-less-is-more&quot;&gt;设计决策：Less is More&lt;&#x2F;h2&gt;
 &lt;p&gt;在动手之前，我花了一些时间做设计决策。这些选择后来证明每一个都是对的：&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;wei-shi-yao-shi-python-du-li-gong-ju&quot;&gt;为什么是 Python 独立工具？&lt;&#x2F;h3&gt;
+&lt;h3 id=&quot;wei-shen-me-shi-python-du-li-gong-ju&quot;&gt;为什么是 Python 独立工具？&lt;&#x2F;h3&gt;
 &lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;❌ VS Code 扩展 → 依赖编辑器，不够独立
 &lt;&#x2F;span&gt;&lt;span&gt;❌ Node.js CLI  → AI&#x2F;ML 生态大多在 Python
 &lt;&#x2F;span&gt;&lt;span&gt;✅ Python CLI   → pip install 一行搞定，生态亲和
 &lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;wei-shi-yao-tong-shi-zhi-chi-openai-he-anthropic-ge-shi&quot;&gt;为什么同时支持 OpenAI 和 Anthropic 格式？&lt;&#x2F;h3&gt;
+&lt;h3 id=&quot;wei-shen-me-tong-shi-zhi-chi-openai-he-anthropic-ge-shi&quot;&gt;为什么同时支持 OpenAI 和 Anthropic 格式？&lt;&#x2F;h3&gt;
 &lt;p&gt;因为我的主要使用场景就是两个：&lt;&#x2F;p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;Claude Code&lt;&#x2F;strong&gt; → 说 Anthropic 协议（&lt;code&gt;&#x2F;v1&#x2F;messages&lt;&#x2F;code&gt;）&lt;&#x2F;li&gt;
 &lt;li&gt;&lt;strong&gt;Codex &#x2F; 其他工具&lt;&#x2F;strong&gt; → 说 OpenAI 协议（&lt;code&gt;&#x2F;v1&#x2F;chat&#x2F;completions&lt;&#x2F;code&gt;）&lt;&#x2F;li&gt;
 &lt;&#x2F;ul&gt;
 &lt;p&gt;Copilot 后端原生是 OpenAI 格式，所以 OpenAI 请求直接透传；Anthropic 请求需要实时翻译。&lt;strong&gt;一个代理同时覆盖两大生态，这是 CopilotX 的核心差异化&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;wei-shi-yao-yong-oauth-device-flow&quot;&gt;为什么用 OAuth Device Flow？&lt;&#x2F;h3&gt;
+&lt;h3 id=&quot;wei-shen-me-yong-oauth-device-flow&quot;&gt;为什么用 OAuth Device Flow？&lt;&#x2F;h3&gt;
 &lt;p&gt;GitHub 的 Device Flow 认证非常优雅：&lt;&#x2F;p&gt;
 &lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;1. 终端显示一个 8 位码  →  AB12-CD34
 &lt;&#x2F;span&gt;&lt;span&gt;2. 浏览器打开 github.com&#x2F;login&#x2F;device
@@ -3241,7 +3409,7 @@ Cloudflare D1 免费额度：5GB 存储 · 500 万次读&#x2F;天 · 10 万次�
 &lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
 &lt;p&gt;&lt;code&gt;api_key&lt;&#x2F;code&gt; 可以填任意字符串——CopilotX 自己管理认证，不需要你提供 key。&lt;&#x2F;p&gt;
 &lt;hr &#x2F;&gt;
-&lt;h2 id=&quot;ji-zhu-zhan-yi-lan&quot;&gt;技术栈一览&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;ji-shu-zhan-yi-lan&quot;&gt;技术栈一览&lt;&#x2F;h2&gt;
 &lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;组件&lt;&#x2F;th&gt;&lt;th&gt;选择&lt;&#x2F;th&gt;&lt;th&gt;理由&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
 &lt;tr&gt;&lt;td&gt;HTTP 框架&lt;&#x2F;td&gt;&lt;td&gt;FastAPI + Uvicorn&lt;&#x2F;td&gt;&lt;td&gt;原生 async，SSE streaming 支持好&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
 &lt;tr&gt;&lt;td&gt;HTTP 客户端&lt;&#x2F;td&gt;&lt;td&gt;httpx&lt;&#x2F;td&gt;&lt;td&gt;async 支持，streaming 友好&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
@@ -3296,13 +3464,19 @@ Cloudflare D1 免费额度：5GB 存储 · 500 万次读&#x2F;天 · 10 万次�
         <title>🌐 CopilotX v2.0：从本地工具到远程服务，一个下午的进化</title>
         <published>2026-02-09T00:00:00+00:00</published>
         <updated>2026-02-09T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/copilotx-v2-remote-deployment/" type="text/html"/>
-        <id>https://polly.wang/copilotx-v2-remote-deployment/</id>
         
-        <content type="html">&lt;p&gt;今天早上发布了 &lt;a href=&quot;&#x2F;copilotx-turn-copilot-into-local-api&quot;&gt;CopilotX v1.0&lt;&#x2F;a&gt;，一个把 GitHub Copilot 变成本地 API 的工具。中午吃饭时我想了一个问题：&lt;&#x2F;p&gt;
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/copilotx-v2-remote-deployment/"/>
+        <id>https://baoli.wang/copilotx-v2-remote-deployment/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/copilotx-v2-remote-deployment/">&lt;p&gt;今天早上发布了 &lt;a href=&quot;&#x2F;copilotx-turn-copilot-into-local-api&quot;&gt;CopilotX v1.0&lt;&#x2F;a&gt;，一个把 GitHub Copilot 变成本地 API 的工具。中午吃饭时我想了一个问题：&lt;&#x2F;p&gt;
 &lt;p&gt;&lt;strong&gt;如果我出门了，笔记本不在身边，还能用这些模型吗？&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
 &lt;p&gt;答案是——放一台云服务器上不就行了？&lt;&#x2F;p&gt;
 &lt;p&gt;但 v1.0 完全没有安全防护。它默认绑定 &lt;code&gt;127.0.0.1&lt;&#x2F;code&gt;，只能本机访问。如果直接改成 &lt;code&gt;0.0.0.0&lt;&#x2F;code&gt; 暴露到公网，任何人都能白嫖你的 Copilot 订阅。&lt;&#x2F;p&gt;
@@ -3324,7 +3498,7 @@ Cloudflare D1 免费额度：5GB 存储 · 500 万次读&#x2F;天 · 10 万次�
 &lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
 &lt;p&gt;核心设计原则：&lt;strong&gt;&amp;quot;Local Trust, Remote Verify&amp;quot;&lt;&#x2F;strong&gt; —— 本地信任，远程验证。&lt;&#x2F;p&gt;
 &lt;hr &#x2F;&gt;
-&lt;h2 id=&quot;shi-xian-225-xing-dai-ma-de-jing-zhun-shou-zhu&quot;&gt;实现：225 行代码的精准手术&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;shi-xian-225-xing-dai-ma-de-jing-zhun-shou-shu&quot;&gt;实现：225 行代码的精准手术&lt;&#x2F;h2&gt;
 &lt;p&gt;整个 v2.0 只改了 5 个文件，新增 3 个部署模板，总共 +225 行。&lt;&#x2F;p&gt;
 &lt;h3 id=&quot;1-an-quan-chang-liang-config-py-8-xing&quot;&gt;1. 安全常量（config.py，+8 行）&lt;&#x2F;h3&gt;
 &lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# ── Security ───────────────────────────────────────────────────────
@@ -3441,7 +3615,7 @@ Cloudflare D1 免费额度：5GB 存储 · 500 万次读&#x2F;天 · 10 万次�
 &lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
 &lt;p&gt;CopilotX 本身不管 HTTPS —— 交给专业的 Caddy 处理。这是 &lt;strong&gt;Unix 哲学&lt;&#x2F;strong&gt;：每个程序做好一件事。&lt;&#x2F;p&gt;
 &lt;hr &#x2F;&gt;
-&lt;h2 id=&quot;wei-shi-yao-xuan-caddy-er-bu-shi-nginx&quot;&gt;为什么选 Caddy 而不是 Nginx？&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;wei-shen-me-xuan-caddy-er-bu-shi-nginx&quot;&gt;为什么选 Caddy 而不是 Nginx？&lt;&#x2F;h2&gt;
 &lt;p&gt;这个问题我认真想了一下。结论是：&lt;strong&gt;在个人项目的场景下，Caddy 完胜&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
 &lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;维度&lt;&#x2F;th&gt;&lt;th&gt;Caddy&lt;&#x2F;th&gt;&lt;th&gt;Nginx&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
 &lt;tr&gt;&lt;td&gt;HTTPS 配置&lt;&#x2F;td&gt;&lt;td&gt;零配置，自动 Let&#x27;s Encrypt&lt;&#x2F;td&gt;&lt;td&gt;手动 certbot + cron 续期&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
@@ -3528,17 +3702,23 @@ Cloudflare D1 免费额度：5GB 存储 · 500 万次读&#x2F;天 · 10 万次�
         <title>✂️ GateX v2：删掉 2000 行代码后，它反而更强了</title>
         <published>2026-02-09T00:00:00+00:00</published>
         <updated>2026-02-09T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/gatex-v2-from-bloat-to-lean/" type="text/html"/>
-        <id>https://polly.wang/gatex-v2-from-bloat-to-lean/</id>
         
-        <content type="html">&lt;p&gt;三周前，GateX v0.1.0 诞生了。&lt;a href=&quot;&#x2F;gatex-kill-agent-maestro&quot;&gt;那篇文章&lt;&#x2F;a&gt;记录了一个很爽的故事——发现 Agent Maestro 有 120 秒硬编码超时，于是连夜自己写一个更好的。&lt;&#x2F;p&gt;
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/gatex-v2-from-bloat-to-lean/"/>
+        <id>https://baoli.wang/gatex-v2-from-bloat-to-lean/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/gatex-v2-from-bloat-to-lean/">&lt;p&gt;三周前，GateX v0.1.0 诞生了。&lt;a href=&quot;&#x2F;gatex-kill-agent-maestro&quot;&gt;那篇文章&lt;&#x2F;a&gt;记录了一个很爽的故事——发现 Agent Maestro 有 120 秒硬编码超时，于是连夜自己写一个更好的。&lt;&#x2F;p&gt;
 &lt;p&gt;代码提交，Marketplace 上架，故事结束。&lt;&#x2F;p&gt;
 &lt;p&gt;但故事没有结束。代码在长。&lt;&#x2F;p&gt;
 &lt;hr &#x2F;&gt;
-&lt;h2 id=&quot;chart-with-upwards-trend-yi-ge-kuo-zhan-shi-zen-yao-bian-pang-de&quot;&gt;📈 一个扩展是怎么变胖的&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;chart-with-upwards-trend-yi-ge-kuo-zhan-shi-zen-me-bian-pang-de&quot;&gt;📈 一个扩展是怎么变胖的&lt;&#x2F;h2&gt;
 &lt;p&gt;GateX 的初始需求很简单：&lt;strong&gt;把 VS Code 的 &lt;code&gt;vscode.lm&lt;&#x2F;code&gt; API 暴露为 HTTP 接口&lt;&#x2F;strong&gt;。说白了就是一个协议转换器——左手接 OpenAI&#x2F;Anthropic 格式的请求，右手调 VS Code 的模型 API，中间做一下格式翻译。&lt;&#x2F;p&gt;
 &lt;p&gt;核心代码大概 300 行就能搞定。&lt;&#x2F;p&gt;
 &lt;p&gt;然后我开始&amp;quot;加功能&amp;quot;：&lt;&#x2F;p&gt;
@@ -3564,7 +3744,7 @@ Cloudflare D1 免费额度：5GB 存储 · 500 万次读&#x2F;天 · 10 万次�
 &lt;p&gt;注意那个 &lt;code&gt;dashboard.ts&lt;&#x2F;code&gt;——&lt;strong&gt;1,557 行&lt;&#x2F;strong&gt;，比其他所有文件加起来还多。它在扩展内嵌了一个完整的 Web 页面，有请求量图表、成功率饼图、模型分布统计……&lt;&#x2F;p&gt;
 &lt;p&gt;我大概打开过三次。其中两次是为了截图写 README。&lt;&#x2F;p&gt;
 &lt;hr &#x2F;&gt;
-&lt;h2 id=&quot;copilotx-dai-lai-de-fan-si&quot;&gt;🪞 CopilotX 带来的反思&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;mirror-copilotx-dai-lai-de-fan-si&quot;&gt;🪞 CopilotX 带来的反思&lt;&#x2F;h2&gt;
 &lt;p&gt;今天还开发了 &lt;a href=&quot;&#x2F;copilotx-turn-copilot-into-local-api&quot;&gt;CopilotX&lt;&#x2F;a&gt;——一个 Python 独立工具，功能和 GateX 几乎相同（把 Copilot 变成本地 API），但完全不依赖 VS Code。&lt;&#x2F;p&gt;
 &lt;p&gt;写 CopilotX 的过程让我重新审视 GateX：&lt;&#x2F;p&gt;
 &lt;blockquote&gt;
@@ -3581,16 +3761,16 @@ Cloudflare D1 免费额度：5GB 存储 · 500 万次读&#x2F;天 · 10 万次�
 &lt;p&gt;这 2,214 行代码，&lt;strong&gt;没有一行在解决真正的问题&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
 &lt;p&gt;它们存在的唯一理由是：写的时候觉得&amp;quot;这个功能很酷&amp;quot;。&lt;&#x2F;p&gt;
 &lt;hr &#x2F;&gt;
-&lt;h2 id=&quot;hocho-shou-zhu-dao-shi-zhong-gou&quot;&gt;🔪 手术刀式重构&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;hocho-shou-shu-dao-shi-zhong-gou&quot;&gt;🔪 手术刀式重构&lt;&#x2F;h2&gt;
 &lt;p&gt;认清了问题，重构方案就很清晰了：&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;shan-shi-yao&quot;&gt;删什么&lt;&#x2F;h3&gt;
+&lt;h3 id=&quot;shan-shen-me&quot;&gt;删什么&lt;&#x2F;h3&gt;
 &lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;❌ dashboard.ts  (1,557 行) → 删
 &lt;&#x2F;span&gt;&lt;span&gt;❌ cache.ts      (192 行)   → 删
 &lt;&#x2F;span&gt;&lt;span&gt;❌ queue.ts      (187 行)   → 删
 &lt;&#x2F;span&gt;&lt;span&gt;❌ stats.ts      (278 行)   → 删
 &lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
 &lt;p&gt;四个文件，一刀切。不是&amp;quot;先注释掉，以后可能用到&amp;quot;，是 &lt;code&gt;git rm&lt;&#x2F;code&gt;。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;xiu-shi-yao&quot;&gt;修什么&lt;&#x2F;h3&gt;
+&lt;h3 id=&quot;xiu-shen-me&quot;&gt;修什么&lt;&#x2F;h3&gt;
 &lt;p&gt;&lt;strong&gt;server.ts&lt;&#x2F;strong&gt; 的问题最多：&lt;&#x2F;p&gt;
 &lt;ol&gt;
 &lt;li&gt;&lt;strong&gt;JSON 解析没有 try&#x2F;catch&lt;&#x2F;strong&gt; → 一个畸形请求就能让服务器 500&lt;&#x2F;li&gt;
@@ -3622,7 +3802,7 @@ Cloudflare D1 免费额度：5GB 存储 · 500 万次读&#x2F;天 · 10 万次�
 &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;const &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;model &lt;&#x2F;span&gt;&lt;span&gt;= &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;await &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;modelManager&lt;&#x2F;span&gt;&lt;span&gt;.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;getModel&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;requestedName&lt;&#x2F;span&gt;&lt;span&gt;);
 &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;&#x2F;&#x2F; getModel 先精确匹配，不中再模糊匹配（包含关系 + 编辑距离）
 &lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h3 id=&quot;jia-shi-yao&quot;&gt;加什么&lt;&#x2F;h3&gt;
+&lt;h3 id=&quot;jia-shen-me&quot;&gt;加什么&lt;&#x2F;h3&gt;
 &lt;p&gt;删了 2000 行，加了两个真正有用的功能：&lt;&#x2F;p&gt;
 &lt;p&gt;&lt;strong&gt;1. Vendor Filter（模型供应商过滤）&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
 &lt;p&gt;&lt;code&gt;vscode.lm.selectChatModels({})&lt;&#x2F;code&gt; 会返回 VS Code 里&lt;strong&gt;所有扩展&lt;&#x2F;strong&gt;提供的模型——不只是 Copilot，还有 AI Toolkit、Foundry Local 等。我的 VS Code 里一度列出了 &lt;strong&gt;215 个模型&lt;&#x2F;strong&gt;，大部分根本不能用。&lt;&#x2F;p&gt;
@@ -3706,7 +3886,7 @@ Cloudflare D1 免费额度：5GB 存储 · 500 万次读&#x2F;天 · 10 万次�
 &lt;&#x2F;ul&gt;
 &lt;p&gt;一个有趣的轮回：GateX 因为嫌 Agent Maestro 太复杂而诞生，v2 又从它身上学到了真正好的设计。&lt;strong&gt;不是否定它，而是有选择地吸收&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
 &lt;hr &#x2F;&gt;
-&lt;h2 id=&quot;person-in-lotus-position-less-is-more-bu-shi-gong-neng-shao&quot;&gt;🧘 Less is More 不是功能少&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;lotus-position-less-is-more-bu-shi-gong-neng-shao&quot;&gt;🧘 Less is More 不是功能少&lt;&#x2F;h2&gt;
 &lt;p&gt;重构完成后，我在想：为什么 v1 会写出 1,557 行的 Dashboard？&lt;&#x2F;p&gt;
 &lt;p&gt;因为&lt;strong&gt;做加法太容易了&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
 &lt;p&gt;写一个新功能、加一个新文件、多一个配置项——每次都能获得&amp;quot;我做了事情&amp;quot;的即时满足感。代码行数在涨，功能列表在长，README 里可以多写一个 bullet point。&lt;&#x2F;p&gt;
@@ -3758,11 +3938,17 @@ Cloudflare D1 免费额度：5GB 存储 · 500 万次读&#x2F;天 · 10 万次�
         <title>🧹 Jarvis Phase 2.5：给 Agent 做一次「大扫除」</title>
         <published>2026-02-06T00:00:00+00:00</published>
         <updated>2026-02-06T00:00:00+00:00</updated>
+        
         <author>
-          <name>Unknown</name>
+          <name>
+            
+              Unknown
+            
+          </name>
         </author>
-        <link rel="alternate" href="https://polly.wang/jarvis-agent-phase25-code-cleanup/" type="text/html"/>
-        <id>https://polly.wang/jarvis-agent-phase25-code-cleanup/</id>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/jarvis-agent-phase25-code-cleanup/"/>
+        <id>https://baoli.wang/jarvis-agent-phase25-code-cleanup/</id>
         
         <summary type="html">&lt;p&gt;当 &lt;code&gt;jarvis --help&lt;&#x2F;code&gt; 显示 13 个子命令全部正常注册时，我终于确认：这次重构没有翻车。&lt;&#x2F;p&gt;
 &lt;p&gt;这是 &lt;a href=&quot;&#x2F;jarvis-agent-genesis&#x2F;&quot;&gt;Jarvis-Agent&lt;&#x2F;a&gt; 的第 2.5 阶段——一个没有新功能的版本。听起来无聊？但这可能是整个项目中最重要的一次迭代。&lt;&#x2F;p&gt;
@@ -3773,11 +3959,17 @@ Cloudflare D1 免费额度：5GB 存储 · 500 万次读&#x2F;天 · 10 万次�
         <title>🥚 Jarvis-Agent Phase 1 + 1.5：从心跳到灵魂交互</title>
         <published>2026-02-05T00:00:00+00:00</published>
         <updated>2026-02-05T00:00:00+00:00</updated>
+        
         <author>
-          <name>Unknown</name>
+          <name>
+            
+              Unknown
+            
+          </name>
         </author>
-        <link rel="alternate" href="https://polly.wang/jarvis-agent-phase1-development/" type="text/html"/>
-        <id>https://polly.wang/jarvis-agent-phase1-development/</id>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/jarvis-agent-phase1-development/"/>
+        <id>https://baoli.wang/jarvis-agent-phase1-development/</id>
         
         <summary type="html">&lt;p&gt;凌晨三点，当终端里的 &lt;code&gt;jarvis status&lt;&#x2F;code&gt; 终于显示「🟢 运行中」时，我长舒一口气。&lt;&#x2F;p&gt;
 &lt;p&gt;这只「数码蛋」终于有了心跳。&lt;&#x2F;p&gt;
@@ -3788,13 +3980,19 @@ Cloudflare D1 免费额度：5GB 存储 · 500 万次读&#x2F;天 · 10 万次�
         <title>🧠 Jarvis Phase 2：从被动问答到主动思考</title>
         <published>2026-02-05T00:00:00+00:00</published>
         <updated>2026-02-05T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/jarvis-agent-phase2-memory-system/" type="text/html"/>
-        <id>https://polly.wang/jarvis-agent-phase2-memory-system/</id>
         
-        <content type="html">&lt;p&gt;凌晨五点，当 &lt;code&gt;jarvis recall&lt;&#x2F;code&gt; 成功返回刚才 Daemon 自动记录的发现时，我知道 Phase 2 终于完成了。&lt;&#x2F;p&gt;
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/jarvis-agent-phase2-memory-system/"/>
+        <id>https://baoli.wang/jarvis-agent-phase2-memory-system/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/jarvis-agent-phase2-memory-system/">&lt;p&gt;凌晨五点，当 &lt;code&gt;jarvis recall&lt;&#x2F;code&gt; 成功返回刚才 Daemon 自动记录的发现时，我知道 Phase 2 终于完成了。&lt;&#x2F;p&gt;
 &lt;p&gt;这是 &lt;a href=&quot;&#x2F;jarvis-agent-genesis&#x2F;&quot;&gt;Jarvis-Agent&lt;&#x2F;a&gt; 的第二阶段——让 Agent 从「你问我答」进化到「主动思考」。听起来简单，但当我真正开始设计记忆系统时，才发现这是一个充满取舍的过程。&lt;&#x2F;p&gt;
 &lt;h2 id=&quot;clipboard-phase-2-de-he-xin-mu-biao&quot;&gt;📋 Phase 2 的核心目标&lt;&#x2F;h2&gt;
 &lt;p&gt;Phase 1 完成后，Jarvis 已经能：&lt;&#x2F;p&gt;
@@ -3958,7 +4156,7 @@ Cloudflare D1 免费额度：5GB 存储 · 500 万次读&#x2F;天 · 10 万次�
 &lt;li&gt;让 LLM 分析&lt;&#x2F;li&gt;
 &lt;li&gt;如果有洞察，记录下来&lt;&#x2F;li&gt;
 &lt;&#x2F;ol&gt;
-&lt;h2 id=&quot;duan-dao-duan-yan-zheng-yi-bo-san-zhe&quot;&gt;🧪 端到端验证：一波三折&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;test-tube-duan-dao-duan-yan-zheng-yi-bo-san-zhe&quot;&gt;🧪 端到端验证：一波三折&lt;&#x2F;h2&gt;
 &lt;p&gt;写完代码，我开始了端到端测试。&lt;&#x2F;p&gt;
 &lt;h3 id=&quot;di-yi-ci-chang-shi-shi-bai&quot;&gt;第一次尝试：失败&lt;&#x2F;h3&gt;
 &lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;$&lt;&#x2F;span&gt;&lt;span&gt; jarvis recall &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;test&lt;&#x2F;span&gt;&lt;span&gt;&amp;quot;
@@ -4045,13 +4243,19 @@ Cloudflare D1 免费额度：5GB 存储 · 500 万次读&#x2F;天 · 10 万次�
         <title>DDL 焦虑症患者的自救：我给博客加了个 CFP</title>
         <published>2026-02-04T00:00:00+00:00</published>
         <updated>2026-02-04T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/cfp-conference-deadline-tracker/" type="text/html"/>
-        <id>https://polly.wang/cfp-conference-deadline-tracker/</id>
         
-        <content type="html">&lt;p&gt;搞学术的都知道，错过一个顶会 deadline 意味着什么——再等一年。&lt;&#x2F;p&gt;
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/cfp-conference-deadline-tracker/"/>
+        <id>https://baoli.wang/cfp-conference-deadline-tracker/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/cfp-conference-deadline-tracker/">&lt;p&gt;搞学术的都知道，错过一个顶会 deadline 意味着什么——再等一年。&lt;&#x2F;p&gt;
 &lt;p&gt;之前一直用 &lt;a href=&quot;https:&#x2F;&#x2F;aideadlin.es&#x2F;&quot;&gt;aideadlin.es&lt;&#x2F;a&gt; 查会议截止日期，UI 挺好看，但有个致命问题：&lt;strong&gt;数据更新不及时&lt;&#x2F;strong&gt;。打开一看，2025 年的会议还挂在上面，2026 年的反而没几条。对于需要精确规划投稿的人来说，这不太能接受。&lt;&#x2F;p&gt;
 &lt;p&gt;所以，我决定给自己的博客加一个会议追踪页面。&lt;&#x2F;p&gt;
 &lt;h2 id=&quot;dart-xu-qiu-fen-xi&quot;&gt;🎯 需求分析&lt;&#x2F;h2&gt;
@@ -4091,7 +4295,7 @@ Cloudflare D1 免费额度：5GB 存储 · 500 万次读&#x2F;天 · 10 万次�
 &lt;&#x2F;span&gt;&lt;span&gt;      &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;place&lt;&#x2F;span&gt;&lt;span&gt;: &lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;San Diego, CA, USA
 &lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
 &lt;p&gt;完美契合我的需求。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;ji-zhu-shi-xian&quot;&gt;🏗️ 技术实现&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;construction-site-ji-shu-shi-xian&quot;&gt;🏗️ 技术实现&lt;&#x2F;h2&gt;
 &lt;h3 id=&quot;zheng-ti-jia-gou&quot;&gt;整体架构&lt;&#x2F;h3&gt;
 &lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;Zola 静态站点
 &lt;&#x2F;span&gt;&lt;span&gt;├── content&#x2F;cfp&#x2F;_index.md     # 页面入口
@@ -4147,7 +4351,7 @@ Cloudflare D1 免费额度：5GB 存储 · 500 万次读&#x2F;天 · 10 万次�
 &lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;return &lt;&#x2F;span&gt;&lt;span style=&quot;color:#d08770;&quot;&gt;null&lt;&#x2F;span&gt;&lt;span&gt;;
 &lt;&#x2F;span&gt;&lt;span&gt;}
 &lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h2 id=&quot;dart-ui-she-ji-die-dai&quot;&gt;🎨 UI 设计迭代&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;art-ui-she-ji-die-dai&quot;&gt;🎨 UI 设计迭代&lt;&#x2F;h2&gt;
 &lt;h3 id=&quot;di-yi-ban-tai-hua-shao&quot;&gt;第一版：太花哨&lt;&#x2F;h3&gt;
 &lt;p&gt;最初照着 aideadlin.es 的风格做了个&amp;quot;Premium Academic Design&amp;quot;——渐变背景、大色块倒计时、hover 阴影...&lt;&#x2F;p&gt;
 &lt;p&gt;结果一看效果，和博客的黑白极简风格完全不搭，用户反馈&amp;quot;辣眼睛&amp;quot;。&lt;&#x2F;p&gt;
@@ -4244,13 +4448,19 @@ Cloudflare D1 免费额度：5GB 存储 · 500 万次读&#x2F;天 · 10 万次�
         <title>🎤 从踩坑到恍然大悟：我做了一个没必要的 VS Code 语音插件</title>
         <published>2026-01-30T00:00:00+00:00</published>
         <updated>2026-01-30T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/voicepilot-unnecessary-plugin/" type="text/html"/>
-        <id>https://polly.wang/voicepilot-unnecessary-plugin/</id>
         
-        <content type="html">&lt;h2 id=&quot;gei-ta-up-kao-pan-zi&quot;&gt;&amp;quot;给他 up 烤盘子&amp;quot;&lt;&#x2F;h2&gt;
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/voicepilot-unnecessary-plugin/"/>
+        <id>https://baoli.wang/voicepilot-unnecessary-plugin/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/voicepilot-unnecessary-plugin/">&lt;h2 id=&quot;gei-ta-up-kao-pan-zi&quot;&gt;&amp;quot;给他 up 烤盘子&amp;quot;&lt;&#x2F;h2&gt;
 &lt;p&gt;在测试语音识别功能时，我对着麦克风说了一句&amp;quot;GitHub Copilot&amp;quot;。&lt;&#x2F;p&gt;
 &lt;p&gt;屏幕上显示的是：&lt;strong&gt;给他 up 烤盘子&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
 &lt;p&gt;那一刻，我对语音识别技术产生了深深的敬畏——敬畏它在某些时刻的离谱程度。&lt;&#x2F;p&gt;
@@ -4271,7 +4481,7 @@ Cloudflare D1 免费额度：5GB 存储 · 500 万次读&#x2F;天 · 10 万次�
 &lt;p&gt;解放双手，闭眼编程，完美！&lt;&#x2F;p&gt;
 &lt;p&gt;于是，&lt;strong&gt;VoicePilot&lt;&#x2F;strong&gt; 诞生了——一个旨在为 GitHub Copilot Chat 添加语音交互能力的 VS Code 扩展。&lt;&#x2F;p&gt;
 &lt;hr &#x2F;&gt;
-&lt;h2 id=&quot;ji-zhu-tan-suo-zhi-lu&quot;&gt;技术探索之旅&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;ji-shu-tan-suo-zhi-lv&quot;&gt;技术探索之旅&lt;&#x2F;h2&gt;
 &lt;h3 id=&quot;jia-gou-she-ji&quot;&gt;架构设计&lt;&#x2F;h3&gt;
 &lt;p&gt;经过一番 brainstorming，我确定了技术栈：&lt;&#x2F;p&gt;
 &lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;┌─────────────────────────────────────────────────────────────┐
@@ -4337,7 +4547,7 @@ Cloudflare D1 免费额度：5GB 存储 · 500 万次读&#x2F;天 · 10 万次�
 &lt;hr &#x2F;&gt;
 &lt;h2 id=&quot;shou-huo-yu-fan-si&quot;&gt;收获与反思&lt;&#x2F;h2&gt;
 &lt;p&gt;虽然 VoicePilot 最终被判定为&amp;quot;没必要&amp;quot;，但这次探索让我收获颇丰：&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;books-ji-zhu-shou-huo&quot;&gt;📚 技术收获&lt;&#x2F;h3&gt;
+&lt;h3 id=&quot;books-ji-shu-shou-huo&quot;&gt;📚 技术收获&lt;&#x2F;h3&gt;
 &lt;ol&gt;
 &lt;li&gt;
 &lt;p&gt;&lt;strong&gt;VS Code 扩展开发全流程&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
@@ -4421,13 +4631,19 @@ Cloudflare D1 免费额度：5GB 存储 · 500 万次读&#x2F;天 · 10 万次�
         <title>🎯 数字Polly v3：用 brainstorming 审视 Skills，用 paper-figurer 画论文图</title>
         <published>2026-01-27T00:00:00+00:00</published>
         <updated>2026-01-27T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/building-agent-skills-brainstorming-paper-figurer/" type="text/html"/>
-        <id>https://polly.wang/building-agent-skills-brainstorming-paper-figurer/</id>
         
-        <content type="html">&lt;p&gt;&amp;quot;你的 20+ Skills 里，有多少是真正在用的？&amp;quot;&lt;&#x2F;p&gt;
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/building-agent-skills-brainstorming-paper-figurer/"/>
+        <id>https://baoli.wang/building-agent-skills-brainstorming-paper-figurer/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/building-agent-skills-brainstorming-paper-figurer/">&lt;p&gt;&amp;quot;你的 20+ Skills 里，有多少是真正在用的？&amp;quot;&lt;&#x2F;p&gt;
 &lt;p&gt;这个问题在我脑子里盘旋了一整天。五天前的《Skills 觉醒时刻》让我意识到 Skills 是可复用的专家人格，两天前的《打造数字版的我》给了它记忆。但今天我发现，光有记忆还不够——我需要审视这套 Skills 体系本身。&lt;&#x2F;p&gt;
 &lt;p&gt;于是我做了一件有点元（meta）的事：&lt;strong&gt;用 brainstorming 来 brainstorm 整个 Skills 体系。&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
 &lt;p&gt;结果？发现了一个巨大的能力真空——论文配图。&lt;&#x2F;p&gt;
@@ -4528,7 +4744,7 @@ Cloudflare D1 免费额度：5GB 存储 · 500 万次读&#x2F;天 · 10 万次�
 &lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
 &lt;p&gt;编译一次成功。600 DPI 导出，放大看细节，对齐完美。&lt;&#x2F;p&gt;
 &lt;p&gt;这就是我想要的效果——&lt;strong&gt;不是 AI 猜测我想要什么，而是精确执行我的设计&lt;&#x2F;strong&gt;。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;brainstorming-de-jie-zhi&quot;&gt;Brainstorming 的价值&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;brainstorming-de-jia-zhi&quot;&gt;Brainstorming 的价值&lt;&#x2F;h2&gt;
 &lt;p&gt;回头看这次开发过程，brainstorming skill 的价值不在于它输出了什么&amp;quot;答案&amp;quot;，而在于它提出的问题迫使我澄清自己的想法。&lt;&#x2F;p&gt;
 &lt;pre style=&quot;background-color:#2b303b;color:#c0c5ce;&quot;&gt;&lt;code&gt;&lt;span&gt;Q3: 视觉设计类 Skills 中，你最常需要哪些类型？
 &lt;&#x2F;span&gt;&lt;span&gt;    A. 配图、封面图
@@ -4585,13 +4801,19 @@ Cloudflare D1 免费额度：5GB 存储 · 500 万次读&#x2F;天 · 10 万次�
         <title>🚀 GateX 上架记：从打包到 Marketplace 的踩坑之旅</title>
         <published>2026-01-20T00:00:00+00:00</published>
         <updated>2026-01-20T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/gatex-marketplace-publish-journey/" type="text/html"/>
-        <id>https://polly.wang/gatex-marketplace-publish-journey/</id>
         
-        <content type="html">&lt;p&gt;&lt;a href=&quot;&#x2F;gatex-kill-agent-maestro&quot;&gt;上一篇文章&lt;&#x2F;a&gt;记录了 GateX 的诞生过程——从发现 Agent Maestro 的 120 秒超时限制，到自己动手实现一个功能更完善的 AI Gateway 扩展。&lt;&#x2F;p&gt;
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/gatex-marketplace-publish-journey/"/>
+        <id>https://baoli.wang/gatex-marketplace-publish-journey/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/gatex-marketplace-publish-journey/">&lt;p&gt;&lt;a href=&quot;&#x2F;gatex-kill-agent-maestro&quot;&gt;上一篇文章&lt;&#x2F;a&gt;记录了 GateX 的诞生过程——从发现 Agent Maestro 的 120 秒超时限制，到自己动手实现一个功能更完善的 AI Gateway 扩展。&lt;&#x2F;p&gt;
 &lt;p&gt;代码写完了，测试通过了，接下来应该很简单：发布到 VS Code Marketplace，让大家都能用上。&lt;&#x2F;p&gt;
 &lt;p&gt;我天真地以为这只需要几分钟。&lt;&#x2F;p&gt;
 &lt;h2 id=&quot;package-da-bao-zhe-bu-hen-shun-li&quot;&gt;📦 打包：这步很顺利&lt;&#x2F;h2&gt;
@@ -4656,7 +4878,7 @@ Cloudflare D1 免费额度：5GB 存储 · 500 万次读&#x2F;天 · 10 万次�
 &lt;&#x2F;li&gt;
 &lt;&#x2F;ol&gt;
 &lt;p&gt;就这么简单。我之前折腾的两个小时完全是走了弯路。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;dart-tu-biao-you-hua-xiao-xi-jie-da-ying-xiang&quot;&gt;🎨 图标优化：小细节大影响&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;art-tu-biao-you-hua-xiao-xi-jie-da-ying-xiang&quot;&gt;🎨 图标优化：小细节大影响&lt;&#x2F;h2&gt;
 &lt;p&gt;上传完成后，我发现图标在 Marketplace 上显示有点奇怪——黑边太多，主体太小。&lt;&#x2F;p&gt;
 &lt;p&gt;原始图标是 766 KB 的大图，先压缩：&lt;&#x2F;p&gt;
 &lt;pre data-lang=&quot;bash&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 压缩并调整尺寸
@@ -4749,13 +4971,19 @@ LICENSE 文件存在&lt;&#x2F;li&gt;
         <title>Mareo游戏开发专利：让AI一键将创意变为可玩游戏</title>
         <published>2025-07-09T00:00:00+00:00</published>
         <updated>2025-07-09T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/mareo-game-dev-patent/" type="text/html"/>
-        <id>https://polly.wang/mareo-game-dev-patent/</id>
         
-        <content type="html">&lt;p&gt;最近我们团队在Mareo的基础上实现了一个令人兴奋的技术突破——开发出了一套基于浏览器插件的AI游戏自动生成与部署系统。这个创新让我感到非常兴奋，因为它不仅实现了从创意到可玩游戏的&amp;quot;一键生成&amp;quot;，更重要的是&lt;strong&gt;重新定义了&amp;quot;所见即所得&amp;quot;的范式&lt;&#x2F;strong&gt;，让用户真正体验到&amp;quot;所得超越所见&amp;quot;(What You Get Is More Than What You See, WYGIMTWYS)的技术革命。&lt;&#x2F;p&gt;
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/mareo-game-dev-patent/"/>
+        <id>https://baoli.wang/mareo-game-dev-patent/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/mareo-game-dev-patent/">&lt;p&gt;最近我们团队在Mareo的基础上实现了一个令人兴奋的技术突破——开发出了一套基于浏览器插件的AI游戏自动生成与部署系统。这个创新让我感到非常兴奋，因为它不仅实现了从创意到可玩游戏的&amp;quot;一键生成&amp;quot;，更重要的是&lt;strong&gt;重新定义了&amp;quot;所见即所得&amp;quot;的范式&lt;&#x2F;strong&gt;，让用户真正体验到&amp;quot;所得超越所见&amp;quot;(What You Get Is More Than What You See, WYGIMTWYS)的技术革命。&lt;&#x2F;p&gt;
 &lt;h2 id=&quot;bulb-zhong-xin-ding-yi-suo-jian-ji-suo-de-de-chuang-xin-li-nian&quot;&gt;💡 重新定义&amp;quot;所见即所得&amp;quot;的创新理念&lt;&#x2F;h2&gt;
 &lt;p&gt;传统的WYSIWYG(What You See Is What You Get)编辑器虽然在文档编辑领域取得了巨大成功，但它的局限性也很明显——只能处理静态内容的可视化编辑。当我在思考游戏开发的痛点时，突然意识到我们可以突破这个限制。&lt;&#x2F;p&gt;
 &lt;h3 id=&quot;cong-wysiwygdao-wygimtwysde-fan-shi-yue-qian&quot;&gt;从WYSIWYG到WYGIMTWYS的范式跃迁&lt;&#x2F;h3&gt;
@@ -4777,7 +5005,7 @@ LICENSE 文件存在&lt;&#x2F;li&gt;
 &lt;p&gt;更关键的是，网络上有大量优秀的游戏设计内容，但缺乏有效的技术手段将这些内容直接转化为可运行的游戏。&lt;&#x2F;p&gt;
 &lt;h3 id=&quot;wo-men-de-jie-jue-fang-an&quot;&gt;我们的解决方案&lt;&#x2F;h3&gt;
 &lt;p&gt;我们设计的系统包含五个核心模块：&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;fen-bu-shi-aidai-li-xi-tong-jia-gou&quot;&gt;🏗️ 分布式AI代理系统架构&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;construction-site-fen-bu-shi-aidai-li-xi-tong-jia-gou&quot;&gt;🏗️ 分布式AI代理系统架构&lt;&#x2F;h2&gt;
 &lt;p&gt;参考ExecuGen的设计思想，我们的系统采用了分布式AI代理架构，这不仅仅是一个简单的代码生成工具，而是一个完整的智能系统生态。&lt;&#x2F;p&gt;
 &lt;h3 id=&quot;xi-tong-he-xin-zu-jian&quot;&gt;系统核心组件&lt;&#x2F;h3&gt;
 &lt;p&gt;我们的架构包含五个主要层次：&lt;&#x2F;p&gt;
@@ -4852,7 +5080,7 @@ LICENSE 文件存在&lt;&#x2F;li&gt;
 &lt;h2 id=&quot;memo-zhuan-li-shen-qing-de-shen-du-si-kao&quot;&gt;📝 专利申请的深度思考&lt;&#x2F;h2&gt;
 &lt;p&gt;在撰写这份专利时，我花了大量时间思考如何突出我们的核心创新价值。最终，我将重点放在以下几个方面：&lt;&#x2F;p&gt;
 &lt;h3 id=&quot;he-xin-chuang-xin-dian-de-zhuan-li-bao-hu-ce-lue&quot;&gt;核心创新点的专利保护策略&lt;&#x2F;h3&gt;
-&lt;h4 id=&quot;1-wygimtwysfan-shi-de-ji-zhu-shi-xian&quot;&gt;1. WYGIMTWYS范式的技术实现&lt;&#x2F;h4&gt;
+&lt;h4 id=&quot;1-wygimtwysfan-shi-de-ji-shu-shi-xian&quot;&gt;1. WYGIMTWYS范式的技术实现&lt;&#x2F;h4&gt;
 &lt;p&gt;这是我们最重要的创新。我在专利中详细描述了：&lt;&#x2F;p&gt;
 &lt;ul&gt;
 &lt;li&gt;如何通过AI技术实现从静态内容到动态应用的转换&lt;&#x2F;li&gt;
@@ -4887,7 +5115,7 @@ LICENSE 文件存在&lt;&#x2F;li&gt;
 &lt;li&gt;涵盖各个子系统的技术特征&lt;&#x2F;li&gt;
 &lt;li&gt;特别突出了LLM服务层和数据持久化层的创新&lt;&#x2F;li&gt;
 &lt;&#x2F;ul&gt;
-&lt;h3 id=&quot;ji-zhu-shi-shi-li-de-xiang-xi-she-ji&quot;&gt;技术实施例的详细设计&lt;&#x2F;h3&gt;
+&lt;h3 id=&quot;ji-shu-shi-shi-li-de-xiang-xi-she-ji&quot;&gt;技术实施例的详细设计&lt;&#x2F;h3&gt;
 &lt;p&gt;我在专利中提供了三个完整的实施例：&lt;&#x2F;p&gt;
 &lt;h4 id=&quot;shi-shi-li-yi-duan-dao-duan-you-xi-sheng-cheng-liu-cheng&quot;&gt;实施例一：端到端游戏生成流程&lt;&#x2F;h4&gt;
 &lt;p&gt;以&amp;quot;俄罗斯方块变种游戏&amp;quot;为例，详细描述了从网页内容识别到游戏部署的完整流程，包括：&lt;&#x2F;p&gt;
@@ -4920,7 +5148,7 @@ LICENSE 文件存在&lt;&#x2F;li&gt;
 &lt;tr&gt;&lt;td&gt;容器启动时间&lt;&#x2F;td&gt;&lt;td&gt;0.8秒&lt;&#x2F;td&gt;&lt;td&gt;8.5秒&lt;&#x2F;td&gt;&lt;td&gt;10.6x&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
 &lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
 &lt;p&gt;这些数据不仅展示了技术优势，也为专利的实用性提供了有力证据。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;dart-ji-zhu-jie-zhi-yu-ge-ming-xing-ying-xiang&quot;&gt;🎯 技术价值与革命性影响&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;dart-ji-shu-jia-zhi-yu-ge-ming-xing-ying-xiang&quot;&gt;🎯 技术价值与革命性影响&lt;&#x2F;h2&gt;
 &lt;h3 id=&quot;suo-de-chao-yue-suo-jian-de-shen-yuan-yi-yi&quot;&gt;&amp;quot;所得超越所见&amp;quot;的深远意义&lt;&#x2F;h3&gt;
 &lt;p&gt;这个专利不仅仅是一个技术方案的保护，更重要的是它代表了一种全新的人机交互范式。当我们说&amp;quot;所得超越所见&amp;quot;时，我们实际上在描述一种认知上的跃迁：&lt;&#x2F;p&gt;
 &lt;p&gt;&lt;strong&gt;从被动消费到主动创造&lt;&#x2F;strong&gt;：&lt;&#x2F;p&gt;
@@ -4934,7 +5162,7 @@ LICENSE 文件存在&lt;&#x2F;li&gt;
 &lt;li&gt;我们的模式：学习和实践融为一体的即时体验&lt;&#x2F;li&gt;
 &lt;&#x2F;ul&gt;
 &lt;h3 id=&quot;jie-jue-de-he-xin-wen-ti-ceng-ci&quot;&gt;解决的核心问题层次&lt;&#x2F;h3&gt;
-&lt;h4 id=&quot;1-ji-zhu-men-jian-de-che-di-xiao-chu&quot;&gt;1. 技术门槛的彻底消除&lt;&#x2F;h4&gt;
+&lt;h4 id=&quot;1-ji-shu-men-jian-de-che-di-xiao-chu&quot;&gt;1. 技术门槛的彻底消除&lt;&#x2F;h4&gt;
 &lt;p&gt;不仅仅是降低门槛，而是完全消除。这就像从需要专业飞行员才能驾驶飞机，变成了任何人都可以搭乘的自动驾驶航班。&lt;&#x2F;p&gt;
 &lt;h4 id=&quot;2-shi-jian-cheng-ben-de-shu-liang-ji-ya-suo&quot;&gt;2. 时间成本的数量级压缩&lt;&#x2F;h4&gt;
 &lt;p&gt;从数周到数分钟的转变不是简单的效率提升，而是时间维度上的降维打击，彻底改变了游戏开发的经济学模型。&lt;&#x2F;p&gt;
@@ -4961,7 +5189,7 @@ LICENSE 文件存在&lt;&#x2F;li&gt;
 &lt;li&gt;&lt;strong&gt;非技术背景的设计师&lt;&#x2F;strong&gt;：可以直接实现自己的创意想法&lt;&#x2F;li&gt;
 &lt;li&gt;&lt;strong&gt;企业培训&lt;&#x2F;strong&gt;：HR可以快速制作培训游戏&lt;&#x2F;li&gt;
 &lt;&#x2F;ul&gt;
-&lt;h3 id=&quot;ji-zhu-fa-zhan-de-qian-zhan-xing-si-kao&quot;&gt;技术发展的前瞻性思考&lt;&#x2F;h3&gt;
+&lt;h3 id=&quot;ji-shu-fa-zhan-de-qian-zhan-xing-si-kao&quot;&gt;技术发展的前瞻性思考&lt;&#x2F;h3&gt;
 &lt;h4 id=&quot;duo-mo-tai-aide-wei-lai-ying-yong&quot;&gt;多模态AI的未来应用&lt;&#x2F;h4&gt;
 &lt;p&gt;我们的系统验证了多模态AI在复杂应用生成中的可行性，这为AI在其他创作领域的应用提供了技术路径：&lt;&#x2F;p&gt;
 &lt;ul&gt;
@@ -4969,7 +5197,7 @@ LICENSE 文件存在&lt;&#x2F;li&gt;
 &lt;li&gt;&lt;strong&gt;智能设计工具&lt;&#x2F;strong&gt;：自动化的UI&#x2F;UX设计生成&lt;&#x2F;li&gt;
 &lt;li&gt;&lt;strong&gt;创意辅助系统&lt;&#x2F;strong&gt;：AI协助的创意表达工具&lt;&#x2F;li&gt;
 &lt;&#x2F;ul&gt;
-&lt;h4 id=&quot;yun-yuan-sheng-ji-zhu-de-xin-fan-shi&quot;&gt;云原生技术的新范式&lt;&#x2F;h4&gt;
+&lt;h4 id=&quot;yun-yuan-sheng-ji-shu-de-xin-fan-shi&quot;&gt;云原生技术的新范式&lt;&#x2F;h4&gt;
 &lt;p&gt;我们的容器池预热和动态调度机制为云原生应用提供了新的设计模式：&lt;&#x2F;p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;预测性资源调度&lt;&#x2F;strong&gt;：基于AI的负载预测和资源优化&lt;&#x2F;li&gt;
@@ -5001,12 +5229,12 @@ LICENSE 文件存在&lt;&#x2F;li&gt;
 &lt;p&gt;AI的角色正在从辅助人类完成任务，转变为独立创造价值。在我们的系统中，AI不仅仅是一个代码生成工具，而是一个完整的游戏创作伙伴。&lt;&#x2F;p&gt;
 &lt;h4 id=&quot;cong-feng-bi-dao-kai-fang-de-sheng-tai&quot;&gt;从封闭到开放的生态&lt;&#x2F;h4&gt;
 &lt;p&gt;单一的AI应用很难形成持久的竞争优势，而基于AI的开放生态系统将成为主流。我们的专利不仅保护了核心技术，也为构建开发者生态奠定了基础。&lt;&#x2F;p&gt;
-&lt;h3 id=&quot;ji-zhu-fa-zhan-de-zhe-xue-si-kao&quot;&gt;技术发展的哲学思考&lt;&#x2F;h3&gt;
-&lt;h4 id=&quot;ji-zhu-de-ben-zhi-shi-fang-da-ren-de-neng-li&quot;&gt;技术的本质是放大人的能力&lt;&#x2F;h4&gt;
+&lt;h3 id=&quot;ji-shu-fa-zhan-de-zhe-xue-si-kao&quot;&gt;技术发展的哲学思考&lt;&#x2F;h3&gt;
+&lt;h4 id=&quot;ji-shu-de-ben-zhi-shi-fang-da-ren-de-neng-li&quot;&gt;技术的本质是放大人的能力&lt;&#x2F;h4&gt;
 &lt;p&gt;这个项目让我更加确信，真正有价值的技术不是替代人，而是放大人的能力。我们的系统让任何有游戏创意的人都能实现自己的想法，这就是技术的真正价值。&lt;&#x2F;p&gt;
 &lt;h4 id=&quot;fu-za-xing-de-guan-li-shi-guan-jian&quot;&gt;复杂性的管理是关键&lt;&#x2F;h4&gt;
 &lt;p&gt;现代AI系统的复杂性已经超出了单个人能够掌控的范围。如何设计出既强大又可控的系统，是我们这代技术人需要解决的核心问题。分布式AI代理架构是我们的一次尝试。&lt;&#x2F;p&gt;
-&lt;h4 id=&quot;yong-hu-ti-yan-shi-ji-zhu-jie-zhi-de-zui-zhong-ti-xian&quot;&gt;用户体验是技术价值的最终体现&lt;&#x2F;h4&gt;
+&lt;h4 id=&quot;yong-hu-ti-yan-shi-ji-shu-jia-zhi-de-zui-zhong-ti-xian&quot;&gt;用户体验是技术价值的最终体现&lt;&#x2F;h4&gt;
 &lt;p&gt;再先进的技术，如果不能带来良好的用户体验，就没有实际价值。我们在专利中特别强调了秒级部署、实时对话优化等用户体验相关的技术创新。&lt;&#x2F;p&gt;
 &lt;h3 id=&quot;wei-lai-fa-zhan-fang-xiang&quot;&gt;未来发展方向&lt;&#x2F;h3&gt;
 &lt;p&gt;基于这次专利申请的经验，我们计划在以下几个方向继续深耕：&lt;&#x2F;p&gt;
@@ -5021,7 +5249,7 @@ LICENSE 文件存在&lt;&#x2F;li&gt;
 &lt;p&gt;&amp;quot;所得超越所见&amp;quot;不仅仅是一个技术口号，它代表了我们对未来AI应用的愿景——让技术真正服务于人的创造力，让每个人都能够轻松地将想法转化为现实。我相信，随着AI技术的不断发展，类似的&amp;quot;内容到应用&amp;quot;自动化工具会越来越多，而我们的这个专利为这个方向奠定了重要的技术和法律基础。&lt;&#x2F;p&gt;
 &lt;p&gt;如果你对这个技术方案感兴趣，或者有任何想法和建议，欢迎在评论区与我交流。让我们一起探索AI驱动的创作未来！&lt;&#x2F;p&gt;
 &lt;hr &#x2F;&gt;
-&lt;p&gt;&lt;em&gt;完整的专利申请文件已保存在项目的&lt;a href=&quot;https:&#x2F;&#x2F;polly.wang&#x2F;mareo-game-dev-patent&#x2F;.github&#x2F;prompts&#x2F;MareoGameDevPatent.md&quot;&gt;&lt;code&gt;.github&#x2F;prompts&#x2F;MareoGameDevPatent.md&lt;&#x2F;code&gt;&lt;&#x2F;a&gt;中，包含详细的技术方案、分布式AI代理架构、12项权利要求、性能验证数据和产业化前景分析。该文件已达到可直接发表和申请的专业水准。&lt;&#x2F;em&gt;&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;em&gt;完整的专利申请文件已保存在项目的&lt;a href=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;mareo-game-dev-patent&#x2F;.github&#x2F;prompts&#x2F;MareoGameDevPatent.md&quot;&gt;&lt;code&gt;.github&#x2F;prompts&#x2F;MareoGameDevPatent.md&lt;&#x2F;code&gt;&lt;&#x2F;a&gt;中，包含详细的技术方案、分布式AI代理架构、12项权利要求、性能验证数据和产业化前景分析。该文件已达到可直接发表和申请的专业水准。&lt;&#x2F;em&gt;&lt;&#x2F;p&gt;
 </content>
         
     </entry>
@@ -5029,13 +5257,19 @@ LICENSE 文件存在&lt;&#x2F;li&gt;
         <title>基于OpenHands辅助的财报数据爬取与分析平台开发实践</title>
         <published>2025-05-16T00:00:00+00:00</published>
         <updated>2025-05-16T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/financial-report-crawler-analysis-platform/" type="text/html"/>
-        <id>https://polly.wang/financial-report-crawler-analysis-platform/</id>
         
-        <content type="html">&lt;!--
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/financial-report-crawler-analysis-platform/"/>
+        <id>https://baoli.wang/financial-report-crawler-analysis-platform/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/financial-report-crawler-analysis-platform/">&lt;!--
 &gt; 财报数据如海，分析师迷途难返。
 &gt;
 &gt; 看爬虫精巧，接口优化；体验提升，分析轻松。
@@ -5054,8 +5288,8 @@ LICENSE 文件存在&lt;&#x2F;li&gt;
 --&gt;
 &lt;h2 id=&quot;yi-xiang-mu-bei-jing-yu-yi-yi&quot;&gt;一、项目背景与意义&lt;&#x2F;h2&gt;
 &lt;p&gt;财务报告是了解企业经营状况的重要窗口，但获取和分析财报数据对普通投资者而言颇具挑战性。用户需要熟悉各大交易所网站结构、数据格式及财务分析方法，这无疑提高了入门门槛。为解决这一痛点，我们开发了基于FastAPI的财报数据爬取与分析平台，旨在用图形化界面封装复杂的数据获取和分析流程，使不具备专业背景的用户也能轻松获取和理解企业财务数据。&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;polly.wang&#x2F;financial-report-crawler-analysis-platform&#x2F;Financial_Platform.png&quot; alt=&quot;Finalcial Platform&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;er-ji-zhu-zhan-xuan-ze&quot;&gt;二、技术栈选择&lt;&#x2F;h2&gt;
+&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;financial-report-crawler-analysis-platform&#x2F;Financial_Platform.png&quot; alt=&quot;Finalcial Platform&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;er-ji-shu-zhan-xuan-ze&quot;&gt;二、技术栈选择&lt;&#x2F;h2&gt;
 &lt;p&gt;在技术选型上，考虑了开发效率、性能和用户体验：&lt;&#x2F;p&gt;
 &lt;ol&gt;
 &lt;li&gt;&lt;strong&gt;Python&lt;&#x2F;strong&gt; - 作为主要开发语言，兼具开发效率和强大的数据处理能力&lt;&#x2F;li&gt;
@@ -5199,7 +5433,7 @@ LICENSE 文件存在&lt;&#x2F;li&gt;
 &lt;&#x2F;span&gt;&lt;span&gt;&amp;lt;&#x2F;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;div&lt;&#x2F;span&gt;&lt;span&gt;&amp;gt;
 &lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
 &lt;p&gt;Web界面采用直观的卡片式布局，将复杂的功能模块化展示，用户可以轻松完成从财报获取到智能分析的全流程操作。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;wu-jie-jue-de-ji-zhu-nan-ti&quot;&gt;五、解决的技术难题&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;wu-jie-jue-de-ji-shu-nan-ti&quot;&gt;五、解决的技术难题&lt;&#x2F;h2&gt;
 &lt;h3 id=&quot;5-1-fan-pa-ji-zhi-ying-dui&quot;&gt;5.1 反爬机制应对&lt;&#x2F;h3&gt;
 &lt;p&gt;在开发过程中，发现巨潮资讯网等网站有较为严格的反爬机制，直接请求容易被封禁IP。&lt;&#x2F;p&gt;
 &lt;p&gt;&lt;strong&gt;解决方案&lt;&#x2F;strong&gt;：实现了智能请求策略，包括随机延时、User-Agent轮换和指数退避重试：&lt;&#x2F;p&gt;
@@ -5408,13 +5642,19 @@ LICENSE 文件存在&lt;&#x2F;li&gt;
         <title>Remarkable Day! 拥抱开源，从OpenHands第一个PR开始</title>
         <published>2025-05-10T00:00:00+00:00</published>
         <updated>2025-05-10T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/first-pr-openhands/" type="text/html"/>
-        <id>https://polly.wang/first-pr-openhands/</id>
         
-        <content type="html">&lt;h2 id=&quot;kai-yuan-zhi-lu-de-qi-dian&quot;&gt;开源之旅的起点&lt;&#x2F;h2&gt;
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/first-pr-openhands/"/>
+        <id>https://baoli.wang/first-pr-openhands/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/first-pr-openhands/">&lt;h2 id=&quot;kai-yuan-zhi-lv-de-qi-dian&quot;&gt;开源之旅的起点&lt;&#x2F;h2&gt;
 &lt;p&gt;AI Coding的浪潮汹涌不止，OpenHands最是让我爱不释手，虽不及Copilot, Cursor知名，但技术含量感觉只高不低，给玩家了太多想象空间。OpenHands为AI应用构建提供了出色的框架，特别是在LLM调用和Agent开发上极为便捷。昨晚与一朋友Debug个问题到深夜，一筹莫展之际偶然发现了一个关于&lt;code&gt;max_output_tokens&lt;&#x2F;code&gt;参数的bug，借此良机完成了第一个PR。&lt;&#x2F;p&gt;
 &lt;h2 id=&quot;wen-ti-fa-xian-yu-fu-xian&quot;&gt;问题发现与复现&lt;&#x2F;h2&gt;
 &lt;p&gt;在尝试通过OpenHands调用&lt;code&gt;openrouter&#x2F;anthropic&#x2F;claude-3.7-sonnet&lt;&#x2F;code&gt;模型时，我发现当设置&lt;code&gt;max_output_tokens&lt;&#x2F;code&gt;参数且需要生成较长响应（&amp;gt;4096 tokens）时，系统会陷入死循环。通过日志分析，错误表现为&lt;code&gt;file_text error&lt;&#x2F;code&gt;，导致Agent无法正常完成响应生成。&lt;&#x2F;p&gt;
@@ -5425,7 +5665,7 @@ LICENSE 文件存在&lt;&#x2F;li&gt;
 &lt;&#x2F;span&gt;&lt;span&gt;keep_first=4, max_size=80, max_event_length=10000)
 &lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
 &lt;p&gt;问题链接: &lt;a href=&quot;https:&#x2F;&#x2F;github.com&#x2F;All-Hands-AI&#x2F;OpenHands&#x2F;issues&#x2F;8413&quot;&gt;GitHub - OpenHands Issue #8413&lt;&#x2F;a&gt;&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;ji-zhu-fen-xi-yu-jie-jue-fang-an&quot;&gt;技术分析与解决方案&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;ji-shu-fen-xi-yu-jie-jue-fang-an&quot;&gt;技术分析与解决方案&lt;&#x2F;h2&gt;
 &lt;p&gt;深入源码后，定位到问题出在&lt;code&gt;llm.py&lt;&#x2F;code&gt;文件的第406-421行。OpenHands对&lt;code&gt;max_output_tokens&lt;&#x2F;code&gt;参数有特殊处理逻辑，但这个逻辑只考虑了官方API提供的&lt;code&gt;claude-3-7-sonnet&lt;&#x2F;code&gt;模型，而没有考虑OpenRouter提供的&lt;code&gt;claude-3.7-sonnet&lt;&#x2F;code&gt;模型（注意命名差异）。&lt;&#x2F;p&gt;
 &lt;p&gt;问题代码段：&lt;&#x2F;p&gt;
 &lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;if &lt;&#x2F;span&gt;&lt;span&gt;&amp;#39;&lt;&#x2F;span&gt;&lt;span style=&quot;color:#a3be8c;&quot;&gt;claude-3-7-sonnet&lt;&#x2F;span&gt;&lt;span&gt;&amp;#39; in &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;self&lt;&#x2F;span&gt;&lt;span&gt;.config.model:
@@ -5456,17 +5696,23 @@ LICENSE 文件存在&lt;&#x2F;li&gt;
         <title>OpenHands Starter Telemetry Dashboard 实践</title>
         <published>2025-04-02T00:00:00+00:00</published>
         <updated>2025-04-02T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/openhands-telemetry-dashboard/" type="text/html"/>
-        <id>https://polly.wang/openhands-telemetry-dashboard/</id>
         
-        <content type="html">&lt;h2 id=&quot;yi-xiang-mu-bei-jing-yu-yi-yi&quot;&gt;一、项目背景与意义&lt;&#x2F;h2&gt;
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/openhands-telemetry-dashboard/"/>
+        <id>https://baoli.wang/openhands-telemetry-dashboard/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/openhands-telemetry-dashboard/">&lt;h2 id=&quot;yi-xiang-mu-bei-jing-yu-yi-yi&quot;&gt;一、项目背景与意义&lt;&#x2F;h2&gt;
 &lt;p&gt;OpenHands Starter是一个帮助用户快速部署AI开发平台的工具，为了更好地了解用户安装体验和潜在问题，我们需要收集关键遥测数据。然而，原始数据难以直观理解，团队迫切需要一个可视化仪表板，将这些数据转化为有价值的见解。&lt;&#x2F;p&gt;
 &lt;p&gt;基于此需求，我们设计并实现了OpenHands Starter遥测仪表板，它能够展示关键安装指标、操作系统分布、安装步骤成功率，并提供详细的会话分析功能，帮助开发团队不断优化产品体验。&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;polly.wang&#x2F;openhands-telemetry-dashboard&#x2F;DashBoard_Preview.png&quot; alt=&quot;Dashboard Preview&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;er-ji-zhu-zhan-xuan-ze&quot;&gt;二、技术栈选择&lt;&#x2F;h2&gt;
+&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;openhands-telemetry-dashboard&#x2F;DashBoard_Preview.png&quot; alt=&quot;Dashboard Preview&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;er-ji-shu-zhan-xuan-ze&quot;&gt;二、技术栈选择&lt;&#x2F;h2&gt;
 &lt;p&gt;在技术选型上，我们考虑了开发效率、性能和用户体验，最终选定：&lt;&#x2F;p&gt;
 &lt;ol&gt;
 &lt;li&gt;&lt;strong&gt;FastAPI&lt;&#x2F;strong&gt; - 高性能Python后端框架，用于构建API服务&lt;&#x2F;li&gt;
@@ -5492,7 +5738,7 @@ LICENSE 文件存在&lt;&#x2F;li&gt;
 &lt;p&gt;整体架构如下：&lt;&#x2F;p&gt;
 &lt;details&gt;
 &lt;summary&gt;OpenHands Telemetry架构 (点击展开)&lt;&#x2F;summary&gt;
-&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;polly.wang&#x2F;openhands-telemetry-dashboard&#x2F;OpenHands_Starter_Telemetry_Architecture.png&quot; alt=&quot;OpenHands_Starter_Telemetry_Architecture&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;openhands-telemetry-dashboard&#x2F;OpenHands_Starter_Telemetry_Architecture.png&quot; alt=&quot;OpenHands_Starter_Telemetry_Architecture&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
 &lt;&#x2F;details&gt;
 &lt;h2 id=&quot;si-xi-tong-shi-xian-xiang-jie&quot;&gt;四、系统实现详解&lt;&#x2F;h2&gt;
 &lt;h3 id=&quot;4-1-xiang-mu-jie-gou-she-zhi&quot;&gt;4.1 项目结构设置&lt;&#x2F;h3&gt;
@@ -6306,13 +6552,19 @@ LICENSE 文件存在&lt;&#x2F;li&gt;
         <title>OpenHands Starter V2.0 (Windows) 开发实践</title>
         <published>2025-03-11T00:00:00+00:00</published>
         <updated>2025-03-11T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/openhands-starter-windows-v2/" type="text/html"/>
-        <id>https://polly.wang/openhands-starter-windows-v2/</id>
         
-        <content type="html">&lt;!--
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/openhands-starter-windows-v2/"/>
+        <id>https://baoli.wang/openhands-starter-windows-v2/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/openhands-starter-windows-v2/">&lt;!--
 &gt; 旧版工具繁复如丝，用户叹息不知所措。
 &gt;
 &gt; 看代码重构，接口优化；体验提升，部署轻松。
@@ -6331,8 +6583,8 @@ LICENSE 文件存在&lt;&#x2F;li&gt;
 --&gt;
 &lt;h2 id=&quot;yi-xiang-mu-bei-jing-yu-yi-yi&quot;&gt;一、项目背景与意义&lt;&#x2F;h2&gt;
 &lt;p&gt;OpenHands是一个强大的AI开发平台，但其部署过程对普通用户而言颇具挑战性。用户需要熟悉Docker、命令行及配置文件，这无疑提高了入门门槛。为解决这一痛点，随即开发了OpenHands PC部署助手V2.0，旨在用图形化界面封装复杂的Docker部署流程，使不具备技术背景的用户也能轻松部署和管理OpenHands服务。
-&lt;img src=&quot;https:&#x2F;&#x2F;polly.wang&#x2F;openhands-starter-windows-v2&#x2F;OpenHands_Starter.png&quot; alt=&quot;OpenHands Starter&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;er-ji-zhu-zhan-xuan-ze&quot;&gt;二、技术栈选择&lt;&#x2F;h2&gt;
+&lt;img src=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;openhands-starter-windows-v2&#x2F;OpenHands_Starter.png&quot; alt=&quot;OpenHands Starter&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;er-ji-shu-zhan-xuan-ze&quot;&gt;二、技术栈选择&lt;&#x2F;h2&gt;
 &lt;p&gt;在技术选型上，考虑了跨平台性、开发效率和用户体验：&lt;&#x2F;p&gt;
 &lt;ol&gt;
 &lt;li&gt;&lt;strong&gt;Python&lt;&#x2F;strong&gt; - 作为主要开发语言，兼具开发效率和强大的生态系统&lt;&#x2F;li&gt;
@@ -6354,7 +6606,7 @@ LICENSE 文件存在&lt;&#x2F;li&gt;
 &lt;p&gt;每个模块职责单一，减少耦合性，提高代码可维护性。这种设计能够独立优化各个组件，例如改进Docker命令而不影响UI层。&lt;&#x2F;p&gt;
 &lt;details&gt;
 &lt;summary&gt;OpenHands Starter v2.0 架构 (点击展开)&lt;&#x2F;summary&gt;
-&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;polly.wang&#x2F;openhands-starter-windows-v2&#x2F;OpenHands_Starter_Architecture_v2.svg&quot; alt=&quot;OpenHands Starter&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;openhands-starter-windows-v2&#x2F;OpenHands_Starter_Architecture_v2.svg&quot; alt=&quot;OpenHands Starter&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
 &lt;&#x2F;details&gt;
 &lt;h2 id=&quot;si-guan-jian-gong-neng-shi-xian&quot;&gt;四、关键功能实现&lt;&#x2F;h2&gt;
 &lt;h3 id=&quot;4-1-zhi-neng-xi-tong-jian-ce&quot;&gt;4.1 智能系统检测&lt;&#x2F;h3&gt;
@@ -6376,7 +6628,7 @@ LICENSE 文件存在&lt;&#x2F;li&gt;
 &lt;p&gt;系统检查是应用最核心的功能之一，通过全面检测用户系统环境，确保满足Docker运行的所有前提条件，为用户提供明确的指导。&lt;&#x2F;p&gt;
 &lt;details&gt;
 &lt;summary&gt;OpenHands Starter v2.0 检测流程 (点击展开)&lt;&#x2F;summary&gt;
-&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;polly.wang&#x2F;openhands-starter-windows-v2&#x2F;OpenHands_Starter_Workflow_v2.svg&quot; alt=&quot;OpenHands Starter&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;openhands-starter-windows-v2&#x2F;OpenHands_Starter_Workflow_v2.svg&quot; alt=&quot;OpenHands Starter&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
 &lt;&#x2F;details&gt;
 &lt;h3 id=&quot;4-2-dockercao-zuo-feng-zhuang&quot;&gt;4.2 Docker操作封装&lt;&#x2F;h3&gt;
 &lt;pre data-lang=&quot;python&quot; style=&quot;background-color:#2b303b;color:#c0c5ce;&quot; class=&quot;language-python &quot;&gt;&lt;code class=&quot;language-python&quot; data-lang=&quot;python&quot;&gt;&lt;span style=&quot;color:#b48ead;&quot;&gt;def &lt;&#x2F;span&gt;&lt;span style=&quot;color:#8fa1b3;&quot;&gt;start_openhands&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;self&lt;&#x2F;span&gt;&lt;span&gt;, &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;compose_file&lt;&#x2F;span&gt;&lt;span&gt;):
@@ -6441,7 +6693,7 @@ LICENSE 文件存在&lt;&#x2F;li&gt;
 &lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#65737e;&quot;&gt;# 设置托盘菜单
 &lt;&#x2F;span&gt;&lt;span&gt;    &lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;self&lt;&#x2F;span&gt;&lt;span&gt;.tray_icon.&lt;&#x2F;span&gt;&lt;span style=&quot;color:#bf616a;&quot;&gt;setContextMenu&lt;&#x2F;span&gt;&lt;span&gt;(tray_menu)
 &lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;h2 id=&quot;wu-jie-jue-de-ji-zhu-nan-ti&quot;&gt;五、解决的技术难题&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;wu-jie-jue-de-ji-shu-nan-ti&quot;&gt;五、解决的技术难题&lt;&#x2F;h2&gt;
 &lt;h3 id=&quot;5-1-qlabelque-shao-textchangedxin-hao&quot;&gt;5.1 QLabel缺少textChanged信号&lt;&#x2F;h3&gt;
 &lt;p&gt;在开发过程中，发现QLabel类没有textChanged信号，这影响了向导页面字段状态的自动更新。&lt;&#x2F;p&gt;
 &lt;p&gt;&lt;strong&gt;解决方案&lt;&#x2F;strong&gt;：创建自定义SignalLabel类继承QLabel，并添加所需的信号：&lt;&#x2F;p&gt;
@@ -6520,13 +6772,19 @@ LICENSE 文件存在&lt;&#x2F;li&gt;
         <title>OpenHands Starter (Windows) 一键启动工具设计与实现</title>
         <published>2025-03-10T00:00:00+00:00</published>
         <updated>2025-03-10T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/openhands-auto-starter-windows/" type="text/html"/>
-        <id>https://polly.wang/openhands-auto-starter-windows/</id>
         
-        <content type="html">&lt;!--
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/openhands-auto-starter-windows/"/>
+        <id>https://baoli.wang/openhands-auto-starter-windows/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/openhands-auto-starter-windows/">&lt;!--
 
 Polly2014: 我想使用python写一个程序，放在Devbox中运行（是Windows系统），可能PC端 程序的主要作用是提供一个界面，可以实现如下功能
 
@@ -6556,7 +6814,7 @@ Polly2014: 我想使用python写一个程序，放在Devbox中运行（是Window
 &lt;p&gt;随着 AI 在开发工作中的普及，个人化 AI 助手平台 OpenHands 逐渐成为许多开发者的得力工具。然而，由于 OpenHands 基于 Docker 容器环境运行，对非技术人员来说，设置和运行过程可能存在一定门槛。为改善用户体验，我开发了一个 Windows 下的 OpenHands 一键启动工具，实现了环境检测、自动配置和一键部署等功能。本文将详细介绍这个工具的设计思路和实现过程。&lt;&#x2F;p&gt;
 &lt;details&gt;
 &lt;summary&gt;OpenHands Starter 界面 (点击展开)&lt;&#x2F;summary&gt;
-&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;polly.wang&#x2F;openhands-auto-starter-windows&#x2F;OpenHands_Starter.png&quot; alt=&quot;OpenHands Starter&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;openhands-auto-starter-windows&#x2F;OpenHands_Starter.png&quot; alt=&quot;OpenHands Starter&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
 &lt;&#x2F;details&gt;
 &lt;h2 id=&quot;gong-neng-xu-qiu-fen-xi&quot;&gt;功能需求分析&lt;&#x2F;h2&gt;
 &lt;p&gt;在开发之前，我首先明确了工具应具备的核心功能：&lt;&#x2F;p&gt;
@@ -6573,7 +6831,7 @@ Polly2014: 我想使用python写一个程序，放在Devbox中运行（是Window
 &lt;li&gt;&lt;strong&gt;错误处理&lt;&#x2F;strong&gt; - 提供详细的错误提示和恢复方案&lt;&#x2F;li&gt;
 &lt;li&gt;&lt;strong&gt;实时反馈&lt;&#x2F;strong&gt; - 通过进度条和状态提示提供实时操作反馈&lt;&#x2F;li&gt;
 &lt;&#x2F;ul&gt;
-&lt;h2 id=&quot;ji-zhu-zhan-xuan-ze&quot;&gt;技术栈选择&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;ji-shu-zhan-xuan-ze&quot;&gt;技术栈选择&lt;&#x2F;h2&gt;
 &lt;p&gt;经过调研，我选择了以下技术栈：&lt;&#x2F;p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;编程语言&lt;&#x2F;strong&gt;: Python 3.x&lt;&#x2F;li&gt;
@@ -6586,7 +6844,7 @@ Polly2014: 我想使用python写一个程序，放在Devbox中运行（是Window
 &lt;h3 id=&quot;zheng-ti-jia-gou&quot;&gt;整体架构&lt;&#x2F;h3&gt;
 &lt;details&gt;
 &lt;summary&gt;OpenHands Starter 架构图 (点击展开)&lt;&#x2F;summary&gt;
-&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;polly.wang&#x2F;openhands-auto-starter-windows&#x2F;OpenHands_Starter_Architecture.png&quot; alt=&quot;OpenHands Starter 架构图&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;openhands-auto-starter-windows&#x2F;OpenHands_Starter_Architecture.png&quot; alt=&quot;OpenHands Starter 架构图&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
 &lt;&#x2F;details&gt;
 &lt;p&gt;该工具采用简单的分层架构：&lt;&#x2F;p&gt;
 &lt;ol&gt;
@@ -6606,7 +6864,7 @@ Polly2014: 我想使用python写一个程序，放在Devbox中运行（是Window
 &lt;&#x2F;ul&gt;
 &lt;details&gt;
 &lt;summary&gt;OpenHands 状态流转图 (点击展开)&lt;&#x2F;summary&gt;
-&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;polly.wang&#x2F;openhands-auto-starter-windows&#x2F;OpenHands_State_Flow.svg&quot; alt=&quot;OpenHands State Flow&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;img src=&quot;https:&#x2F;&#x2F;baoli.wang&#x2F;openhands-auto-starter-windows&#x2F;OpenHands_State_Flow.svg&quot; alt=&quot;OpenHands State Flow&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
 &lt;&#x2F;details&gt;
 &lt;h2 id=&quot;dai-ma-shi-xian&quot;&gt;代码实现&lt;&#x2F;h2&gt;
 &lt;h3 id=&quot;1-fu-wu-ceng-shi-xian-dockerservice-lei&quot;&gt;1. 服务层实现 - DockerService 类&lt;&#x2F;h3&gt;

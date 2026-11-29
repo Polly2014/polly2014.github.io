@@ -2,25 +2,31 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
     <title>Polly Blog - AI Assistant, Tutorials, and Insights - Computer Use</title>
     <subtitle>Explore Polly Blog for AI tutorials, insights, and updates on cutting-edge technology.</subtitle>
-    <link href="https://polly.wang/tags/computer-use/atom.xml" rel="self" type="application/atom+xml"/>
-    <link href="https://polly.wang"/>
+    <link rel="self" type="application/atom+xml" href="https://baoli.wang/tags/computer-use/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://baoli.wang"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
     <updated>2026-06-05T00:00:00+00:00</updated>
-    <id>https://polly.wang/tags/computer-use/atom.xml</id>
+    <id>https://baoli.wang/tags/computer-use/atom.xml</id>
     <entry xml:lang="en">
         <title>让 Codex 用上自家代理：一次 SSE 空行引发的血案</title>
         <published>2026-06-05T00:00:00+00:00</published>
         <updated>2026-06-05T00:00:00+00:00</updated>
-        <author>
-          <name>Unknown</name>
-        </author>
-        <link rel="alternate" href="https://polly.wang/codex-meets-copilotx/" type="text/html"/>
-        <id>https://polly.wang/codex-meets-copilotx/</id>
         
-        <content type="html">&lt;p&gt;最近 Codex 的 Computer Use 能力刷屏了——让模型直接看屏幕、点窗口、读截图，俨然一个住在桌面里的 Agent。我也想一探究竟，于是把 Codex 桌面端接到了自家的 CopilotX 代理上。&lt;&#x2F;p&gt;
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/codex-meets-copilotx/"/>
+        <id>https://baoli.wang/codex-meets-copilotx/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/codex-meets-copilotx/">&lt;p&gt;最近 Codex 的 Computer Use 能力刷屏了——让模型直接看屏幕、点窗口、读截图，俨然一个住在桌面里的 Agent。我也想一探究竟，于是把 Codex 桌面端接到了自家的 CopilotX 代理上。&lt;&#x2F;p&gt;
 &lt;p&gt;刚跑通的时候是真的爽：我让它&amp;quot;只描述当前可见窗口、不要操作&amp;quot;，它老老实实用 Computer Use 看了一眼桌面，连接层崩了还会自己恢复重试，最后准确报出了 VS Code、Edge、Chrome、Teams 一堆窗口。体验拉满。&lt;&#x2F;p&gt;
 &lt;p&gt;但在这之前，我先掉进了一个坑里——一个藏在&lt;strong&gt;一行 &lt;code&gt;if line:&lt;&#x2F;code&gt;&lt;&#x2F;strong&gt; 后面的坑。这篇就记录我怎么把它揪出来的。&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;bei-jing-copilotx-shi-shi-yao&quot;&gt;背景：CopilotX 是什么&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;bei-jing-copilotx-shi-shen-me&quot;&gt;背景：CopilotX 是什么&lt;&#x2F;h2&gt;
 &lt;p&gt;CopilotX 是我自己写的一个小代理，把常用的大模型能力转译成标准 API，平时 Claude Code 和各种小工具都接它，跑得很稳。它的来龙去脉我之前写过一篇专门的介绍——&lt;a href=&quot;&#x2F;copilotx-turn-copilot-into-local-api&quot;&gt;《一个晚上，把 GitHub Copilot 变成本地 API 服务器》&lt;&#x2F;a&gt;，感兴趣可以翻翻，这里就不展开了。&lt;&#x2F;p&gt;
 &lt;p&gt;这次轮到 Codex。它走的是 OpenAI Responses API（&lt;code&gt;wire_api = &amp;quot;responses&amp;quot;&lt;&#x2F;code&gt;），配置上只要在 &lt;code&gt;~&#x2F;.codex&#x2F;config.toml&lt;&#x2F;code&gt; 里加个自定义 provider、指向我的代理就行——看起来天衣无缝。&lt;&#x2F;p&gt;
 &lt;h2 id=&quot;fan-che-stream-closed-before-response-completed&quot;&gt;翻车：stream closed before response.completed&lt;&#x2F;h2&gt;
