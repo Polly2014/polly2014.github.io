@@ -5,8 +5,119 @@
     <link rel="self" type="application/atom+xml" href="https://baoli.wang/tags/chan-pin-she-ji/atom.xml"/>
     <link rel="alternate" type="text/html" href="https://baoli.wang"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
-    <updated>2026-03-26T00:00:00+00:00</updated>
+    <updated>2026-12-19T00:00:00+00:00</updated>
     <id>https://baoli.wang/tags/chan-pin-she-ji/atom.xml</id>
+    <entry xml:lang="en">
+        <title>从一个 API 代理到 AI Gateway：CopilotX 3.0 的设计进化</title>
+        <published>2026-12-19T00:00:00+00:00</published>
+        <updated>2026-12-19T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://baoli.wang/copilotx-console-design-evolution/"/>
+        <id>https://baoli.wang/copilotx-console-design-evolution/</id>
+        
+        <content type="html" xml:base="https://baoli.wang/copilotx-console-design-evolution/">&lt;p&gt;四月，给 CopilotX 做完第一版 Dashboard，我在当时那篇博文的最后写了一句相当自信的话：&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;下次有人问我「CopilotX 省了多少钱」，我终于不用说「大概」了。打开 Dashboard，数字就在那里。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;八个月后，我打开 Dashboard。数字确实在那里。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;2。&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;这是一次模型调用的输入 Token 数。往下翻，下一次也是 2，再下一次还是 2。有一条记录尤其好玩：输入 2，输出 934。&lt;/p&gt;
+&lt;p&gt;我明明在让它读代码啊。&lt;/p&gt;
+&lt;p&gt;那天晚上，我原本只想查两件事：最近用得最顺手的那一路，怎么在年度热力图上没什么存在感？还有，请求列表里这串奇怪的数字到底准不准，为什么旁边一直没标价？&lt;/p&gt;
+&lt;p&gt;最后，CopilotX 换了一整套控制台。标题里的 &lt;strong&gt;3.0 指的是 Console 这次大改版&lt;/strong&gt;。文中展示的是目前上线的 3.1 界面，服务端仍是 2.8.0。&lt;/p&gt;
+&lt;h2 id=&quot;116-ci-qing-qiu-yi-ci-du-mei-diu&quot;&gt;116 次请求，一次都没丢&lt;/h2&gt;
+&lt;p&gt;最早，CopilotX 只往一个地方转发请求。现在它接了三个模型来源。为了方便对照，下面的文字和截图统一用 Provider A、B、C 代称。&lt;/p&gt;
+&lt;p&gt;我最先怀疑的是，新接进来的 C 走了另一条路，统计没跟上。&lt;/p&gt;
+&lt;p&gt;把 12 月 19 日截至排查时的记录按来源拆开，当天有请求的只有两路。日期按 UTC 算。&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;来源&lt;/th&gt;&lt;th style=&quot;text-align: right&quot;&gt;请求数&lt;/th&gt;&lt;th style=&quot;text-align: right&quot;&gt;当时记录的 Token&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;Provider A&lt;/td&gt;&lt;td style=&quot;text-align: right&quot;&gt;278&lt;/td&gt;&lt;td style=&quot;text-align: right&quot;&gt;4,674,735&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Provider C&lt;/td&gt;&lt;td style=&quot;text-align: right&quot;&gt;116&lt;/td&gt;&lt;td style=&quot;text-align: right&quot;&gt;96,892&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;合计&lt;/td&gt;&lt;td style=&quot;text-align: right&quot;&gt;394&lt;/td&gt;&lt;td style=&quot;text-align: right&quot;&gt;4,771,627&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;278 加 116，正好 394。再去对热力图当天那个小方格，里面也是 394。&lt;/p&gt;
+&lt;p&gt;但如果把两列分别算成百分比，C 占了将近 &lt;strong&gt;三成的请求，却只占了约 2% 的 Token&lt;/strong&gt;。偏偏那张图是按 Token 上色的。全年最忙的一天又冲到了 20 多亿，拿它当色阶上限，一天跑几百万也只能分到最浅的那一档。&lt;/p&gt;
+&lt;p&gt;原来我一直在看一张用量图，心里问的却是「最近用得勤不勤」。&lt;/p&gt;
+&lt;p&gt;这能解释颜色，解释不了那个 2。把这 116 次请求单独拎出来，&lt;strong&gt;其中 115 次的输入都是 2&lt;/strong&gt;。这才是值得往下追的地方。&lt;/p&gt;
+&lt;h2 id=&quot;yi-bi-suan-de-si-hao-bu-chai-de-cuo-zhang&quot;&gt;一笔算得丝毫不差的错账&lt;/h2&gt;
+&lt;p&gt;为了看清楚上游到底回了什么，我和 AI 做了个小实验：准备一段足够长的合成文本，让模型只回一个 OK。第一次写入缓存，之后重复发送相同的内容。&lt;/p&gt;
+&lt;p&gt;下面是两次响应里和用量有关的数字：&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;上游返回的计数&lt;/th&gt;&lt;th style=&quot;text-align: right&quot;&gt;第一次：写入缓存&lt;/th&gt;&lt;th style=&quot;text-align: right&quot;&gt;再请求：命中缓存&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;普通输入 &lt;code&gt;input_tokens&lt;/code&gt;&lt;/td&gt;&lt;td style=&quot;text-align: right&quot;&gt;10&lt;/td&gt;&lt;td style=&quot;text-align: right&quot;&gt;10&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;缓存写入 &lt;code&gt;cache_creation_input_tokens&lt;/code&gt;&lt;/td&gt;&lt;td style=&quot;text-align: right&quot;&gt;7,661&lt;/td&gt;&lt;td style=&quot;text-align: right&quot;&gt;0&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;缓存读取 &lt;code&gt;cache_read_input_tokens&lt;/code&gt;&lt;/td&gt;&lt;td style=&quot;text-align: right&quot;&gt;0&lt;/td&gt;&lt;td style=&quot;text-align: right&quot;&gt;7,661&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;输出 &lt;code&gt;output_tokens&lt;/code&gt;&lt;/td&gt;&lt;td style=&quot;text-align: right&quot;&gt;4&lt;/td&gt;&lt;td style=&quot;text-align: right&quot;&gt;4&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;旧控制台只读了第一行和最后一行。输入 10，输出 4，总数 14。拿这三个数字互相校验，永远正确。&lt;/p&gt;
+&lt;p&gt;中间两行才是那段长文本。&lt;/p&gt;
+&lt;p&gt;如果想知道模型这次看到了多少输入，在这条 Messages 链路上，三类输入要加起来：&lt;strong&gt;10 + 7,661 = 7,671&lt;/strong&gt;。换成另一种已经把缓存命中计入输入总量的接口，再照搬这个加法，就会多算一遍。&lt;/p&gt;
+&lt;p&gt;流式响应还藏着一个小坑。开头的事件说写了 7,661，快结束时又说写了 7,661。两次报的是同一笔用量的累计值。像比赛中途看了两次记分牌，总不能把比分加起来。&lt;/p&gt;
+&lt;p&gt;修完之后，用流式和非流式各跑了一次。两次都命中了缓存，每次 7,671 个输入、4 个输出。回头再看那个小方格：&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;&lt;/th&gt;&lt;th style=&quot;text-align: right&quot;&gt;验收前&lt;/th&gt;&lt;th style=&quot;text-align: right&quot;&gt;验收后&lt;/th&gt;&lt;th style=&quot;text-align: right&quot;&gt;增量&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;Provider C 请求&lt;/td&gt;&lt;td style=&quot;text-align: right&quot;&gt;116&lt;/td&gt;&lt;td style=&quot;text-align: right&quot;&gt;118&lt;/td&gt;&lt;td style=&quot;text-align: right&quot;&gt;2&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Provider C Token&lt;/td&gt;&lt;td style=&quot;text-align: right&quot;&gt;96,892&lt;/td&gt;&lt;td style=&quot;text-align: right&quot;&gt;112,242&lt;/td&gt;&lt;td style=&quot;text-align: right&quot;&gt;15,350&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;7,675 × 2，正好 15,350。这次我才放心。等式左边是上游实际返回的两次用量，右边是用户最后看到的那格数据。中间隔着流式解析、写库、汇总和筛选。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;拿同一张表里的三列互相验算，发现不了整张表都没记的东西。&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;至于之前那 115 个「2」，旧记录没有保留缓存明细，没法逐条还原。我决定让它们留在原处。拿今天的命中率去补昨天的账，图倒是会好看不少。&lt;/p&gt;
+&lt;p&gt;还有四月那句「省了多少钱」，也得收回来。命中缓存的 7,661 个 Token 算进上下文，不等于它们该按普通输入的价格收费。现在控制台展示的是&lt;strong&gt;参考估价&lt;/strong&gt;：缓存暂按普通输入价折算，没有专属价格的模型标明使用默认费率。它能帮我比较用量规模，不能替我报账，更不能证明我省了多少钱。&lt;/p&gt;
+&lt;h2 id=&quot;wo-wen-ai-zhe-ge-hou-tai-dao-di-hao-bu-hao-kan&quot;&gt;我问 AI，这个后台到底好不好看&lt;/h2&gt;
+&lt;p&gt;账对完了，我顺嘴问了一句：&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;整个 CopilotX 的 UI 你怎么看（听说你的审美巨棒）&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;它回了我一句：&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;CopilotX 的工程成熟度已经超过了它的视觉成熟度。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;还给品牌辨识度打了 4 分。好家伙。&lt;/p&gt;
+&lt;p&gt;我让它先别动页面，给旧版截个图。等新版做好，把两张图放在一起，我给自己出了道题：&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;假如现在有人说「刚刚有点慢」，我会先去哪儿看？&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;封面和正文截图均用模拟数据渲染，来源、模型和请求路径使用示例名称。上面的排查数字和验收增量来自实际记录。&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;改版前&lt;/strong&gt; · 一年里哪天最忙，过去七天哪个模型用得最多？&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/copilotx-console-design-evolution/before.png&quot; alt=&quot;改版前的 CopilotX：顶部挤着连接状态、筛选和导航，首屏中央是年度热力图与两个环形图&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;改版后&lt;/strong&gt; · 流量什么时候开始变的，变的是哪一路？&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/copilotx-console-design-evolution/console-31.png&quot; alt=&quot;新版 CopilotX：按来源拆开的流量趋势和连接状态并排展示，下方是年度热力图与模型排名&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;两张图右上角的平均延迟几乎一模一样。看旧版，我读完那个「2.4 秒」，就得去下面一行行翻请求。看新版，我会先把时间切到最近 24 小时，看看刚才那一段，哪一路的流量和平时不一样。&lt;/p&gt;
+&lt;p&gt;流量高不代表响应一定慢。但我知道该先筛出哪一组请求，去看它们各自的耗时了。&lt;/p&gt;
+&lt;h2 id=&quot;ba-di-yi-yan-liu-gei-bian-hua&quot;&gt;把第一眼留给变化&lt;/h2&gt;
+&lt;p&gt;只有一个上游的时候，客户端发请求，代理转过去，模型回了，事情就算办完了。现在，同一个模型名可能出现在两个来源里，同一个用户手里的两把 Key 也可能有不同的访问范围。连接还在，模型未必能用；模型能用，某个客户端也未必有权限。&lt;/p&gt;
+&lt;p&gt;从 API 代理走到 AI Gateway，我对首页的要求也变了。除了告诉我「它干了多少活」，还得帮我决定&lt;strong&gt;下一步该查哪儿&lt;/strong&gt;。&lt;/p&gt;
+&lt;p&gt;比如图里蓝线和绿线的峰值差了一天。把鼠标移上去，能读出各来源在那个时间段的用量。再从 Tokens 切到 Requests，如果请求数没怎么变，Token 却涨了很多，下一步我会先点开几条请求，看看是不是上下文变长了。&lt;/p&gt;
+&lt;p&gt;右边 Provider C 的状态特意写成了 &lt;strong&gt;Connected&lt;/strong&gt;。这盏灯只说明网关能连通。旁边的成功率来自已经发生的请求，刷新页面不会为了点亮一盏绿灯，把目录里的模型挨个调用一遍。&lt;/p&gt;
+&lt;p&gt;这里有个我很在意的区别：没有人用过某个模型，和有人用过且全部成功，在界面上就不应该长得一样。&lt;/p&gt;
+&lt;p&gt;顺着一条异常请求点进去，才轮到协议、耗时、缓存读写和估价明细出场。至于找模型、复制 ID、给应用单独建一把 Key，这些偶尔才做的事，搬去了左边。&lt;/p&gt;
+&lt;h2 id=&quot;yi-ge-github-lao-yong-hu-de-jian-chi&quot;&gt;一个 GitHub 老用户的坚持&lt;/h2&gt;
+&lt;p&gt;旧版里有一样东西，我从一开始就舍不得删。聊到首页该放什么的时候，我特意问了 AI 一句：&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;热力图还会保留么，我还挺喜欢的（GitHub 老用户哈哈）&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;我喜欢的是那一片密密实实的小方格。屏幕再宽，一年也就五十多周，没必要让每个星期跟着显示器一起长胖。&lt;/p&gt;
+&lt;p&gt;所以新版里，热力图只占左栏，和上面的趋势图对齐。每格宽高比固定为 1:1，最大边长 13 像素。拿 390 到 1,920 像素之间的六种视口实测，每个格子的宽高差都是 0。手机上横向滑动日历就好。&lt;/p&gt;
+&lt;p&gt;下方多出来的三个数字，各自回答一件事：这一年有多少天用过，算到今天连续用了几天，最忙的一天用了多少。&lt;/p&gt;
+&lt;p&gt;前两个只认当天有没有请求。第三个跟着开关走。&lt;strong&gt;哪怕一次请求没记到 Token，也不能因此抹掉我用过它的那一天。&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;右边那块地方，我留给了模型排名。现在可以把同一组模型按请求数、Token、参考费用分别排一次。排在第一位的未必总是同一个。遇到不同来源的同名模型，也分开算。&lt;/p&gt;
+&lt;p&gt;上线验收时，这张榜单又让我追了 85 个 Token。选中 Provider A，时间拉到 90 天，把所有模型的 Token 加起来，比页面顶部的总数少了 85。翻回原始记录，这 85 个 Token 都没有模型名。&lt;/p&gt;
+&lt;p&gt;这回我没改数字。总量回答的是「一共用了多少」，榜单回答的是「能归到哪个模型名下」。差额有了去处，我就能接受它们不相等。&lt;/p&gt;
+&lt;p&gt;切到 API Formats，横条展示各协议的请求占比。原来两个环形图占的地方，现在一张卡片就够了。最后一个用到 Chart.js 的地方也随之消失，控制台不再需要从外部 CDN 拉图表库。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/copilotx-console-design-evolution/formats.png&quot; alt=&quot;切换到 Requests 和 API Formats 之后，左边按请求数显示每日峰值，右边按协议拆分请求&quot; /&gt;&lt;/p&gt;
+&lt;h2 id=&quot;si-yue-de-na-ge-fu-zeng-pin&quot;&gt;四月的那个「附赠品」&lt;/h2&gt;
+&lt;p&gt;翻回四月那篇文章，我还找到另一句话：&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;Dashboard 只是个附赠品。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;当时真是这么想的。客户端能调通模型，谁还会专门打开代理的网页？&lt;/p&gt;
+&lt;p&gt;八个月后，我为了这个「附赠品」，让 AI 在六种屏幕宽度下量了一遍小方格。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/copilotx-console-design-evolution/dark.png&quot; alt=&quot;深色模式下的 CopilotX Console 3.1，蓝色流量曲线下方是一整年的绿色方格&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;如果把今晚的对话倒过来看，挺有意思。最后我在意的是一个格子有多宽。最开始我在意的是，这个格子里到底有没有算上我的请求。&lt;/p&gt;
+&lt;p&gt;四月那句「数字就在那里」，我现在会多接半句。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;鼠标停在那一格上，我得知道它是怎么算出来的。&lt;/strong&gt;&lt;/p&gt;
+</content>
+        
+    </entry>
     <entry xml:lang="en">
         <title>凌晨一点的北冥狂想：从灵魂迁移到灵魂竞技场</title>
         <published>2026-03-26T00:00:00+00:00</published>
