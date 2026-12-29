@@ -1,5 +1,8 @@
 // Polly's Blog — Service Worker (Cache-first for static, network-first for pages)
-const CACHE_NAME = 'polly-blog-v6';
+const CACHE_NAME = 'polly-blog-v8';
+// Local authoring must never pair fresh HTML with stale cache-first CSS.
+// The production domain retains its original offline caching behavior.
+const LOCAL_PREVIEW = ['localhost', '127.0.0.1', '[::1]'].includes(self.location.hostname);
 const STATIC_ASSETS = [
   '/',
   '/css/style.css',
@@ -11,6 +14,10 @@ const STATIC_ASSETS = [
 
 // Install: cache static assets
 self.addEventListener('install', function(e) {
+  if (LOCAL_PREVIEW) {
+    e.waitUntil(self.skipWaiting());
+    return;
+  }
   e.waitUntil(
     caches.open(CACHE_NAME).then(function(cache) {
       return cache.addAll(STATIC_ASSETS);
@@ -24,7 +31,7 @@ self.addEventListener('activate', function(e) {
   e.waitUntil(
     caches.keys().then(function(names) {
       return Promise.all(
-        names.filter(function(n) { return n !== CACHE_NAME; })
+        names.filter(function(n) { return LOCAL_PREVIEW ? n.startsWith('polly-blog-') : n !== CACHE_NAME; })
              .map(function(n) { return caches.delete(n); })
       );
     })
@@ -38,6 +45,11 @@ self.addEventListener('fetch', function(e) {
 
   // Skip non-GET and cross-origin
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+
+  if (LOCAL_PREVIEW) {
+    e.respondWith(fetch(e.request, { cache: 'no-store' }));
+    return;
+  }
 
   // HTML pages: network first, fall back to cache
   if (e.request.headers.get('accept') && e.request.headers.get('accept').includes('text/html')) {

@@ -10,7 +10,7 @@ class PollyChat {
     constructor(options = {}) {
         this.apiUrl = options.apiUrl || 'https://api.polly.wang';
         this.apiKey = options.apiKey || '';
-        this.model = options.model || 'claude-sonnet-4.6';
+        this.model = options.model || 'gpt-5.6-terra';
         this.systemPrompt = '';
         this.messages = [];
         this.isStreaming = false;
@@ -509,22 +509,28 @@ class PollyChat {
             title = 'Authentication error';
             detail = 'API key issue. This is a bug — Polly will fix it soon!';
             showRetry = false;
-        } else if (error.message?.includes('Failed to fetch') || error.message?.includes('NetworkError')) {
+        } else if (
+            error.message?.includes('Failed to fetch') ||
+            error.message?.includes('NetworkError') ||
+            error.message?.includes('Load failed')
+        ) {
             icon = '📡';
-            title = 'Network error';
-            detail = 'Please check your internet connection and try again.';
+            title = 'Connection interrupted';
+            detail = 'The stream dropped mid-way. Tap Retry to ask again.';
         } else {
-            icon = '😅';
+            icon = '⚠️';
             title = 'Something went wrong';
             detail = error.message || 'Unknown error';
         }
 
         bubble.innerHTML = `
             <div class="chat-error">
-                <div class="chat-error-icon">${icon}</div>
-                <div class="chat-error-title">${title}</div>
+                <div class="chat-error-header">
+                    <span class="chat-error-icon" aria-hidden="true">${icon}</span>
+                    <span class="chat-error-title">${title}</span>
+                </div>
                 <div class="chat-error-detail">${detail}</div>
-                ${showRetry ? '<button class="chat-error-retry" onclick="window.pollyChat.retryLast()"><svg class="icon"><use href="#i-redo-alt"/></svg> Retry</button>' : ''}
+                ${showRetry ? '<button type="button" class="chat-error-retry" onclick="window.pollyChat.retryLast()"><svg class="icon"><use href="#i-redo-alt"/></svg><span>Retry</span></button>' : ''}
             </div>
         `;
         // 错误时确保 bubble 可见（appendMessage 创建时 bubble 默认 display:none）
@@ -537,9 +543,15 @@ class PollyChat {
      */
     async retryLast() {
         if (this.isStreaming) return;
-        // 移除最后一条 assistant 消息（错误消息）
-        const lastBubble = this.chatBox.querySelector('.message-container:last-child .polly-message');
+        // 定位最后一条 assistant 气泡（.polly-message 挂在 .message-container 自身上）
+        const lastContainer = this.chatBox.querySelector('.message-container.polly-message:last-child');
+        const lastBubble = lastContainer?.querySelector('.chat-bubble.polly');
         if (!lastBubble) return;
+
+        // 清理上次失败残留的 thinking trace 与内部引用，避免重复堆叠
+        lastContainer.querySelectorAll('.trace-stack').forEach(el => el.remove());
+        lastBubble._traceStack = null;
+        lastBubble._answerEl = null;
 
         // 移除消息历史中最后一条 assistant（如果有的话）
         if (this.messages.length && this.messages[this.messages.length - 1].role === 'assistant') {
@@ -550,6 +562,7 @@ class PollyChat {
         this.input.disabled = true;
         this.sendBtn.disabled = true;
         lastBubble.innerHTML = '';
+        lastBubble.style.display = 'none';
 
         try {
             await this.streamResponseWithRetry(lastBubble);
@@ -617,6 +630,7 @@ class PollyChat {
         // Phase 4: thinking trace 卡片栈（每个 tool 调用 = 一张独立卡片）
         // 结构：[trace-stack(动态卡片们)] [chat-answer(最终答案)]
         const traceStartTs = Date.now();
+        let thinkingEndTs = null;
         let traceCardCount = 0;
         let pendingThinkingCard = null;  // 当前尚未匹配 tool_call 的 thinking 卡片
         let lastToolCard = null;          // 最近一张 tool_call 卡片，用于合并 tool_result
@@ -721,7 +735,8 @@ class PollyChat {
                 c.classList.remove('thinking', 'running');
                 c.classList.add('done');
             }
-            const elapsed = Math.round((Date.now() - traceStartTs) / 1000);
+            const endTs = thinkingEndTs || Date.now();
+            const elapsed = Math.max(1, Math.round((endTs - traceStartTs) / 1000));
             const summary = document.createElement('div');
             summary.className = 'trace-summary';
             summary.innerHTML = `
@@ -805,7 +820,10 @@ class PollyChat {
                     if (event.type === 'content_block_delta') {
                         const delta = event.delta?.text || '';
                         fullText += delta;
-                        // 首次收到文字时，淡出 thinking dots，但保留 trace 完整可见
+                        if (thinkingEndTs === null && delta) {
+                            thinkingEndTs = Date.now();
+                        }
+                        // 首次收到文字时，淡出 thinking dots
                         if (bubble._thinkingEl) {
                             bubble._thinkingEl.classList.add('fade-out');
                             const el = bubble._thinkingEl;
@@ -824,6 +842,10 @@ class PollyChat {
                             `;
                             pendingThinkingCard = null;
                         }
+                        // 首字到达即结算思考耗时并折叠 trace
+                        if (thinkingEndTs !== null && typeof bubble._finalizeTrace === 'function') {
+                            bubble._finalizeTrace();
+                        }
                         const ansEl = ensureAnswerEl();
                         ansEl.innerHTML = this.renderMarkdown(fullText);
                         this.scrollToBottom();
@@ -831,7 +853,12 @@ class PollyChat {
                     
                     // OpenAI 格式 (fallback)
                     if (event.choices?.[0]?.delta?.content) {
-                        fullText += event.choices[0].delta.content;
+                        const delta = event.choices[0].delta.content;
+                        fullText += delta;
+                        if (thinkingEndTs === null && delta) {
+                            thinkingEndTs = Date.now();
+                            if (typeof bubble._finalizeTrace === 'function') bubble._finalizeTrace();
+                        }
                         const ansEl = ensureAnswerEl();
                         ansEl.innerHTML = this.renderMarkdown(fullText);
                         this.scrollToBottom();
@@ -847,9 +874,9 @@ class PollyChat {
         // 流结束：把 thinking trace 折叠为 "Thought for Xs · N steps" 摘要
         if (typeof bubble._finalizeTrace === 'function') bubble._finalizeTrace();
         
-        // trace 持久化所需的元数据
+        // trace 持久化所需的元数据（使用首字到达时间，而非流结束时间）
         const traceMeta = traceEvents.length > 0
-            ? { events: traceEvents, elapsed_ms: Date.now() - traceStartTs }
+            ? { events: traceEvents, elapsed_ms: (thinkingEndTs || Date.now()) - traceStartTs }
             : null;
         
         // 保存完整回复到历史（带 trace）
