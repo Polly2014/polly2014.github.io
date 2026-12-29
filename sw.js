@@ -1,5 +1,5 @@
-// Polly's Blog — Service Worker (Cache-first for static, network-first for pages)
-const CACHE_NAME = 'polly-blog-v8';
+// Polly's Blog — Service Worker (Network-first for HTML/JS/CSS, cache-first for images/fonts)
+const CACHE_NAME = 'polly-blog-v9';
 // Local authoring must never pair fresh HTML with stale cache-first CSS.
 // The production domain retains its original offline caching behavior.
 const LOCAL_PREVIEW = ['localhost', '127.0.0.1', '[::1]'].includes(self.location.hostname);
@@ -51,8 +51,12 @@ self.addEventListener('fetch', function(e) {
     return;
   }
 
-  // HTML pages: network first, fall back to cache
-  if (e.request.headers.get('accept') && e.request.headers.get('accept').includes('text/html')) {
+  // HTML, JS, CSS: network first so updates take effect immediately on mobile
+  var isFreshAsset =
+    (e.request.headers.get('accept') && e.request.headers.get('accept').includes('text/html')) ||
+    url.pathname.endsWith('.js') ||
+    url.pathname.endsWith('.css');
+  if (isFreshAsset) {
     e.respondWith(
       fetch(e.request).then(function(resp) {
         var clone = resp.clone();
