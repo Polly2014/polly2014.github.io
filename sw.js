@@ -1,4 +1,4 @@
-const CACHE_NAME = 'polly-blog-v12';
+const CACHE_NAME = 'polly-blog-v13';
 const LOCAL_PREVIEW = ['localhost', '127.0.0.1', '[::1]'].includes(self.location.hostname);
 const FRESH_WINDOW = 10 * 60 * 1000;
 
@@ -22,7 +22,7 @@ self.addEventListener('message', event => {
   const scripts = event.data.scripts.filter(path =>
     /^\/(?:js\/polly-chat|vendor\/js\/(?:marked|purify)\.min)\.js\?h=[a-f0-9]+$/.test(path));
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(
-    ['/', '/images/polly.png', '/polly-prompt.json', ...scripts].map(path => new Request(path, { cache: 'force-cache' }))
+    ['/', '/images/polly.png', ...scripts].map(path => new Request(path, { cache: 'force-cache' }))
   )).catch(error => console.warn('Offline homepage unavailable:', error)));
 });
 
@@ -37,7 +37,7 @@ self.addEventListener('fetch', event => {
   }
 
   const html = request.mode === 'navigate' || request.headers.get('accept')?.includes('text/html');
-  const content = html || ['/polly-prompt.json', '/latest-post.json'].includes(url.pathname);
+  const content = html || ['/latest-post.json'].includes(url.pathname);
   const asset = /\.(js|css|webp|png|jpg|jpeg|ico|svg|woff2?)$/i.test(url.pathname);
   const versioned = url.searchParams.has('h') || url.searchParams.has('v');
   if (content ? url.search || (html && !url.pathname.endsWith('/')) : !asset || (url.search && !versioned)) return;

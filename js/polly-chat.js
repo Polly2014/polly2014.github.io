@@ -6,7 +6,7 @@ class PollyChat {
         this.MAX_TURNS = 25;
         this.EXPIRE_MS = 24 * 60 * 60 * 1000;
         this.turns = [];
-        this.lastGestures = new Map();
+        this.recentGestures = [];
         this.pendingImages = [];
         this.processingImages = 0;
         this.active = null;
@@ -17,50 +17,108 @@ class PollyChat {
         this.imagePreview = document.getElementById('image-preview-container');
         this.newChatBtn = document.getElementById('new-chat-btn');
         this.notice = document.getElementById('chat-notice');
+        this.zh = /^zh/i.test(navigator.language);
+        this.attach = document.getElementById('attach-image');
+        this.resume = document.getElementById('resume-chat');
         this.conversationId = this.conversationKey();
         this.bindEvents();
         this.setupWelcome();
+        const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+        this.measure = options.measureLocal || !local;
+        this.metric('home');
         this.historyReady = this.restoreHistory(this.conversationId);
-        this.promptReady = this.loadPrompt();
+
         const pending = this.input.form.dataset.pending;
         if (pending) {
             delete this.input.form.dataset.pending;
             this.input.readOnly = false;
             this.notice.textContent = '';
         }
-        if (this.input.form.pendingImage) {
-            const file = this.input.form.pendingImage;
-            delete this.input.form.pendingImage;
-            this.processImage(file).then(() => {
+        const {pendingFiles = [], pendingAction} = this.input.form;
+        delete this.input.form.pendingFiles;
+        delete this.input.form.pendingAction;
+        if (pendingFiles.length) {
+            Promise.all(pendingFiles.map(file => this.processImage(file))).then(() => {
                 if (pending && this.pendingImages.length) this.send();
             });
-        } else if (pending) {
-            this.send();
-        }
+        } else if (pending) this.send();
+        else if (pendingAction) this.shortcut(pendingAction);
     }
 
     get isStreaming() {
         return !!this.active;
     }
 
-    async loadPrompt() {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 8000);
-        try {
-            const response = await fetch('/polly-prompt.json', { signal: controller.signal });
-            if (!response.ok) throw new Error(`Prompt HTTP ${response.status}`);
-            const data = await response.json();
-            if (!data.system_prompt?.trim()) throw new Error('Empty system prompt');
-            return data.system_prompt;
-        } catch (error) {
-            console.warn('Polly Chat: prompt unavailable', error);
-            return null;
-        } finally {
-            clearTimeout(timer);
+    t(zh, en) { return this.zh ? zh : en; }
+
+    metric(event, ms) {
+        if (!this.measure) return;
+        fetch(this.apiUrl + '/v1/chat-metrics', {
+            method: 'POST', keepalive: true, headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({event, ms})
+        }).catch(() => {});
+    }
+
+    shortcut({action, slug, title, message, section, hook}) {
+        if (this.active || this.processingImages || this.composing) return;
+        if (action === 'resume') {
+            this.resume.hidden = true;
+            this.input.focus();
+            return;
         }
+        if (this.input.value.trim() || this.pendingImages.length) {
+            this.notice.textContent = this.t('草稿还在，请先发送或清空。', 'Send or clear your draft first.');
+            this.input.focus();
+            return;
+        }
+        const prompts = {
+            about: this.t('认识一下，你是谁呀？','Who are you?'),
+            recent: this.t('最近在忙什么？聊聊你新写的文章吧。','What have you been writing about lately?'),
+            casual: this.t('随便聊聊吧','Let’s chat!'),
+            article: message || this.t('《' + title + '》', '“' + title + '” ') +
+                (hook && hook !== title ? hook : this.t('这篇讲了什么？','What is this about?')),
+        };
+        if (action === 'search') {
+            this.metric('chip_search');
+            this.finding = true;
+            this.input.placeholder = this.t('输入关键词，比如「观潮胜率」', 'Try “CopilotX”');
+            this.notice.textContent = this.t('正在找文章模式，清空后点空白处退出。', 'Clear the field and tap outside to exit search.');
+            this.input.focus();
+            return;
+        }
+        if (!Object.hasOwn(prompts, action)) return;
+        this.metric(message ? 'followup' : 'chip_' + action);
+        this.input.value = prompts[action];
+        this.send(action, slug, section);
+    }
+
+    resetSearch() {
+        this.finding = false;
+        this.input.placeholder = this.defaultPlaceholder;
+        this.notice.textContent = '';
     }
 
     bindEvents() {
+        this.defaultPlaceholder = this.input.placeholder;
+        this.input.addEventListener('blur', () => {
+            if (this.finding && !this.input.value.trim()) this.resetSearch();
+        });
+        this.input.addEventListener('keydown', event => {
+            if (this.finding && event.key === 'Escape') this.resetSearch();
+        });
+        this.container.addEventListener('click', event => {
+            const link = event.target.closest('a');
+            if (link && (link.closest('.latest-chat') || link.origin === 'https://baoli.wang')) {
+                if (link.closest('.latest-chat')) this.metric('latest_read');
+                else {
+                    const reply = link.closest('.assistant-block');
+                    if (reply && !reply.dataset.clicked) {
+                        this.metric('article_click');
+                        reply.dataset.clicked = 'true';
+                    }
+                }
+            }
+        });
         this.input.addEventListener('compositionstart', () => { this.composing = true; });
         this.input.addEventListener('compositionend', () => { this.composing = false; });
         this.input.addEventListener('keydown', event => {
@@ -94,27 +152,20 @@ class PollyChat {
     setupWelcome() {
         const subtitle = document.getElementById('welcome-subtitle');
         const hour = new Date().getHours();
-        if (hour >= 5 && hour < 9) {
-            subtitle.textContent = 'An early bird coder, rare sight ☀️';
-        } else if (hour >= 9 && hour < 12) {
-            subtitle.textContent = 'Polly\'s digital twin, good morning ☕';
-        } else if (hour >= 12 && hour < 14) {
-            subtitle.textContent = 'Lunch break, let\'s chat 🍜';
-        } else if (hour >= 14 && hour < 18) {
-            subtitle.textContent = 'Polly\'s digital twin, always online ☕';
-        } else if (hour >= 18 && hour < 22) {
-            subtitle.textContent = 'After hours, time to unwind 🌆';
-        } else {
-            subtitle.textContent = 'Night owl mode, online 🌙';
-        }
+        const greeting = hour < 5 || hour >= 22 ? this.t('夜深了，我还在。🌙','Night owl mode, online 🌙')
+            : hour < 12 ? this.t('早呀，今天想聊点什么？☕','Good morning, what’s on your mind? ☕')
+            : hour < 14 ? this.t('午休时间，聊点轻松的？🍜','Lunch break, let’s chat 🍜')
+            : hour < 18 ? this.t('我是 Polly 的数字分身，随时在线 ☕', "Polly’s digital twin, always online ☕")
+            : this.t('忙完啦？坐下来聊聊吧。🌆','After hours, time to unwind 🌆');
+        subtitle.textContent = greeting;
         subtitle.classList.add('ready');
         document.getElementById('welcome-chips').classList.add('ready');
     }
 
     async processImage(file) {
-        if (file.size > 10 * 1024 * 1024) return alert('Image too large (max 10MB)');
+        if (file.size > 10 * 1024 * 1024) return alert(this.t('图片不能超过 10 MB', 'Image too large (max 10MB)'));
         if (this.pendingImages.length + this.processingImages >= this.MAX_IMAGES) {
-            return alert(`Up to ${this.MAX_IMAGES} images allowed`);
+            return alert(this.t('最多添加 4 张图片', 'Up to 4 images allowed'));
         }
         const session = this.conversationId;
         this.processingImages++;
@@ -141,7 +192,7 @@ class PollyChat {
         } catch (error) {
             if (session === this.conversationId) {
                 console.error('Image processing failed', error);
-                alert('Failed to process image');
+                alert(this.t('图片处理失败','Failed to process image'));
             }
         } finally {
             URL.revokeObjectURL(url);
@@ -175,22 +226,7 @@ class PollyChat {
         });
     }
 
-    getTimeContext() {
-        const now = new Date();
-        const hour = now.getHours();
-        const min = String(now.getMinutes()).padStart(2, '0');
-        const day = now.toLocaleDateString('en-US', { weekday: 'long' });
-        const dateStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-        let period;
-        if (hour >= 6 && hour < 12) period = 'morning';
-        else if (hour >= 12 && hour < 14) period = 'noon';
-        else if (hour >= 14 && hour < 18) period = 'afternoon';
-        else if (hour >= 18 && hour < 22) period = 'evening';
-        else period = 'late night';
-        return `\n\n## Current Time\nVisitor's local time: ${dateStr}, ${period}, ${hour}:${min}, ${day}. Adjust greeting and tone accordingly.`;
-    }
-
-    send() {
+    send(action, slug, section) {
         const text = this.input.value.trim();
         const images = this.pendingImages;
         if (this.composing || this.isStreaming || this.processingImages || (!text && !images.length)) return;
@@ -199,7 +235,10 @@ class PollyChat {
         this.input.value = '';
         this.pendingImages = [];
         this.showImagePreview();
-        const turn = { id: crypto.randomUUID(), user, content: '', attempts: 0 };
+        const intent = action || (this.finding ? 'search' : undefined);
+        this.resetSearch();
+        this.resume.hidden = true;
+        const turn = { id: crypto.randomUUID(), user, content: '', attempts: 0, intent, slug, section };
         this.turns.push(turn);
         this.follow = true;
         const view = this.appendTurn(turn, this.chatBox);
@@ -226,7 +265,7 @@ class PollyChat {
         });
         const run = { turn, view, started: Date.now(), controller: new AbortController() };
         this.active = run;
-        this.promptReady ??= this.loadPrompt();
+        this.attach.disabled = true;
         this.input.disabled = this.sendBtn.disabled = true;
         turn.state = 'pending';
         turn.status = turn.retryAt = 0;
@@ -236,26 +275,19 @@ class PollyChat {
         try {
             await this.historyReady;
             if (this.active !== run) return;
+            this.resume.hidden = true;
             if (!turn.attempts) {
+                if (this.turns.length === 1) this.metric('first_turn');
+                if (this.turns.length === 2) this.metric('second_turn');
                 const images = Array.isArray(turn.user) ? turn.user.filter(part => part.type === 'image').length : 0;
                 const text = images ? turn.user.find(part => part.type === 'text')?.text : turn.user;
                 this.syncMessage('user', text || `[${images} image${images > 1 ? 's' : ''}]`, images);
-                if (typeof gtag === 'function') {
-                    const type = images ? 'image' : 'text';
-                    if (this.turns.length === 1) gtag('event', 'chat_start', { message_type: type, first_message: text?.slice(0, 100) || '[image]' });
-                    gtag('event', 'chat_message', { message_index: this.turns.length * 2 - 1, message_type: type, has_images: !!images, image_count: images });
-                }
             }
             turn.attempts++;
             this.saveHistory(turn);
-            const prompt = await this.promptReady;
-            if (this.active !== run) return;
-            if (!prompt) {
-                this.promptReady = null;
-                throw new Error('Chat prompt unavailable');
-            }
             const body = JSON.stringify({
-                system: prompt + this.getTimeContext(),
+                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                intent: turn.intent, slug: turn.slug, section: turn.section,
                 messages: this.requestMessages(turn),
                 stream: true
             });
@@ -282,8 +314,18 @@ class PollyChat {
             turn.state = 'completed';
             turn.trace.total_ms = Date.now() - run.started;
             this.syncMessage('assistant', turn.content, 0, turn.trace);
+            this.metric('answer', turn.trace.elapsed_ms);
+            if (turn === this.turns[0] && !turn.counted) {
+                this.metric('first_success');
+                turn.counted = true;
+            }
+            this.suggestions(turn, view);
+            if (!view.sources.hidden || view.answer.querySelector('a[href^="https://baoli.wang/"]')) {
+                this.metric('article_shown');
+            }
         } catch (error) {
             if (this.active !== run) return;
+            this.metric('failed');
             console.warn('Polly Chat: reply interrupted', error);
             turn.state = turn.content || error.interrupted ? 'interrupted' : 'failed';
             turn.status = error.status || 0;
@@ -297,6 +339,7 @@ class PollyChat {
                     delete button.dataset.busy;
                     button.disabled = false;
                 });
+                this.attach.disabled = false;
                 this.input.disabled = false;
                 this.sendBtn.disabled = this.processingImages > 0;
                 this.updateProgress(run, true);
@@ -354,6 +397,9 @@ class PollyChat {
                 }
                 if (name === 'status' && data.phase) {
                     progress();
+                    if (data.phase === 'tool_result' && data.tool === 'search_blog') {
+                        this.metric(!data.ok ? 'search_error' : data.count ? 'search_hit' : 'search_empty');
+                    }
                     turn.trace.events.push(data);
                     if (turn.state !== 'streaming') turn.state = 'thinking';
                     this.updateProgress(run);
@@ -449,11 +495,14 @@ class PollyChat {
             <div class="assistant-block">
                 <div class="trace-stack">
                     <button type="button" class="trace-summary" aria-expanded="false">
+                        <span class="trace-dots" aria-hidden="true"><i></i><i></i><i></i></span>
                         <span class="trace-summary-text" role="status"></span>
                     </button>
                     <div class="trace-details" hidden></div>
                 </div>
                 <div class="chat-bubble polly chat-answer" hidden></div>
+                <div class="chat-sources" hidden></div>
+                <div class="chat-followups" hidden></div>
                 <div class="chat-error" role="alert"></div>
             </div>`;
         const view = {
@@ -462,6 +511,8 @@ class PollyChat {
             label: reply.querySelector('.trace-summary-text'),
             details: reply.querySelector('.trace-details'),
             answer: reply.querySelector('.chat-answer'),
+            sources: reply.querySelector('.chat-sources'),
+            followups: reply.querySelector('.chat-followups'),
             error: reply.querySelector('.chat-error')
         };
         view.details.id = `steps-${turn.id}`;
@@ -490,6 +541,60 @@ class PollyChat {
         view.answer.innerHTML = this.renderMarkdown(turn.content);
     }
 
+    suggestions(turn, view) {
+        const articles = new Map();
+        const steps = this.toolSteps(turn.trace?.events || []).filter(step => step.ok && step.count);
+        for (const step of steps.sort((a,b) => Number(b.tool === 'get_article') - Number(a.tool === 'get_article'))) {
+            for (const item of step.articles || [step]) {
+                if (item.title && /^https:\/\/baoli\.wang\/[^/]/.test(item.url) && !articles.has(item.url)) {
+                    articles.set(item.url, item);
+                }
+            }
+        }
+        if (!articles.size) return;
+        const details = document.createElement('details');
+        const summary = document.createElement('summary');
+        summary.textContent = this.t('相关文章', 'Related posts') + ' · ' + articles.size;
+        details.append(summary);
+        details.open = turn.intent === 'search';
+        for (const post of articles.values()) {
+            const link = document.createElement('a');
+            link.href = post.url;
+            link.target = '_blank';
+            link.rel = 'noopener';
+            link.textContent = post.title;
+            details.append(link);
+        }
+        view.sources.replaceChildren(details);
+        view.sources.hidden = false;
+        const [first, second] = articles.values();
+        const ask = (post, label, message, section) => {
+            if (!post?.slug) return;
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = label;
+            button.title = post.title;
+            button.dataset.action = 'article';
+            button.dataset.slug = post.slug;
+            button.dataset.message = message;
+            if (section) button.dataset.section = section;
+            view.followups.append(button);
+            view.followups.hidden = false;
+        };
+        const read = steps.some(step => step.tool === 'get_article');
+        const label = read ? this.t('后来怎么样了？', 'How did it turn out?') : this.t('展开讲讲第一篇', 'Explore the first post');
+        const topic = first.headings?.find(h => h !== turn.section && h.length >= 3 && h.length <= 16
+            && !/[<>{}\[\]*`]/.test(h) && (this.zh || !/[\u3400-\u9fff]/.test(h)));
+        if (topic) {
+            ask(first, this.t('聊聊「' + topic + '」', 'More on ' + topic),
+                this.t('展开讲讲《' + first.title + '》里「' + topic + '」这一节。', 'Tell me more about “' + topic + '” in “' + first.title + '”.'), topic);
+        } else {
+            ask(first, label, this.t('《' + first.title + '》' + label, label + ' — “' + first.title + '”'));
+        }
+        if (second) ask(second, this.t('再聊聊另一篇', 'Another post'), this.t('再聊聊《' + second.title + '》', 'Tell me about “' + second.title + '”'));
+        else ask(first, this.t('举个例子', 'An example?'), this.t('能用《' + first.title + '》里的例子说说吗？', 'Give me an example from “' + first.title + '”'));
+    }
+
     toolSteps(events) {
         const steps = [];
         for (const event of events) {
@@ -507,13 +612,53 @@ class PollyChat {
         return steps;
     }
 
-    gesture(run, phase, choices) {
-        // A tool can emit several events for the same action. Pick its wording only once.
+    pickGesture(choices) {
+        // Prefer wording absent from the last eight gestures. If a small pool
+        // is exhausted, reuse its least recently seen entry.
+        const fresh = choices.filter(text => !this.recentGestures.includes(text));
+        const text = fresh.length ? fresh[Math.floor(Math.random() * fresh.length)]
+            : this.recentGestures.find(item => choices.includes(item));
+        this.recentGestures = this.recentGestures.filter(previous => previous !== text);
+        this.recentGestures.push(text);
+        if (this.recentGestures.length > 8) this.recentGestures.shift();
+        return text;
+    }
+
+    openingGesture(turn, roll = Math.random()) {
+        // Dots are a quiet visual state, not a line of dialogue.
+        if (roll < .50) return null;
+        const text = typeof turn.user === 'string' ? turn.user.trim() : '';
+        const image = Array.isArray(turn.user) && turn.user.some(item => item.type === 'image');
+        const greeting = /^(你好呀?|嗨|哈[啰喽]|在吗|早安?|晚安|hi|hello|hey)[～~!！?？。\s]*$/i.test(text);
+        const about = turn.intent === 'about' || /你是谁|介绍一下自己|who are you/i.test(text);
+        const recent = turn.intent === 'recent' || /最近|近况|lately|what.s new/i.test(text);
+        const casual = turn.intent === 'casual' || /随便聊|聊点什么|讲个笑话|just chat/i.test(text);
+        if (roll >= .95) return this.pickGesture(this.t(['唔…', '嗯…'], ['Hmm…', 'Ah…']));
+        if (roll >= .80) {
+            if (image) return this.pickGesture(this.t(['凑近瞧瞧…', '眯起眼睛看看…'], ['Leaning in…', 'Taking a closer look…']));
+            if (greeting) return this.pickGesture(this.t(['挥挥手…', '探个头…'], ['Waving hello…', 'Peeking in…']));
+            if (casual) return this.pickGesture(this.t(['挠挠头…', '托着下巴…', '往椅背上一靠…'], ['Chin in hand…', 'Leaning back…']));
+            return this.pickGesture(this.t(['托腮想了想…', '停笔想想…', '歪头想了想…'], ['Pausing a moment…', 'Chin in hand…', 'Tilting my head…']));
+        }
+        if (image) return this.pickGesture(this.t(['让我瞧瞧…', '仔细看看这张图…', '看看细节…'], ['Let me see…', 'Looking at the details…']));
+        if (greeting) return this.pickGesture(this.t(['在呢…', '嗨～', '来啦…'], ['Hey there…', 'Hi…', 'I’m here…']));
+        if (about) return this.pickGesture(this.t(['从哪儿说起呢…', '说起我呀…', '让我挑个开头…'], ['Where to start…', 'A little about me…']));
+        if (recent) return this.pickGesture(this.t(['最近嘛…', '让我捋捋…', '这阵子啊…'], ['Lately…', 'Let me think back…']));
+        if (casual) return this.pickGesture(this.t(['聊点什么好呢…', '想到个话题…', '容我开个头…'], ['What shall we talk about…', 'Where shall we start…']));
+        if (text.length > 80 || /为什么|怎么实现|原理|比较|\b(why|compare|explain)\b/i.test(text)) {
+            return this.pickGesture(this.t(['让我理理思路…', '从哪一步讲起呢…', '我想想怎么讲清楚…'], ['Let me break it down…', 'Where to begin…']));
+        }
+        return this.pickGesture(this.t(
+            ['让我想想…', '我琢磨一下…', '稍等一下…', '我想想看…', '容我想一秒…'],
+            ['Let me think…', 'One moment…', 'Give me a second…', 'Thinking it through…']
+        ));
+    }
+
+    gesture(run, phase, zh, en) {
+        // A burst of status events for one action should never reshuffle the label.
         if (run.phase !== phase) {
-            const pool = choices.filter(text => text !== this.lastGestures.get(phase));
             run.phase = phase;
-            run.gesture = pool[Math.floor(Math.random() * pool.length)];
-            this.lastGestures.set(phase, run.gesture);
+            run.gesture = phase === 'opening' ? this.openingGesture(run.turn) : this.pickGesture(this.t(zh, en));
         }
         return run.gesture;
     }
@@ -521,30 +666,24 @@ class PollyChat {
     waitingLabel(run, steps, current) {
         const last = steps.at(-1);
         const thinking = run.turn.trace.events.at(-1)?.phase === 'thinking';
-        // Keep the same gesture across start, arguments and result, even for a cache hit.
         const action = current || (last?.ok && last.count > 0 && !thinking && last);
         if (action?.tool === 'get_article') {
-            if (steps.some(step => step !== action && step.tool === 'get_article' && step.ok)) return '再翻翻另一篇…';
-            return this.gesture(run, 'read', ['让我再读一遍…', '仔细瞧瞧这篇…']);
+            return this.gesture(run, 'read', ['让我再读一遍…', '仔细瞧瞧这篇…', '翻开看看…'],
+                ['Reading through it…', 'Taking a closer look…']);
         }
         if (action) {
-            if (steps.some(step => step !== action && step.finished)) return '我再翻翻…';
-            return this.gesture(run, 'search', ['翻翻我的博客…', '我去博客里找找…', '翻翻以前写的东西…']);
+            return this.gesture(run, 'search', ['翻翻我的博客…', '我去博客里找找…', '翻翻以前写的东西…'],
+                ['Looking through my posts…', 'Checking my blog…']);
         }
         const remaining = run.started + 8000 - Date.now();
-        if (remaining <= 0) return this.gesture(run, 'long', ['还在琢磨…', '容我再想一会儿…']);
+        if (remaining <= 0) return this.gesture(run, 'long',
+            ['还在琢磨…', '容我再想一会儿…', '还在想怎么说…'], ['Still thinking…', 'Give me a moment…']);
         run.progressTimer = setTimeout(() => this.updateProgress(run, true), remaining);
-        if (steps.length) {
-            if (last.ok && last.count > 0 && last.tool !== 'get_article') {
-                return this.gesture(run, 'read', ['找到了，让我看看…', '翻到了，再瞧瞧…']);
-            }
-            return this.gesture(run, 'compose', ['捋一捋思路…', '我想想怎么说…']);
+        if (!steps.length) return this.gesture(run, 'opening');
+        if (last.ok && last.count > 0 && last.tool !== 'get_article') {
+            return this.gesture(run, 'found', ['找到了，让我看看…', '翻到了，再瞧瞧…'], ['Found something…', 'Looking over the results…']);
         }
-        const choices = ['让我想想…', '唔…', '我琢磨一下…'];
-        if (typeof run.turn.user === 'string' && /^(随便聊聊|聊点什么|讲个笑话)[吧呀～~？?！!。]*$/.test(run.turn.user)) {
-            choices.push('挠挠头…');
-        }
-        return this.gesture(run, 'think', choices);
+        return this.gesture(run, 'compose', ['捋一捋思路…', '我想想怎么说…'], ['Putting it together…', 'Thinking it over…']);
     }
 
     updateProgress(run, immediate = false) {
@@ -569,14 +708,17 @@ class PollyChat {
         view.button.disabled = !steps.length;
         let label;
         if (turn.state === 'retrying') {
-            label = '刚才断了一下，正在重试…';
+            label = this.t('刚才断了一下，正在重试…','Connection lost. Retrying…');
         } else if (live && (!answering || current)) {
             label = this.waitingLabel(run, steps, current);
         } else {
-            label = answering && elapsed != null ? `想了 ${Math.max(1, Math.round(elapsed / 1000))} 秒` : '查看刚才的过程';
-            if (articles.size) label += ` · 翻了 ${articles.size} 篇文章`;
-            if (failures) label += steps.some(step => step.ok) ? ' · 部分查阅失败' : ' · 查阅失败';
+            const secs = Math.max(1, Math.round(elapsed / 1000));
+            label = answering && elapsed != null ? this.t(`想了 ${secs} 秒`, `Thought for ${secs}s`) : this.t('查看刚才的过程','Show steps');
+            if (articles.size) label += this.t(` · 翻了 ${articles.size} 篇文章`, ` · ${articles.size} post${articles.size > 1 ? 's' : ''}`);
+            if (failures) label += this.t(steps.some(step => step.ok) ? ' · 部分查阅失败' : ' · 查阅失败',' · Lookup failed');
         }
+        view.button.classList.toggle('typing', label === null);
+        if (label === null) label = this.t('正在思考', 'Thinking');
         if (view.label.textContent !== label) view.label.textContent = label;
         const rows = steps.map(step => {
             const row = document.createElement('div');
@@ -595,10 +737,14 @@ class PollyChat {
                 name.target = '_blank';
                 name.rel = 'noopener';
             }
-            name.textContent = title;
+            name.textContent = this.t(title, reading ? (step.title || 'Read article')
+                : step.tool === 'get_recent_posts' ? 'Recent posts' : 'Blog search');
             const result = document.createElement('span');
             result.textContent = !step.finished ? (live && turn.state !== 'retrying' ? '…' : '未完成')
                 : failed ? '查阅失败' : read ? '' : !step.count ? '没找到' : `找到 ${step.count} 篇`;
+            if (!this.zh) result.textContent = !step.finished ? (live ? '…' : 'Incomplete')
+                : failed ? 'Unavailable' : read ? '' : !step.count ? 'No match' : `${step.count} found`;
+            if (read && step.partial) result.textContent = this.t('部分内容','Excerpt');
             row.classList.toggle('failed', failed);
             row.append(name, result);
             return row;
@@ -614,17 +760,20 @@ class PollyChat {
             : turn.status === 429 ? '请求较多，请稍后重试。'
             : [401, 403].includes(turn.status) ? '聊天服务暂时无法授权。'
             : turn.status ? '刚才没能回复，稍后再试试吧。' : '刚刚断线了，咱们再试一次。';
+        if (!this.zh) message.textContent = turn.content ? 'Interrupted. Your partial reply is saved.'
+            : turn.status === 429 ? 'Too many requests. Please wait.'
+            : [401,403].includes(turn.status) ? 'Chat unavailable.' : 'Connection interrupted. Please try again.';
         view.error.replaceChildren(message);
         if ([401, 403].includes(turn.status)) return;
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'chat-error-retry';
         button.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-redo-alt"/></svg>';
-        button.append(turn.content ? '重新生成' : '重试');
+        button.append(turn.content ? this.t('重新生成','Regenerate') : this.t('重试','Retry'));
         if (turn.retryAt > Date.now()) {
             button.disabled = true;
             const readyAt = new Date(turn.retryAt).toLocaleTimeString([], { hour12: false });
-            message.textContent += ` ${readyAt} 后可重试。`;
+            message.textContent += this.t(` ${readyAt} 后可重试。`, ` Try after ${readyAt}.`);
             setTimeout(() => { button.disabled = false; }, turn.retryAt - Date.now());
         }
         button.onclick = () => {
@@ -687,7 +836,9 @@ class PollyChat {
                 this.renderAnswer(turn, view);
                 this.updateProgress({ turn, view }, true);
                 if (turn.state !== 'completed') this.showError(turn, view);
+                else this.suggestions(turn, view);
             }
+            this.resume.hidden = !!this.turns.length || turns.at(-1).state !== 'completed';
             this.turns.unshift(...turns);
             this.chatBox.prepend(fragment);
             this.follow = true;
@@ -758,7 +909,7 @@ class PollyChat {
 
     storageError(error) {
         console.warn('Polly Chat: history unavailable', error);
-        this.notice.textContent = '本地存储不可用，刷新后可能无法恢复对话。';
+        this.notice.textContent = this.t('本地存储不可用，刷新后可能无法恢复对话。','Local history unavailable. Reloading may lose your messages.');
     }
 
     newChat() {
@@ -776,10 +927,13 @@ class PollyChat {
         this.clearHistory();
         this.chatBox.replaceChildren();
         this.pendingImages = [];
+        this.input.value = '';
         this.processingImages = 0;
         this.showImagePreview();
-        this.input.value = '';
         this.input.disabled = this.sendBtn.disabled = false;
+        this.attach.disabled = false;
+        this.resume.hidden = true;
+        this.resetSearch();
         this.newChatBtn.style.display = 'none';
         this.container.classList.remove('expanded');
         this.chatBox.classList.remove('expanded');
