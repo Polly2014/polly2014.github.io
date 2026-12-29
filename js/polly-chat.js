@@ -22,9 +22,19 @@ class PollyChat {
         this.setupWelcome();
         this.historyReady = this.restoreHistory(this.conversationId);
         this.promptReady = this.loadPrompt();
-        if (this.input.form.dataset.pending) {
+        const pending = this.input.form.dataset.pending;
+        if (pending) {
+            delete this.input.form.dataset.pending;
             this.input.readOnly = false;
             this.notice.textContent = '';
+        }
+        if (this.input.form.pendingImage) {
+            const file = this.input.form.pendingImage;
+            delete this.input.form.pendingImage;
+            this.processImage(file).then(() => {
+                if (pending && this.pendingImages.length) this.send();
+            });
+        } else if (pending) {
             this.send();
         }
     }
@@ -79,28 +89,6 @@ class PollyChat {
                 this.storageError(error);
             }
         });
-        document.querySelectorAll('.welcome-chips .chip').forEach(chip => {
-            chip.addEventListener('click', () => {
-                if (typeof gtag === 'function') {
-                    gtag('event', 'chat_chip_click', {
-                        chip_label: chip.textContent.trim(),
-                        chip_action: chip.dataset.action || 'send_message'
-                    });
-                }
-                if (chip.dataset.action === 'upload-image') {
-                    const picker = document.createElement('input');
-                    picker.type = 'file';
-                    picker.accept = 'image/*';
-                    picker.onchange = () => {
-                        if (picker.files[0]) this.processImage(picker.files[0]);
-                    };
-                    picker.click();
-                } else if (chip.dataset.msg && !this.processingImages) {
-                    this.input.value = chip.dataset.msg;
-                    this.send();
-                }
-            });
-        });
     }
 
     setupWelcome() {
@@ -121,18 +109,6 @@ class PollyChat {
         }
         subtitle.classList.add('ready');
         document.getElementById('welcome-chips').classList.add('ready');
-        const chip = document.querySelector('.welcome-chips .chip-dynamic');
-        fetch('/latest-post.json')
-            .then(response => {
-                if (!response.ok) throw new Error(`Latest post HTTP ${response.status}`);
-                return response.json();
-            })
-            .then(({ title }) => {
-                if (!title) throw new Error('Missing latest post title');
-                chip.textContent = `🔬 ${title.length > 12 ? title.slice(0, 12) + '…' : title}`;
-                chip.dataset.msg = `聊聊你最新的博文《${title}》`;
-            })
-            .catch(error => console.warn('Polly Chat: latest post unavailable', error));
     }
 
     async processImage(file) {

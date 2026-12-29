@@ -110,7 +110,17 @@
   }
 
   // ═══ 播放控制 ═══
-  function play() { audio.play(); state = 'playing'; updateUI(); }
+  function play() {
+    audio.play().catch(function (error) {
+      if (error.name === 'AbortError') return;
+      console.error('TTS playback failed:', error);
+      state = 'idle';
+      updateUI();
+      triggerBtn.title = '播放失败，请重试';
+    });
+    state = 'playing';
+    updateUI();
+  }
   function pause() { audio.pause(); state = 'paused'; updateUI(); }
   function stop() {
     audio.pause(); audio.currentTime = 0; state = 'idle'; updateUI(); clearAll();
@@ -151,19 +161,17 @@
     }
   }
 
-  function buildUI(audioUrl) {
-    var wrap = document.getElementById('tts-trigger-wrap');
-    if (!wrap) return;
-
-    // 初始化 audio
+  function prepareAudio(audioUrl) {
     audio = new Audio(audioUrl);
-    audio.preload = 'metadata';
     buildParagraphMap();
 
     // 加载 timing JSON
     fetch(audioUrl.replace(/\.mp3$/, '.json')).then(function(r) {
-      return r.ok ? r.json() : null;
-    }).then(function(d) { timingData = d; }).catch(function() {});
+      if (!r.ok) throw new Error('Timing HTTP ' + r.status);
+      return r.json();
+    }).then(function(d) { timingData = d; }).catch(function(error) {
+      console.warn('TTS using approximate paragraph timing:', error);
+    });
 
     audio.addEventListener('timeupdate', function () {
       if (!audio.duration) return;
@@ -178,7 +186,11 @@
       state = 'idle'; updateUI(); clearAll();
       if (progressBar) progressBar.style.width = '100%';
     });
+  }
 
+  function buildUI(audioUrl) {
+    var wrap = document.getElementById('tts-trigger-wrap');
+    if (!wrap) return;
     // Listen 按钮 — 有封面图挂在封面图上，没有则独立行
     var coverEl = document.querySelector('.cover-image');
     var svgIcon = '<svg style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16.5 7.5a5 5 0 010 9" opacity=".6"/><path d="M19.5 4.5a9 9 0 010 15" opacity=".3"/></svg>';
@@ -188,6 +200,7 @@
     triggerBtn.title = '朗读全文';
     triggerBtn.setAttribute('aria-label', 'Listen to this article');
     triggerBtn.addEventListener('click', function () {
+      if (!audio) prepareAudio(audioUrl);
       if (state === 'idle') toggle();
       else if (playerEl) playerEl.scrollIntoView({ behavior: 'smooth', block: 'end' });
     });
@@ -264,8 +277,7 @@
       .catch(function () { /* 没有 mp3 或网络错误 → 不显示 */ });
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+  requestAnimationFrame(() => setTimeout(init, 0));
 
-  window.addEventListener('beforeunload', function () { if (audio) audio.pause(); });
+  window.addEventListener('pagehide', function () { if (state === 'playing') pause(); });
 })();
