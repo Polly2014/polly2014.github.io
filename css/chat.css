@@ -86,30 +86,65 @@
     padding-top: env(safe-area-inset-top, 0px);
 }
 
-.new-chat-btn {
+.chat-toolbar { display: none; }
+.polly-chat.expanded .chat-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: 100%;
+    min-height: 42px;
+    padding-inline: 10px;
+    border-bottom: 1px solid #e6ebf0;
+    font-size: 13px;
+    line-height: 18px;
+    white-space: nowrap;
+}
+
+#resume-chat, .chat-toolbar button {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 10px 12px;
-    margin-bottom: 4px;
+    gap: 7px;
+    padding: 0 10px;
+    min-height: 36px;
+    font: inherit;
+}
+
+#resume-chat { margin-right: auto; color: #65768a; }
+.chat-toolbar svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.chat-toolbar button {
+    color: #536780;
     background: none;
-    color: #59697c;
-    border: none;
-    font-size: 0.85em;
+    border: 0;
+    border-radius: 7px;
     cursor: pointer;
-    transition: color 0.2s ease;
-    font-family: Arial, sans-serif;
-    font-weight: 400;
-    letter-spacing: 0.3px;
 }
-
-.new-chat-btn:hover {
-    color: #2d3748;
+#new-chat-btn {
+    position: relative;
+    margin-left: 10px;
+    gap: 5px;
+    color: #2865a5;
 }
-
-.new-chat-btn i {
-    font-size: 0.75em;
+#new-chat-btn::before {
+    content: "";
+    position: absolute;
+    left: -6px;
+    width: 1px;
+    height: 13px;
+    background: #d7dfe8;
 }
+.chat-toolbar button:enabled:is(:hover, :focus-visible) {
+    color: #14579d;
+    background: #eaf1f9;
+}
+.chat-toolbar button:disabled { opacity: .55; cursor: default; }
 
 #chat-box {
     width: 80%;
@@ -162,12 +197,8 @@
     padding-bottom: 10px;
 }
 
-/* 展开后隐藏大标题，New Chat 按钮保留 */
-.polly-chat.expanded .chat-header h2 {
-    display: none;
-}
-
 .polly-chat.expanded .chat-header {
+    flex-shrink: 0;
     margin-bottom: 4px;
 }
 
@@ -889,7 +920,14 @@
         margin-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
     }
 
-    .new-chat-btn .icon,
+    .polly-chat.expanded .chat-toolbar {
+        /* Keep the fixed 44px navigation avatar clear of the status. */
+        padding-inline: 39px 0;
+        font-size: 12px;
+    }
+    #resume-chat svg { display: none; }
+    #resume-chat, .chat-toolbar button { padding-inline: 6px; min-height: 40px; }
+
     #send-button .icon {
         width: 1em;
         height: 1em;
@@ -976,6 +1014,9 @@
 }
 
 @media (max-width: 375px) {
+    #resume-chat, .chat-toolbar button { padding-inline: 3px; }
+    #new-chat-btn { gap: 3px; }
+
     #chat-box {
         width: 98%; /* 进一步增加宽度利用空间 */
         padding: 3px;
@@ -997,14 +1038,12 @@
 .welcome-screen { width: 100%; min-width: 0; }
 .welcome-chips { gap: 6px 8px; margin-bottom: 12px; max-width: 100%; }
 .welcome-chips .chip { padding: 6px 12px; font-size: 13px; min-height: 32px; }
-.latest-chat, #resume-chat, .polly-chat.expanded .chat-header {
-    display: flex; align-items: center; justify-content: center; gap: 9px;
-}
 .latest-chat {
+    display: flex; align-items: center; justify-content: center; gap: 9px;
     max-width: 100%; margin-bottom: 10px; color: #697688;
     line-height: 1.5; font-size: 12px; white-space: nowrap;
 }
-.latest-chat button, #resume-chat button, .chat-followups button, #attach-image {
+.latest-chat button, .chat-followups button, #attach-image {
     background: none; border: 0; padding: 0; color: #305f8a; cursor: pointer; font: inherit;
 }
 .latest-label, .content .latest-chat a {
@@ -1025,9 +1064,6 @@
     .latest-chat a svg { transition: transform .15s; }
     .latest-chat a:is(:hover, :focus-visible) svg { transform: translate(1px, -1px); }
 }
-#resume-chat button:hover { text-decoration: underline; }
-.polly-chat.expanded .chat-header { flex-direction: row; font-size: 14px; }
-#resume-chat button { font-size: 12px; padding: 8px 3px; }
 #attach-image {
     position: absolute; left: 3px; top: 50%; transform: translateY(-50%); width: 40px;
     height: 40px; color: #59697c; display: grid; place-items: center; z-index: 1;

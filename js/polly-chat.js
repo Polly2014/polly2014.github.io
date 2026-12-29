@@ -19,7 +19,8 @@ class PollyChat {
         this.notice = document.getElementById('chat-notice');
         this.zh = /^zh/i.test(navigator.language);
         this.attach = document.getElementById('attach-image');
-        this.resume = document.getElementById('resume-chat');
+        this.restoreStatus = document.getElementById('resume-chat');
+        this.recentBtn = this.container.querySelector('.chat-toolbar [data-action=recent]');
         this.conversationId = this.conversationKey();
         this.bindEvents();
         this.setupWelcome();
@@ -61,11 +62,6 @@ class PollyChat {
 
     shortcut({action, slug, title, message, section, hook}) {
         if (this.active || this.processingImages || this.composing) return;
-        if (action === 'resume') {
-            this.resume.hidden = true;
-            this.input.focus();
-            return;
-        }
         if (this.input.value.trim() || this.pendingImages.length) {
             this.notice.textContent = this.t('草稿还在，请先发送或清空。', 'Send or clear your draft first.');
             this.input.focus();
@@ -237,7 +233,6 @@ class PollyChat {
         this.showImagePreview();
         const intent = action || (this.finding ? 'search' : undefined);
         this.resetSearch();
-        this.resume.hidden = true;
         const turn = { id: crypto.randomUUID(), user, content: '', attempts: 0, intent, slug, section };
         this.turns.push(turn);
         this.follow = true;
@@ -265,7 +260,8 @@ class PollyChat {
         });
         const run = { turn, view, started: Date.now(), controller: new AbortController() };
         this.active = run;
-        this.attach.disabled = true;
+        this.restoreStatus.hidden = true;
+        this.recentBtn.disabled = this.attach.disabled = true;
         this.input.disabled = this.sendBtn.disabled = true;
         turn.state = 'pending';
         turn.status = turn.retryAt = 0;
@@ -275,7 +271,6 @@ class PollyChat {
         try {
             await this.historyReady;
             if (this.active !== run) return;
-            this.resume.hidden = true;
             if (!turn.attempts) {
                 if (this.turns.length === 1) this.metric('first_turn');
                 if (this.turns.length === 2) this.metric('second_turn');
@@ -339,7 +334,7 @@ class PollyChat {
                     delete button.dataset.busy;
                     button.disabled = false;
                 });
-                this.attach.disabled = false;
+                this.recentBtn.disabled = this.attach.disabled = false;
                 this.input.disabled = false;
                 this.sendBtn.disabled = this.processingImages > 0;
                 this.updateProgress(run, true);
@@ -464,7 +459,6 @@ class PollyChat {
     appendTurn(turn, parent) {
         this.container.classList.add('expanded');
         this.chatBox.classList.add('expanded');
-        this.newChatBtn.style.display = 'inline-flex';
         const question = document.createElement('div');
         question.className = 'message-container user-message';
         const bubble = document.createElement('div');
@@ -838,7 +832,7 @@ class PollyChat {
                 if (turn.state !== 'completed') this.showError(turn, view);
                 else this.suggestions(turn, view);
             }
-            this.resume.hidden = !!this.turns.length || turns.at(-1).state !== 'completed';
+            this.restoreStatus.hidden = !!this.turns.length || turns.at(-1).state !== 'completed';
             this.turns.unshift(...turns);
             this.chatBox.prepend(fragment);
             this.follow = true;
@@ -931,10 +925,9 @@ class PollyChat {
         this.processingImages = 0;
         this.showImagePreview();
         this.input.disabled = this.sendBtn.disabled = false;
-        this.attach.disabled = false;
-        this.resume.hidden = true;
+        this.recentBtn.disabled = this.attach.disabled = false;
+        this.restoreStatus.hidden = true;
         this.resetSearch();
-        this.newChatBtn.style.display = 'none';
         this.container.classList.remove('expanded');
         this.chatBox.classList.remove('expanded');
         this.input.focus();
