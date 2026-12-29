@@ -548,7 +548,10 @@ class PollyChat {
         if (!articles.size) return;
         const details = document.createElement('details');
         const summary = document.createElement('summary');
-        summary.textContent = this.t('相关文章', 'Related posts') + ' · ' + articles.size;
+        summary.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
+        const count = document.createElement('span');
+        count.textContent = articles.size;
+        summary.append(this.t('相关文章', 'Related posts'), count);
         details.append(summary);
         details.open = turn.intent === 'search';
         for (const post of articles.values()) {
@@ -556,7 +559,15 @@ class PollyChat {
             link.href = post.url;
             link.target = '_blank';
             link.rel = 'noopener';
-            link.textContent = post.title;
+            link.innerHTML = `
+                <svg class="source-doc" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6ZM14 2v6h6M8 12h8M8 16h6"/>
+                </svg>
+                <span></span>
+                <svg class="source-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 19 19 5M6 5h13v13"/>
+                </svg>`;
+            link.querySelector('span').textContent = post.title;
             details.append(link);
         }
         view.sources.replaceChildren(details);
