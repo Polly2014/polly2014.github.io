@@ -21,6 +21,7 @@ class PollyChat {
         this.attach = document.getElementById('attach-image');
         this.restoreStatus = document.getElementById('resume-chat');
         this.recentBtn = this.container.querySelector('.chat-toolbar [data-action=recent]');
+        this.exploration = {seen: [], count: 0, next: 'recent'};
         this.conversationId = this.conversationKey();
         this.bindEvents();
         this.setupWelcome();
@@ -60,6 +61,68 @@ class PollyChat {
         }).catch(() => {});
     }
 
+    recentChoice() {
+        const {count, next, archiveStart = count} = this.exploration;
+        if (next === 'done') return [this.t('都聊过了', 'All caught up'), ''];
+        if (next === 'archive') {
+            const archive = this.t([
+                ['翻翻以前', '翻翻以前的文章吧，挑一篇没聊过的。'],
+                ['再翻一篇', '往期还有什么值得一读？'],
+                ['换个故事', '再来一个不同的老故事吧。'],
+            ], [
+                ['Older posts', 'Pick an older post we haven’t covered yet.'],
+                ['One more', 'What else is worth revisiting?'],
+                ['Another story', 'Tell me a different story from the archives.'],
+            ]);
+            return archive[(count - archiveStart) % archive.length];
+        }
+        if (!count) return this.t(
+            ['看看近况', '最近在忙什么？聊聊你新写的文章吧。'],
+            ['Recent posts', 'What have you been writing about lately?']);
+        const more = this.t([
+            ['还有呢？', '还有呢？'],
+            ['换个话题', '换个话题吧，最近还写了什么？'],
+            ['来点有趣的', '挑个有趣的小故事讲讲吧。'],
+            ['再聊一篇', '再聊一篇我们没聊过的吧。'],
+            ['换个方向', '换个方向，有没有别的故事？'],
+            ['还写了啥', '还有什么新鲜事？'],
+            ['再来一个', '再挑一个小细节讲讲。'],
+            ['接着逛逛', '继续翻翻最近的文章吧。'],
+        ], [
+            ['What else?', 'What else have you written lately?'],
+            ['New topic', 'Let’s try a different topic.'],
+            ['Surprise me', 'Tell me an interesting story.'],
+            ['One more', 'Pick one more post we haven’t talked about.'],
+            ['Mix it up', 'Anything on a different subject?'],
+            ['More posts', 'What else is new?'],
+            ['Another one', 'Tell me about another detail.'],
+            ['Keep going', 'Let’s keep exploring your recent posts.'],
+        ]);
+        return more[(count - 1) % more.length];
+    }
+
+    updateRecentButton() {
+        this.recentBtn.textContent = this.recentChoice()[0];
+        this.recentBtn.disabled = this.isStreaming || this.exploration.next === 'done';
+    }
+
+    rememberStory(turn) {
+        if (turn.state !== 'completed') return;
+        const state = this.exploration;
+        const result = turn.trace?.events?.find(e => e.phase === 'tool_result' && e.explore);
+        // A list of search hits is not reading history. Include only citations and selected stories.
+        const seen = new Set(state.seen);
+        for (const match of turn.content.matchAll(/https:\/\/baoli\.wang\/([\w.-]+)\/?/g)) seen.add(match[1]);
+        if (turn.intent === 'article' && turn.slug) seen.add(turn.slug);
+        if (turn.intent === 'recent') {
+            if (result?.articles?.length) seen.add(result.articles[0].slug);
+            if (result?.explore.next === 'archive' && state.next !== 'archive') state.archiveStart = state.count + 1;
+            state.next = result?.explore.next || 'recent';
+            state.count++;
+        }
+        state.seen = [...seen];
+    }
+
     shortcut({action, slug, title, message, section, hook}) {
         if (this.active || this.processingImages || this.composing) return;
         if (this.input.value.trim() || this.pendingImages.length) {
@@ -69,7 +132,7 @@ class PollyChat {
         }
         const prompts = {
             about: this.t('认识一下，你是谁呀？','Who are you?'),
-            recent: this.t('最近在忙什么？聊聊你新写的文章吧。','What have you been writing about lately?'),
+            recent: this.recentChoice()[1],
             casual: this.t('随便聊聊吧','Let’s chat!'),
             article: message || this.t('《' + title + '》', '“' + title + '” ') +
                 (hook && hook !== title ? hook : this.t('这篇讲了什么？','What is this about?')),
@@ -283,6 +346,7 @@ class PollyChat {
             const body = JSON.stringify({
                 timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
                 intent: turn.intent, slug: turn.slug, section: turn.section,
+                explored: turn.intent === 'recent' ? this.exploration.seen : undefined,
                 messages: this.requestMessages(turn),
                 stream: true
             });
@@ -307,6 +371,7 @@ class PollyChat {
             }
             if (this.active !== run) return;
             turn.state = 'completed';
+            this.rememberStory(turn);
             turn.trace.total_ms = Date.now() - run.started;
             this.syncMessage('assistant', turn.content, 0, turn.trace);
             this.metric('answer', turn.trace.elapsed_ms);
@@ -334,7 +399,8 @@ class PollyChat {
                     delete button.dataset.busy;
                     button.disabled = false;
                 });
-                this.recentBtn.disabled = this.attach.disabled = false;
+                this.attach.disabled = false;
+                this.updateRecentButton();
                 this.input.disabled = false;
                 this.sendBtn.disabled = this.processingImages > 0;
                 this.updateProgress(run, true);
@@ -587,12 +653,15 @@ class PollyChat {
             view.followups.hidden = false;
         };
         const read = steps.some(step => step.tool === 'get_article');
+        const singleStory = turn.intent === 'recent' && !second;
         const label = read ? this.t('后来怎么样了？', 'How did it turn out?') : this.t('展开讲讲第一篇', 'Explore the first post');
         const topic = first.headings?.find(h => h !== turn.section && h.length >= 3 && h.length <= 16
             && !/[<>{}\[\]*`]/.test(h) && (this.zh || !/[\u3400-\u9fff]/.test(h)));
         if (topic) {
             ask(first, this.t('聊聊「' + topic + '」', 'More on ' + topic),
                 this.t('展开讲讲《' + first.title + '》里「' + topic + '」这一节。', 'Tell me more about “' + topic + '” in “' + first.title + '”.'), topic);
+        } else if (singleStory) {
+            ask(first, this.t('展开讲讲', 'Tell me more'), this.t('展开讲讲《' + first.title + '》吧。', 'Tell me more about “' + first.title + '”.'));
         } else {
             ask(first, label, this.t('《' + first.title + '》' + label, label + ' — “' + first.title + '”'));
         }
@@ -731,9 +800,10 @@ class PollyChat {
             const failed = step.finished && !step.ok;
             const reading = step.tool === 'get_article';
             const read = reading && step.ok && step.count !== 0;
+            const archive = step.explore?.archive;
             const article = step.title ? `《${step.title}》` : '文章';
             const title = reading ? `${read ? '重读了' : '翻看'}${article}`
-                : step.tool === 'get_recent_posts' ? '看看最近写的文章'
+                : archive ? '翻翻往期文章' : step.tool === 'get_recent_posts' ? '看看最近写的文章'
                 : step.ok ? '翻了翻博客' : '翻博客';
             const canLink = read && /^https:\/\/baoli\.wang\/[^/]/.test(step.url);
             const name = document.createElement(canLink ? 'a' : 'span');
@@ -743,7 +813,7 @@ class PollyChat {
                 name.rel = 'noopener';
             }
             name.textContent = this.t(title, reading ? (step.title || 'Read article')
-                : step.tool === 'get_recent_posts' ? 'Recent posts' : 'Blog search');
+                : archive ? 'Older posts' : step.tool === 'get_recent_posts' ? 'Recent posts' : 'Blog search');
             const result = document.createElement('span');
             result.textContent = !step.finished ? (live && turn.state !== 'retrying' ? '…' : '未完成')
                 : failed ? '查阅失败' : read ? '' : !step.count ? '没找到' : `找到 ${step.count} 篇`;
@@ -844,7 +914,10 @@ class PollyChat {
                 else this.suggestions(turn, view);
             }
             this.restoreStatus.hidden = !!this.turns.length || turns.at(-1).state !== 'completed';
+            if (Array.isArray(data?.exploration?.seen)) this.exploration = data.exploration;
+            else turns.forEach(turn => this.rememberStory(turn));
             this.turns.unshift(...turns);
+            this.updateRecentButton();
             this.chatBox.prepend(fragment);
             this.follow = true;
             this.scrollToBottom();
@@ -879,7 +952,8 @@ class PollyChat {
             this.saving = turn;
             this.lastWrite = tx;
             tx.objectStore('history').put({
-                session: this.conversationId, turns: this.turns.slice(-this.MAX_TURNS), time: Date.now()
+                session: this.conversationId, turns: this.turns.slice(-this.MAX_TURNS),
+                exploration: this.exploration, time: Date.now()
             }, 'current');
             tx.onabort = () => this.storageError(tx.error);
             tx.oncomplete = () => {
@@ -936,7 +1010,9 @@ class PollyChat {
         this.processingImages = 0;
         this.showImagePreview();
         this.input.disabled = this.sendBtn.disabled = false;
-        this.recentBtn.disabled = this.attach.disabled = false;
+        this.attach.disabled = false;
+        this.exploration = {seen: [], count: 0, next: 'recent'};
+        this.updateRecentButton();
         this.restoreStatus.hidden = true;
         this.resetSearch();
         this.container.classList.remove('expanded');
