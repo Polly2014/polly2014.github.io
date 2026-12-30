@@ -25,8 +25,8 @@ class PollyChat {
         this.conversationId = this.conversationKey();
         this.bindEvents();
         this.setupWelcome();
-        const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
-        this.measure = options.measureLocal || !local;
+        this.localPreview = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+        this.measure = options.measureLocal || !this.localPreview;
         this.metric('home');
         this.historyReady = this.restoreHistory(this.conversationId);
 
@@ -1034,6 +1034,7 @@ class PollyChat {
 
     syncMessage(role, content, imageCount = 0, trace = null) {
         const metadata = this.turns.length === 1 && role === 'user' ? {
+            test: this.localPreview || undefined,
             ua: navigator.userAgent.slice(0, 200),
             lang: navigator.language,
             ref: document.referrer.slice(0, 200),
