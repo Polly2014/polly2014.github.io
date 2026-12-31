@@ -1,4 +1,4 @@
-const CACHE_NAME = 'polly-blog-v13';
+const CACHE_NAME = 'polly-blog-v14';
 const LOCAL_PREVIEW = ['localhost', '127.0.0.1', '[::1]'].includes(self.location.hostname);
 const FRESH_WINDOW = 10 * 60 * 1000;
 
@@ -21,8 +21,10 @@ self.addEventListener('message', event => {
   if (LOCAL_PREVIEW || event.data?.type !== 'cache-home' || !Array.isArray(event.data.scripts)) return;
   const scripts = event.data.scripts.filter(path =>
     /^\/(?:js\/polly-chat|vendor\/js\/(?:marked|purify)\.min)\.js\?h=[a-f0-9]+$/.test(path));
+  const avatar = /^\/processed_images\/polly\.[a-f0-9]+\.webp$/.test(event.data.avatar)
+    ? event.data.avatar : '/images/polly.png';
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(
-    ['/', '/images/polly.png', ...scripts].map(path => new Request(path, { cache: 'force-cache' }))
+    ['/', avatar, ...scripts].map(path => new Request(path, { cache: 'force-cache' }))
   )).catch(error => console.warn('Offline homepage unavailable:', error)));
 });
 
