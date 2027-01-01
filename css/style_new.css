@@ -248,19 +248,54 @@ table td {
 
 
 
-/* 头像 */
-.avatar {
+/* Keep the 3px gap outside the link so only the visible circle is clickable. */
+.avatar-frame {
     display: block;
-    width: 50%;
+    width: calc(50% - 6px);
+    margin: calc(50% + 3px) auto 3px;
+    position: relative;
+    isolation: isolate;
+    padding: 5px;
     border-radius: 50%;
-    margin: 0 auto;
-    margin-top: 50%;
-    border: 8px solid #b3c7d6;  /* 修改边框颜色为淡蓝色 */
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);  /* 调整阴影颜色和模糊度 */
-    transition: transform 1s;  /* 添加过渡效果 */
+    overflow: hidden;
 }
-.avatar:hover {
-    transform: rotate(360deg);  /* 添加旋转效果 */
+.avatar-frame:focus-visible {
+    border-radius: 50%;
+    outline-color: #a8edf0;
+}
+.avatar-frame .avatar {
+    display: block;
+    width: 100%;
+    border-radius: 50%;
+}
+
+/* Cool daylight on the top left, warm page light on the bottom right. */
+:is(.avatar-frame, .menu-toggle)::before,
+:is(.avatar-frame, .menu-toggle)::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    background: linear-gradient(137deg, #97c1cf 3%, #526678 27%, #324253 54%, #96877a 87%, #bea888);
+}
+:is(.avatar-frame, .menu-toggle)::after {
+    background: linear-gradient(137deg, #b7f6f5 6%, #78c7db 19%, #4e6779 37%, #354351 52%, #917f6a 70%, #ffe0a5 89%, #f7d298);
+    opacity: .6;
+}
+@media (prefers-reduced-motion: no-preference) {
+    :is(.avatar-frame, .menu-toggle)::after {
+        animation: page-light 7s ease-in-out infinite;
+    }
+    @keyframes page-light {
+        0%, 100% { opacity: 0; }
+        50% { opacity: 1; }
+    }
+    :is(.avatar-frame, .menu-toggle)::before { transition: filter .25s; }
+}
+@media (hover: hover) {
+    :is(.avatar-frame, .menu-toggle):hover::before { filter: brightness(1.3); }
 }
 
 .introduction {
@@ -434,7 +469,7 @@ blockquote p {
         height: 100dvh;
         z-index: 1000;
         transition: left 0.3s ease-out;
-        padding: 20px 8px;
+        padding: calc(50px + env(safe-area-inset-top, 0px)) 8px 20px;
         overflow-y: auto;
     }
 
@@ -448,12 +483,13 @@ blockquote p {
         display: none;
     }
 
-    /* 显示汉堡菜单图标 */
+    /* Keep the logo in the space reserved by mobile page headers. */
     .menu-toggle {
         position: fixed;
-        padding: 0;
+        padding: 2px;
         top: calc(15px + env(safe-area-inset-top, 0px));
-        left: 15px;
+        left: calc(15px + env(safe-area-inset-left, 0px));
+        touch-action: manipulation;
         z-index: 1001;
         width: 44px;
         height: 44px;
@@ -464,21 +500,25 @@ blockquote p {
         justify-content: center;
         cursor: pointer;
         box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-        border: 2px solid #CCC;
+        border: 0;
+    }
+
+    .menu-toggle.dimmed[aria-expanded=false]:not(:focus-visible, :active) {
+        opacity: .55;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .menu-toggle { transition: opacity .15s ease-out; }
+        .menu-toggle.dimmed { transition-duration: .35s; }
     }
 
     .menu-toggle img {
+        pointer-events: none;
         width: 100%;
         height: 100%;
         border-radius: 50%;
         object-fit: cover;  /* 确保图片正确填充圆形区域 */
         border: none;  /* 移除图片的边框 */
-    }
-
-    /* 添加悬停效果 */
-    .menu-toggle:hover {
-        transform: scale(1.05);
-        transition: transform 0.2s ease-out;
     }
 
     /* 添加遮罩层 */

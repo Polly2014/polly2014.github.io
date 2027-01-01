@@ -551,7 +551,10 @@ class PollyChat {
         const reply = document.createElement('div');
         reply.className = 'message-container polly-message';
         reply.innerHTML = `
-            <div class="chat-avatar"><img src="/images/polly.png" alt="Polly"></div>
+            <svg class="chat-avatar" role="img" aria-label="Polly" viewBox="38 4 164 160">
+                <use href="#polly-reader-art"></use>
+                <use href="#polly-reader-eyes"></use>
+            </svg>
             <div class="assistant-block">
                 <div class="trace-stack">
                     <button type="button" class="trace-summary" aria-expanded="false">
