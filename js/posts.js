@@ -23,7 +23,7 @@
     let catalog;
     let revision = 0;
     let pending = false;
-    let manualRetry = false;
+    let autoFailures = 0;
 
     // A single deferred request serves both full-site filtering and subsequent batches.
     // The template keeps all unselected images inert, including on mobile.
@@ -76,7 +76,7 @@
             catalog ||= readCatalog();
             const all = await catalog;
             if (request !== revision) return;
-            manualRetry = false;
+            autoFailures = 0;
             if (query && !matches && !restore) scrollBeforeSearch = scroller.scrollTop;
             if (!append) matches = query ? all.filter(post => post.text.includes(query)) : null;
             const rows = matches || all.slice(start);
@@ -89,7 +89,12 @@
             catalog = null;
             if (request !== revision) return;
             if (automatic) {
-                manualRetry = true;
+                // Retry a transient failure once, unless a search or click took over.
+                if (++autoFailures === 1) {
+                    setTimeout(() => {
+                        if (request === revision) loadNearEnd(true);
+                    }, 1000);
+                }
                 return;
             }
             if (append && !query) {
@@ -144,13 +149,24 @@
 
     // A fast second scroll can reach the new end before an intersection
     // observer has seen the footer leave the viewport. Check remaining distance.
-    scroller.addEventListener('scroll', () => {
-        if (pending || manualRetry || (next.hidden && moreMatches.hidden)) return;
-        if (scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop > 600) return;
+    function loadNearEnd(retry = false) {
+        if (pending || (next.hidden && moreMatches.hidden)) return;
+        const remaining = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop;
         const net = navigator.connection;
-        if (!navigator.onLine || net?.saveData || (net?.effectiveType && net.effectiveType !== '4g')) return;
+        // A slow estimate delays the initial download until the footer. Once
+        // the catalog is in memory, subsequent batches need no catalog request.
+        const slow = net?.effectiveType && net.effectiveType !== '4g';
+        const threshold = !catalog && slow ? 100 : 600;
+        if (remaining > threshold) {
+            autoFailures = 0;
+            return;
+        }
+        if (autoFailures && !retry) return;
+        if (!navigator.onLine || net?.saveData) return;
         update({ append: true, automatic: true });
-    }, { passive: true });
+    }
+    scroller.addEventListener('scroll', () => loadNearEnd(), { passive: true });
+    window.addEventListener('online', () => loadNearEnd(true));
 
     // Keep navigation state on this history entry only. A fresh visit starts at page one.
     window.addEventListener('pagehide', () => {
