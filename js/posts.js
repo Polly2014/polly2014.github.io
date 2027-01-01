@@ -10,7 +10,8 @@
     const empty = page.querySelector('.posts-empty');
     const previous = page.querySelector('nav [rel=prev]');
     const next = page.querySelector('nav [rel=next]');
-    const moreMatches = page.querySelector('nav button');
+    const moreMatches = page.querySelector('.posts-more');
+    const end = page.querySelector('.posts-end');
     const size = Number(page.dataset.size);
     const start = (Number(page.dataset.page) - 1) * size;
     const normalize = text => text.normalize('NFKC').trim().toLowerCase();
@@ -21,11 +22,15 @@
     let matches = null;
     let catalog;
     let revision = 0;
+    let pending = false;
+    let manualRetry = false;
 
     // A single deferred request serves both full-site filtering and subsequent batches.
     // The template keeps all unselected images inert, including on mobile.
     async function readCatalog() {
-        const response = await fetch(new URL(page.dataset.catalog).pathname, { cache: 'no-cache' });
+        const response = await fetch(new URL(page.dataset.catalog).pathname, {
+            cache: 'no-cache', signal: AbortSignal.timeout?.(10000)
+        });
         if (!response.ok) throw new Error('Posts unavailable');
         const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
         const rows = doc.querySelector('#posts-catalog').content.children;
@@ -44,6 +49,8 @@
         if (previous) previous.hidden = !!matches;
         next.hidden = !!matches || shown >= rows.length;
         moreMatches.hidden = !matches || shown >= rows.length;
+        end.hidden = shown < rows.length || (matches && shown <= size);
+        end.querySelector('p').textContent = matches ? '已显示全部匹配文章' : '已读至最早的文章';
         empty.hidden = shown > 0;
         status.textContent = matches ? '匹配 ' + rows.length + ' 篇' : '';
         if (!matches) {
@@ -53,19 +60,23 @@
         return batch[0];
     }
 
-    async function update({ append = false, restore = false } = {}) {
-        const request = ++revision;
+    async function update({ append = false, restore = false, automatic = false } = {}) {
         const query = normalize(input.value);
+        if (append && (pending || (query && !matches))) return;
+        const request = ++revision;
         if (!query && !append && !restore && !matches) {
+            pending = false;
             status.textContent = '';
             return;
         }
-        if (append && query && !matches) return;
-        if (!catalog) status.textContent = '加载中…';
+        pending = true;
+        if (!catalog && !automatic) status.textContent = '加载中…';
+        if (automatic && !catalog) next.textContent = '加载中…';
         try {
             catalog ||= readCatalog();
             const all = await catalog;
             if (request !== revision) return;
+            manualRetry = false;
             if (query && !matches && !restore) scrollBeforeSearch = scroller.scrollTop;
             if (!append) matches = query ? all.filter(post => post.text.includes(query)) : null;
             const rows = matches || all.slice(start);
@@ -73,15 +84,22 @@
             const first = render(rows, restore ? saved.shown : count, append);
             if (restore) scroller.scrollTop = saved.top;
             else if (!append) scroller.scrollTop = matches ? 0 : scrollBeforeSearch;
-            else first?.querySelector('.post-title a').focus({ preventScroll: true });
+            else if (!automatic) first?.querySelector('.post-title a').focus({ preventScroll: true });
         } catch {
             catalog = null;
             if (request !== revision) return;
+            if (automatic) {
+                manualRetry = true;
+                return;
+            }
             if (append && !query) {
                 location.assign(next.href);
                 return;
             }
             status.textContent = '加载失败，请重试';
+        } finally {
+            if (automatic) next.textContent = '加载更多';
+            if (request === revision) pending = false;
         }
     }
 
@@ -119,6 +137,20 @@
         update({ append: true });
     });
     moreMatches.addEventListener('click', () => update({ append: true }));
+    end.querySelector('button').addEventListener('click', () => {
+        header.querySelector('h1').focus({ preventScroll: true });
+        scroller.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    });
+
+    // A fast second scroll can reach the new end before an intersection
+    // observer has seen the footer leave the viewport. Check remaining distance.
+    scroller.addEventListener('scroll', () => {
+        if (pending || manualRetry || (next.hidden && moreMatches.hidden)) return;
+        if (scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop > 600) return;
+        const net = navigator.connection;
+        if (!navigator.onLine || net?.saveData || (net?.effectiveType && net.effectiveType !== '4g')) return;
+        update({ append: true, automatic: true });
+    }, { passive: true });
 
     // Keep navigation state on this history entry only. A fresh visit starts at page one.
     window.addEventListener('pagehide', () => {
@@ -128,6 +160,7 @@
         } }, '');
     });
     tools.hidden = false;
+    end.hidden = !next.hidden || !initialCount;
     if (saved) {
         visible = saved.visible;
         scrollBeforeSearch = saved.scrollBeforeSearch;
