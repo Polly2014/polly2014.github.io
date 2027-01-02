@@ -99,6 +99,38 @@ function answerTrace(turn,paragraphs) {
     return {version:turn.version,citations};
 }
 
+// 给序号和极短的节名补一句原文。只使用本次实际引用的段落。
+function citationExcerpt(heading,blocks,selection) {
+    const ordinal=/^(?:第\s*)?[零〇一二三四五六七八九十百千两\d０-９]+(?:[.．-]\d+)*\s*[章节篇部卷、.．]?$/;
+    if (heading.length>2 && !ordinal.test(heading)) return '';
+    const passages=blocks.map(block=>block.text.replace(/\s+/g,' ').trim())
+        .filter(text=>text && text!==heading);
+    if (!passages.length) return '';
+    const quote=selection?.replace(/\s+/g,' ').trim();
+    const text=quote && quote.length>=6 && passages.some(p=>p.includes(quote)) ? quote : passages[0];
+    const sentence=text.match(/^.*?[。！？!?](?:[」』”’）])?/u)?.[0] || text;
+    const chars=Array.from(sentence);
+    return chars.length>38 ? chars.slice(0,38).join('')+'…' : sentence;
+}
+
+// Older responses may include two candidates. Never fill a missing suggestion.
+function followupQuestion(turns) {
+    const turn=turns.at(-1);
+    if (!Array.isArray(turn?.followups) || turn.method==='translate') return;
+    const key=text=>text.normalize('NFKC').toLowerCase().replace(/[\s\p{P}]/gu,'');
+    const remaining=key(turn.question).replace(/(?:谢谢(?:你|啦|了|polly)?|多谢|thanks(?:alot)?|thankyou)$/u,'');
+    if (!remaining || /^(?:好|好的|明白了|懂了|不用了|先这样|再见|gotit|bye)$/u.test(remaining)) return;
+    if (/^(?:(?:请|帮我|请帮我)?(?:翻译(?:一下|这|成|为|下|[:：\s]|$)|译成|译为|翻成)|(?:please )?translate\b)/i.test(turn.question.trim())) return;
+
+    const seen=new Set(turns.map(t=>key(t.question)));
+    const generic=/^(?:(?:请|能否|能|可以)?举(?:一?个)?例子?吗?|还有别的解读吗|换个角度看呢|这段和全文有什么联系|哪一段最值得细读|开头和结尾有什么联系|canyougiveanexample|howelsecouldwereadthis)$/u;
+    for (const text of turn.followups) {
+        if (typeof text!=='string') continue;
+        const id=key(text);
+        if (id && !seen.has(id) && !generic.test(id)) return text.trim();
+    }
+}
+
 async function stream(body,signal,receive) {
     const response=await fetch(api+'messages',{
         method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal
@@ -327,8 +359,8 @@ export function init({slug,marked:markedUrl,purify}) {
     }
     function suggestions() {
         follow.replaceChildren();
-        for (const question of turns.at(-1)?.followups || [])
-            node(follow,'button','',question,()=>ask(question,'followup'));
+        const question=followupQuestion(turns);
+        if (question) node(follow,'button','',question,()=>ask(question,'followup'));
         field.placeholder=turns.length?'继续问这篇文章…':'问问这篇文章…';
     }
     function turnView(turn) {
@@ -341,14 +373,25 @@ export function init({slug,marked:markedUrl,purify}) {
     function complete(turn,{row,answer}) {
         renderAnswer(answer,turn.answer);
         const groups=new Map();
-        for (const {id,heading} of turn.citations||[]) {
+        for (const {id} of turn.citations||[]) {
             if (!refs.byKey.has(id)) continue;
+            const {heading}=refs.paragraphs.get(id);
             if (!groups.has(heading)) groups.set(heading,[]);
-            groups.get(heading).push(refs.byKey.get(id));
+            groups.get(heading).push(id);
         }
-        for (const [heading,elements] of groups) {
-            const btn=node(row,'button','cite',heading+' ›',()=>jump(elements));
-            btn.insertAdjacentHTML('afterbegin',svg('book'));
+        if (groups.size) {
+            const sources=node(row,'div','citations','');
+            sources.setAttribute('role','group');
+            sources.setAttribute('aria-label','原文出处');
+            const label=node(sources,'div','cite-label','原文出处');
+            label.insertAdjacentHTML('afterbegin',svg('book'));
+            for (const [heading,ids] of groups) {
+                const excerpt=citationExcerpt(heading,ids.map(id=>refs.paragraphs.get(id)),turn.context.selection);
+                const btn=node(sources,'button','cite','',()=>jump(ids.map(id=>refs.byKey.get(id))));
+                if (excerpt) node(btn,'span','cite-section',heading);
+                node(btn,'span','cite-text',excerpt||heading);
+                if (excerpt) btn.setAttribute('aria-label',heading+'，'+excerpt);
+            }
         }
         if (turn.citations?.length && !groups.size) node(row,'div','notice','原文已更新，引用位置已变更。');
     }
@@ -387,7 +430,7 @@ export function init({slug,marked:markedUrl,purify}) {
     async function ask(question,method='manual',context=capture()) {
         if (running || !question) return;
         thread.querySelector('.intro')?.remove();
-        const turn={question,context,answer:'',citations:[],followups:[]};
+        const turn={question,method,context,answer:'',citations:[],followups:[]};
         const view=turnView(turn);
         const abort=new AbortController();
         const timeout=setTimeout(()=>abort.abort('timeout'),98000);
