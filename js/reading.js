@@ -48,7 +48,7 @@ function renderAnswer(container,text) {
 
 // Match gen_blog_index.py against the actual rendered text, not the Markdown offsets.
 export async function paragraphMap(body) {
-    const counts=new Map(), byKey=new Map(), byNode=new Map();
+    const counts=new Map(), byKey=new Map(), byNode=new Map(), paragraphs=new Map();
     const nodes=[], texts=[];
     for (const el of body.querySelectorAll(blocks)) {
         let text='';
@@ -65,14 +65,38 @@ export async function paragraphMap(body) {
         const hash=await crypto.subtle.digest('SHA-256',bytes);
         return [...new Uint8Array(hash,0,8)].map(b=>b.toString(16).padStart(2,'0')).join('');
     }));
+    let heading='开篇';
     nodes.forEach((el,i)=>{
         const key=keys[i], count=(counts.get(key)||0)+1;
         counts.set(key,count);
         const id=key+'-'+count;
         byKey.set(id,el);
         byNode.set(el,id);
+        const text=texts[i].trim();
+        if (/^H[1-6]$/.test(el.tagName)) heading=text.slice(0,120);
+        paragraphs.set(id,{heading,text});
     });
-    return {byKey,byNode};
+    return {byKey,byNode,paragraphs};
+}
+
+// Keep the question's chapter and deliberate selection separate from model-only context.
+function questionTrace(method,context,paragraphs) {
+    const reading={method,heading:paragraphs.get(context.focus)?.heading};
+    if (method==='explain' || method==='translate') reading.selection=context.selection.slice(0,1600);
+    return {reading};
+}
+
+function answerTrace(turn,paragraphs) {
+    const citations=[];
+    for (const {id} of turn.citations) {
+        const block=paragraphs.get(id);
+        if (!block) continue;
+        const {heading,text}=block;
+        const excerpt=text.length>320?text.slice(0,319)+'…':text;
+        citations.push({id,heading,excerpt});
+        if (citations.length===3) break;
+    }
+    return {version:turn.version,citations};
 }
 
 async function stream(body,signal,receive) {
@@ -304,7 +328,7 @@ export function init({slug,marked:markedUrl,purify}) {
     function suggestions() {
         follow.replaceChildren();
         for (const question of turns.at(-1)?.followups || [])
-            node(follow,'button','',question,()=>ask(question));
+            node(follow,'button','',question,()=>ask(question,'followup'));
         field.placeholder=turns.length?'继续问这篇文章…':'问问这篇文章…';
     }
     function turnView(turn) {
@@ -335,8 +359,8 @@ export function init({slug,marked:markedUrl,purify}) {
             node(intro,'strong','',title);
             node(intro,'p','','可以直接问我，也可以选中正文里的一句话，让我解释或翻译。');
             node(intro,'button','','一分钟读懂这篇文章',()=>ask('一分钟读懂这篇文章','summary'));
-            node(intro,'button','','这篇文章有哪些值得商榷的地方？',()=>ask('这篇文章有哪些值得商榷的地方？'));
-            node(intro,'button','','还有哪些相关博文？',()=>ask('还有哪些相关博文？'));
+            node(intro,'button','','这篇文章有哪些值得商榷的地方？',()=>ask('这篇文章有哪些值得商榷的地方？','critique'));
+            node(intro,'button','','还有哪些相关博文？',()=>ask('还有哪些相关博文？','related'));
         } else for (const turn of turns) complete(turn,turnView(turn));
         suggestions();
         pinned=true;
@@ -360,7 +384,7 @@ export function init({slug,marked:markedUrl,purify}) {
         return history;
     }
     thread.onscroll=()=>{ pinned=thread.scrollHeight-thread.scrollTop-thread.clientHeight<52; };
-    async function ask(question,action='ask',context=capture()) {
+    async function ask(question,method='manual',context=capture()) {
         if (running || !question) return;
         thread.querySelector('.intro')?.remove();
         const turn={question,context,answer:'',citations:[],followups:[]};
@@ -370,10 +394,11 @@ export function init({slug,marked:markedUrl,purify}) {
         running=abort; pinned=true; activity(true);
         const status=node(view.row,'div','notice','正在读这篇文章…');
         const trace={events:[]}, started=Date.now();
+        const action=['summary','translate','explain'].includes(method)?method:'ask';
         const reading={...context,action,earlier,previous:turns.map(t=>t.citations[0]?.id||t.context.focus)};
         const payload={slug,intent:'reading',reading,messages:messages(turn),stream:true};
         fit();
-        log('user',question);
+        log('user',question,questionTrace(method,context,refs.paragraphs));
         try {
             const receive=event=>{
                 if (event.phase==='tool_result') {
@@ -381,6 +406,7 @@ export function init({slug,marked:markedUrl,purify}) {
                     if (!turn.answer) status.textContent=event.tool==='search_blog'?'正在对照相关博文…':'正在整理回答…';
                 }
                 if (event.type==='content_block_delta' && event.delta?.text) {
+                    if (!turn.answer) trace.elapsed_ms=Date.now()-started;
                     status.hidden=true;
                     turn.answer+=event.delta.text;
                     view.answer.textContent=turn.answer;
@@ -399,7 +425,10 @@ export function init({slug,marked:markedUrl,purify}) {
             status.remove();
             turns.push(turn);
             save(); complete(turn,view);
-            trace.elapsed_ms=Date.now()-started;
+            trace.total_ms=Date.now()-started;
+            trace.reading=answerTrace(turn,refs.paragraphs);
+            // The log endpoint discards the whole trace above 50,000 characters.
+            while (trace.events.length && JSON.stringify(trace).length>50000) trace.events.pop();
             log('assistant',turn.answer,trace);
         } catch(error) {
             status.hidden=false;
@@ -409,7 +438,7 @@ export function init({slug,marked:markedUrl,purify}) {
             })[error.message] || (abort.signal.reason==='stop'?'已停止生成。':'这次没有答完，请再试一次。');
             node(view.row,'button','retry','重试',()=>{
                 if (running) return;
-                view.row.remove();ask(question,action,context);
+                view.row.remove();ask(question,method,context);
             });
         } finally {
             clearTimeout(timeout); running=null; activity(false); suggestions();fit();
