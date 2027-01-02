@@ -16,97 +16,151 @@
   var timeDisplay = null;
 
   // ═══ 段落高亮 ═══
-  var contentParagraphs = null;
+  var paragraphs = [];
   var totalTextLen = 0;
-  var timingData = null;
-  var lastHighlightIdx = -1;
+  var timeline = [];
   var currentHighlight = null;
+  var article = null;
+
+  // 朗读会改变空格、标点和大小写，例如 aud → A U D。
+  function normalize(text) {
+    return text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, '');
+  }
 
   function buildParagraphMap() {
-    if (contentParagraphs) return;
-    var content = document.querySelector('.blog-post .content');
-    if (!content) return;
-    contentParagraphs = []; var cum = 0;
-    content.querySelectorAll('p,h1,h2,h3,h4,h5,h6,li,blockquote').forEach(function(el) {
-      if (el.closest('pre') || el.closest('.mermaid') || el.closest('code')) return;
-      var t = (el.innerText || el.textContent || '').trim();
-      if (t.length < 2) return;
-      cum += t.length;
-      contentParagraphs.push({ el: el, textLen: t.length, cumLen: cum });
-    });
-    totalTextLen = cum;
-  }
-
-  function highlightByCharOffset(charOffset) {
-    if (!contentParagraphs || !contentParagraphs.length) return;
-    var contentEl = document.querySelector('.blog-post .content');
-    if (contentEl && !contentEl.classList.contains('tts-active')) contentEl.classList.add('tts-active');
-    var idx = 0;
-    for (var i = 0; i < contentParagraphs.length; i++) {
-      if (contentParagraphs[i].cumLen > charOffset) { idx = i; break; }
-      idx = i;
-    }
-    if (idx !== lastHighlightIdx) {
-      clearHighlight();
-      contentParagraphs[idx].el.classList.add('tts-reading');
-      currentHighlight = contentParagraphs[idx].el;
-      lastHighlightIdx = idx;
-      contentParagraphs[idx].el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-  }
-
-  // 预建 timing 时间 → 段落索引映射
-  var timingToParagraph = null;
-
-  function buildTimingMap() {
-    if (!timingData || !contentParagraphs || timingToParagraph) return;
-    timingToParagraph = [];
-    // 把段落文本拼接起来做子串搜索
-    var paraTexts = contentParagraphs.map(function(p) { return p.el.innerText || p.el.textContent || ''; });
-    var timCum = 0;
-    for (var i = 0; i < timingData.length; i++) {
-      var sentence = timingData[i].text;
-      timCum += sentence.length;
-      // 找这个 sentence 属于哪个段落：用 cumLen 对比
-      var paraCum = 0, bestIdx = 0;
-      for (var j = 0; j < contentParagraphs.length; j++) {
-        paraCum += contentParagraphs[j].textLen;
-        if (paraCum >= timCum) { bestIdx = j; break; }
-        bestIdx = j;
+    article = document.querySelector('.blog-post .content');
+    if (!article) return;
+    // 每个文本节点只计一次，避免重复计算引用和列表中的段落。
+    var walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT);
+    var last;
+    while (walker.nextNode()) {
+      var node = walker.currentNode;
+      var parent = node.parentElement;
+      if (parent.closest('pre,script,style,svg,noscript,.mermaid,[hidden]')) continue;
+      var el = parent.closest('p,h1,h2,h3,h4,h5,h6,li,blockquote,td,th,figcaption,dt,dd,summary,div,section,article');
+      if (!el || el === article || !article.contains(el)) continue;
+      var text = normalize(node.data);
+      if (!text) continue;
+      if (!last || last.el !== el) {
+        last = { el: el, text: '', plain: '' };
+        paragraphs.push(last);
       }
-      timingToParagraph.push(bestIdx);
+      last.text += text;
+      totalTextLen += text.length;
+      if (!parent.closest('code')) last.plain += text;
     }
   }
 
-  function highlightByTime(t) {
-    if (!timingData || !timingData.length) return;
-    if (!timingToParagraph) buildTimingMap();
-    // 找当前句子索引
-    var sentIdx = 0;
-    for (var i = 0; i < timingData.length; i++) {
-      if (timingData[i].offset > t) break;
-      sentIdx = i;
+  // 按朗读顺序匹配，重复出现的句子不能跳回上一处。
+  function align(cues, field) {
+    var text = '';
+    var ends = paragraphs.map(function (p) {
+      text += p[field];
+      return text.length;
+    });
+    var cursor = 0, matched = 0;
+    var positions = cues.map(function (cue) {
+      var sentence = cue.text;
+      if (!sentence) return -1;
+      var start = text.indexOf(sentence, cursor);
+      // 短词和数字只能就近匹配，避免跳到很远的章节。
+      if (start < 0 || (sentence.length < 6 && start > cursor + 64)) return -1;
+      cursor = start + sentence.length;
+      matched += sentence.length;
+      return start;
+    });
+    return { positions: positions, ends: ends, matched: matched };
+  }
+
+  function buildTimingMap(data) {
+    if (!paragraphs.length || !Array.isArray(data)) return [];
+    var cues = data.filter(function (c) {
+      return c && Number.isFinite(c.offset) && c.offset >= 0 && typeof c.text === 'string';
+    }).map(function (c) {
+      return { offset: c.offset, duration: c.duration, text: normalize(c.text) };
+    }).sort(function (a, b) { return a.offset - b.offset; });
+    var map = align(cues, 'text');
+    // 部分旧录音跳过了行内代码，选择能对上更多文字的版本。
+    if (paragraphs.some(function (p) { return p.text !== p.plain; })) {
+      var plain = align(cues, 'plain');
+      if (plain.matched > map.matched) map = plain;
     }
-    var paraIdx = timingToParagraph ? timingToParagraph[sentIdx] : 0;
-    if (paraIdx !== lastHighlightIdx && contentParagraphs && contentParagraphs[paraIdx]) {
-      var contentEl = document.querySelector('.blog-post .content');
-      if (contentEl && !contentEl.classList.contains('tts-active')) contentEl.classList.add('tts-active');
-      clearHighlight();
-      contentParagraphs[paraIdx].el.classList.add('tts-reading');
-      currentHighlight = contentParagraphs[paraIdx].el;
-      lastHighlightIdx = paraIdx;
-      contentParagraphs[paraIdx].el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (!map.matched) return [];
+    var result = [], index = 0, next = 0;
+    cues.forEach(function (cue, i) {
+      var start = map.positions[i];
+      if (start < 0) {
+        // 老录音偶尔改写了术语。仅在前后两个已知位置之间找相同的句首或句尾。
+        var near = -1;
+        if (cue.text.length >= 10) {
+          next = Math.max(next, i + 1);
+          while (next < cues.length && map.positions[next] < 0) next++;
+          for (var j = index; j < Math.min(index + 4, paragraphs.length); j++) {
+            if (next < cues.length && j && map.ends[j - 1] >= map.positions[next]) break;
+            var text = paragraphs[j].text;
+            if (text.includes(cue.text.slice(0, 8)) || text.includes(cue.text.slice(-8))) {
+              near = j;
+              break;
+            }
+          }
+        }
+        // 没有对应正文的录音片段不强行高亮，也不影响后续句子。
+        result.push({ time: cue.offset, el: near < 0 ? null : paragraphs[near].el });
+        return;
+      }
+      while (map.ends[index] <= start) index++;
+      result.push({ time: cue.offset, el: paragraphs[index].el });
+      // 一条时间标记跨段时，只在这一句内部按字数估计切换点。
+      var duration = Math.min(cue.duration, cues[i + 1] ? cues[i + 1].offset - cue.offset : Infinity);
+      if (!Number.isFinite(duration) || duration <= 0) return;
+      var end = start + cue.text.length;
+      while (map.ends[index] < end) {
+        var boundary = map.ends[index++];
+        if (map.ends[index] > boundary) {
+          result.push({ time: cue.offset + duration * (boundary - start) / cue.text.length, el: paragraphs[index].el });
+        }
+      }
+    });
+    return result;
+  }
+
+  function syncHighlight() {
+    if (state === 'idle' || !paragraphs.length || !audio.duration) return;
+    var el;
+    if (timeline.length) {
+      var lo = 0, hi = timeline.length;
+      while (lo < hi) {
+        var mid = (lo + hi) >> 1;
+        if (timeline[mid].time <= audio.currentTime) lo = mid + 1;
+        else hi = mid;
+      }
+      el = timeline[Math.max(0, lo - 1)].el;
+    } else {
+      // 没有可用的时间文件时，按全文进度估算。
+      var remaining = audio.currentTime / audio.duration * totalTextLen;
+      for (var i = 0; i < paragraphs.length; i++) {
+        el = paragraphs[i].el;
+        remaining -= paragraphs[i].text.length;
+        if (remaining < 0) break;
+      }
     }
+    if (el === currentHighlight) return;
+    if (!el) return clearAll();
+    clearHighlight();
+    article.classList.add('tts-active');
+    currentHighlight = el;
+    el.classList.add('tts-reading');
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   function clearHighlight() {
-    if (currentHighlight) { currentHighlight.classList.remove('tts-reading'); currentHighlight = null; }
+    if (currentHighlight) currentHighlight.classList.remove('tts-reading');
+    currentHighlight = null;
   }
 
   function clearAll() {
-    clearHighlight(); lastHighlightIdx = -1;
-    var c = document.querySelector('.blog-post .content');
-    if (c) c.classList.remove('tts-active');
+    clearHighlight();
+    if (article) article.classList.remove('tts-active');
   }
 
   // ═══ 播放控制 ═══
@@ -115,6 +169,7 @@
       if (error.name === 'AbortError') return;
       console.error('TTS playback failed:', error);
       state = 'idle';
+      clearAll();
       updateUI();
       triggerBtn.title = '播放失败，请重试';
     });
@@ -169,7 +224,10 @@
     fetch(audioUrl.replace(/\.mp3$/, '.json')).then(function(r) {
       if (!r.ok) throw new Error('Timing HTTP ' + r.status);
       return r.json();
-    }).then(function(d) { timingData = d; }).catch(function(error) {
+    }).then(function(d) {
+      timeline = buildTimingMap(d);
+      syncHighlight();
+    }).catch(function(error) {
       console.warn('TTS using approximate paragraph timing:', error);
     });
 
@@ -177,11 +235,9 @@
       if (!audio.duration) return;
       if (progressBar) progressBar.style.width = (audio.currentTime / audio.duration * 100) + '%';
       if (timeDisplay) timeDisplay.textContent = formatTime(audio.currentTime) + ' / ' + formatTime(audio.duration);
-      if (state === 'playing') {
-        if (timingData) highlightByTime(audio.currentTime);
-        else if (totalTextLen > 0) highlightByCharOffset(Math.floor(audio.currentTime / audio.duration * totalTextLen));
-      }
+      syncHighlight();
     });
+    audio.addEventListener('seeked', syncHighlight);
     audio.addEventListener('ended', function () {
       state = 'idle'; updateUI(); clearAll();
       if (progressBar) progressBar.style.width = '100%';
