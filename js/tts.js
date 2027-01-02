@@ -30,6 +30,8 @@
   function buildParagraphMap() {
     article = document.querySelector('.blog-post .content');
     if (!article) return;
+    // 文章指定的口播写法也用于定位，如 520 → 五二零。只改索引，不改正文。
+    var readings = Object.entries(JSON.parse(document.getElementById('tts-trigger-wrap').dataset.readings || '{}'));
     // 每个文本节点只计一次，避免重复计算引用和列表中的段落。
     var walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT);
     var last;
@@ -39,15 +41,25 @@
       if (parent.closest('pre,script,style,svg,noscript,.mermaid,[hidden]')) continue;
       var el = parent.closest('p,h1,h2,h3,h4,h5,h6,li,blockquote,td,th,figcaption,dt,dd,summary,div,section,article');
       if (!el || el === article || !article.contains(el)) continue;
-      var text = normalize(node.data);
+      var value = node.data;
+      readings.forEach(function (pair) {
+        value = value.split(pair[0].replace(/^`|`$/g, '')).join(pair[1]);
+      });
+      var text = normalize(value);
       if (!text) continue;
       if (!last || last.el !== el) {
-        last = { el: el, text: '', plain: '' };
+        last = { el: el, text: '', plain: '', spoken: '' };
         paragraphs.push(last);
       }
       last.text += text;
       totalTextLen += text.length;
-      if (!parent.closest('code')) last.plain += text;
+      var code = parent.closest('code');
+      if (!code) last.plain += text;
+      // 与 generate-tts.py 的 inline 规则一致，术语可读，长表达式略过。
+      if (!code || value !== node.data ||
+          /^(?:[@-]?[A-Za-z0-9][A-Za-z0-9_.-]{0,48}(?:\(\))?|\d{1,3}(?:,\d{3})+|<\/?[A-Za-z]+>)$/.test(value.trim())) {
+        last.spoken += text;
+      }
     }
   }
 
@@ -77,28 +89,38 @@
     var cues = data.filter(function (c) {
       return c && Number.isFinite(c.offset) && c.offset >= 0 && typeof c.text === 'string';
     }).map(function (c) {
-      return { offset: c.offset, duration: c.duration, text: normalize(c.text) };
+      // Markdown 引用中的编号偶尔也被读出来，浏览器通过 CSS 渲染的序号则不在正文里。
+      var sentence = c.text.replace(/^\s*\d+\.\s+(?=\S)/, '');
+      return { offset: c.offset, duration: c.duration, text: normalize(sentence) };
     }).sort(function (a, b) { return a.offset - b.offset; });
     var map = align(cues, 'text');
     // 部分旧录音跳过了行内代码，选择能对上更多文字的版本。
     if (paragraphs.some(function (p) { return p.text !== p.plain; })) {
-      var plain = align(cues, 'plain');
-      if (plain.matched > map.matched) map = plain;
+      ['spoken', 'plain'].forEach(function (field) {
+        var candidate = align(cues, field);
+        if (candidate.matched > map.matched) map = candidate;
+      });
     }
     if (!map.matched) return [];
     var result = [], index = 0, next = 0;
     cues.forEach(function (cue, i) {
+      // 单独的 emoji 和标点没有可定位文字，保留当前段，避免闪烁。
+      if (!cue.text) return;
       var start = map.positions[i];
       if (start < 0) {
         // 老录音偶尔改写了术语。仅在前后两个已知位置之间找相同的句首或句尾。
         var near = -1;
-        if (cue.text.length >= 10) {
+        if (cue.text.length >= 6) {
           next = Math.max(next, i + 1);
           while (next < cues.length && map.positions[next] < 0) next++;
           for (var j = index; j < Math.min(index + 4, paragraphs.length); j++) {
-            if (next < cues.length && j && map.ends[j - 1] >= map.positions[next]) break;
-            var text = paragraphs[j].text;
-            if (text.includes(cue.text.slice(0, 8)) || text.includes(cue.text.slice(-8))) {
+            if (next < cues.length && j && map.ends[j - 1] >= map.positions[next] &&
+                map.ends[j] > map.ends[j - 1]) break;
+            var p = paragraphs[j];
+            // 同一篇中可能混用 HTML code 和 Markdown 行内代码。
+            if (p.text.includes(cue.text) || p.spoken.includes(cue.text) || p.plain.includes(cue.text) ||
+                (cue.text.length >= 10 &&
+                 (p.text.includes(cue.text.slice(0, 8)) || p.text.includes(cue.text.slice(-8))))) {
               near = j;
               break;
             }
