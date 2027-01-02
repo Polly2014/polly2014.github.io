@@ -124,11 +124,13 @@ function followupQuestions(turns) {
 
     const seen=new Set(turns.map(t=>key(t.question)));
     const generic=/^(?:(?:请|能否|能|可以)?举(?:一?个)?例子?吗?|还有别的解读吗|换个角度看呢|这段和全文有什么联系|哪一段最值得细读|开头和结尾有什么联系|canyougiveanexample|howelsecouldwereadthis)$/u;
+    // Also screen old suggestions on restore. Never restrict what readers type.
+    const worksheet=/中心思想|写作手法|表达效果|在文中(?:有何|起什么)作用|如何(?:体现主旨|呼应)|(?:呼应了哪|有什么象征意义)|能(?:放在一起|连起来)读吗/u;
     const questions=[];
     for (const text of turn.followups) {
         if (typeof text!=='string') continue;
         const id=key(text);
-        if (!id || seen.has(id) || generic.test(id)) continue;
+        if (!id || seen.has(id) || generic.test(id) || worksheet.test(id)) continue;
         seen.add(id);
         questions.push(text.trim());
         if (questions.length===2) break;
@@ -187,7 +189,7 @@ export function init({slug,marked:markedUrl,purify}) {
       <div class="thread" role="log" aria-label="伴读对话"></div>
       <footer>
         <div class="follow"></div>
-        <form><textarea rows="1" maxlength="2000" placeholder="问问这篇文章…" aria-label="向 Polly 提问"></textarea>
+        <form><textarea rows="1" maxlength="2000" placeholder="读到这儿，想聊点什么？" aria-label="向 Polly 提问"></textarea>
         <button type="submit" class="send" aria-label="发送">${svg('send')}</button></form>
       </footer>`;
     shell.append(panel);
@@ -366,7 +368,7 @@ export function init({slug,marked:markedUrl,purify}) {
         follow.replaceChildren();
         for (const question of followupQuestions(turns))
             node(follow,'button','',question,()=>ask(question,'followup'));
-        field.placeholder=turns.length?'继续问这篇文章…':'问问这篇文章…';
+        field.placeholder=turns.length?'接着聊…':'读到这儿，想聊点什么？';
     }
     function turnView(turn) {
         const row=node(thread,'section','turn','');
@@ -405,10 +407,12 @@ export function init({slug,marked:markedUrl,purify}) {
         if (!turns.length) {
             const intro=node(thread,'div','intro','');
             node(intro,'strong','',title);
-            node(intro,'p','','可以直接问我，也可以选中正文里的一句话，让我解释或翻译。');
-            node(intro,'button','','一分钟读懂这篇文章',()=>ask('一分钟读懂这篇文章','summary'));
-            node(intro,'button','','这篇文章有哪些值得商榷的地方？',()=>ask('这篇文章有哪些值得商榷的地方？','critique'));
-            node(intro,'button','','还有哪些相关博文？',()=>ask('还有哪些相关博文？','related'));
+            node(intro,'p','','哪句话让你停了一下？可以选中它聊聊，或者让我翻译。');
+            for (const [method,question] of [
+                ['summary','一分钟读懂这篇文章'],
+                ['critique','这件事还能换个角度看吗？'],
+                ['related','这事你还在哪篇里聊过？']
+            ]) node(intro,'button','',question,()=>ask(question,method));
         } else for (const turn of turns) complete(turn,turnView(turn));
         suggestions();
         pinned=true;
