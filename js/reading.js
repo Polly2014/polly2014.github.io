@@ -113,22 +113,27 @@ function citationExcerpt(heading,blocks,selection) {
     return chars.length>38 ? chars.slice(0,38).join('')+'…' : sentence;
 }
 
-// Older responses may include two candidates. Never fill a missing suggestion.
-function followupQuestion(turns) {
+// Preserve model order without adding filler.
+function followupQuestions(turns) {
     const turn=turns.at(-1);
-    if (!Array.isArray(turn?.followups) || turn.method==='translate') return;
+    if (!Array.isArray(turn?.followups) || turn.method==='translate') return [];
     const key=text=>text.normalize('NFKC').toLowerCase().replace(/[\s\p{P}]/gu,'');
     const remaining=key(turn.question).replace(/(?:谢谢(?:你|啦|了|polly)?|多谢|thanks(?:alot)?|thankyou)$/u,'');
-    if (!remaining || /^(?:好|好的|明白了|懂了|不用了|先这样|再见|gotit|bye)$/u.test(remaining)) return;
-    if (/^(?:(?:请|帮我|请帮我)?(?:翻译(?:一下|这|成|为|下|[:：\s]|$)|译成|译为|翻成)|(?:please )?translate\b)/i.test(turn.question.trim())) return;
+    if (!remaining || /^(?:好|好的|明白了|懂了|不用了|先这样|再见|gotit|bye)$/u.test(remaining)) return [];
+    if (/^(?:(?:请|帮我|请帮我)?(?:翻译(?:一下|这|成|为|下|[:：\s]|$)|译成|译为|翻成)|(?:please )?translate\b)/i.test(turn.question.trim())) return [];
 
     const seen=new Set(turns.map(t=>key(t.question)));
     const generic=/^(?:(?:请|能否|能|可以)?举(?:一?个)?例子?吗?|还有别的解读吗|换个角度看呢|这段和全文有什么联系|哪一段最值得细读|开头和结尾有什么联系|canyougiveanexample|howelsecouldwereadthis)$/u;
+    const questions=[];
     for (const text of turn.followups) {
         if (typeof text!=='string') continue;
         const id=key(text);
-        if (id && !seen.has(id) && !generic.test(id)) return text.trim();
+        if (!id || seen.has(id) || generic.test(id)) continue;
+        seen.add(id);
+        questions.push(text.trim());
+        if (questions.length===2) break;
     }
+    return questions;
 }
 
 async function stream(body,signal,receive) {
@@ -359,8 +364,8 @@ export function init({slug,marked:markedUrl,purify}) {
     }
     function suggestions() {
         follow.replaceChildren();
-        const question=followupQuestion(turns);
-        if (question) node(follow,'button','',question,()=>ask(question,'followup'));
+        for (const question of followupQuestions(turns))
+            node(follow,'button','',question,()=>ask(question,'followup'));
         field.placeholder=turns.length?'继续问这篇文章…':'问问这篇文章…';
     }
     function turnView(turn) {

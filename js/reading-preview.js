@@ -17,7 +17,7 @@ export function previewStream(payload, refs, receive) {
     payload.reading.previewQuestion=last.content;
     last.content+='\n\n【伴读预览】结合当前文章直接简短回答。'+
         (section?'当前章节：'+section+'。':'')+(selection?'选中文字：'+selection+'。':'')+
-        '只在读者可能想顺着这次回答里的具体细节接着聊时，给出一句自然的追问。不要出阅读理解题，没有合适的问题就留空。最后单独一行按此格式给出原文依据和追问，摘录连续的原文短句，不超过40字，没有依据用空数组，不加代码围栏：\n'+
+        '顺着这次回答里的具体细节，给出 0–2 条自然的追问。两个角度都值得聊才给两条。不要出阅读理解题，没有合适的问题就留空。最后单独一行按此格式给出原文依据和追问，摘录连续的原文短句，不超过40字，没有依据用空数组，不加代码围栏：\n'+
         '<polly-meta>{"citations":["原文短句"],"followups":[]}</polly-meta>';
     const parser=readingStream(text=>receive({type:'content_block_delta',delta:{text}}));
     let native=false;
